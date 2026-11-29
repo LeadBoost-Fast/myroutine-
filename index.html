@@ -757,6 +757,12 @@ button,.press,[data-go]{transition:transform .2s cubic-bezier(.2,.9,.3,1),opacit
 .ctx2{border-color:rgba(255,255,255,.26)!important}
 .ctxp{margin:8px 0 12px;font-size:14px;line-height:1.45;color:var(--mute)}
 .tmr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.tmr:first-of-type{border-top:0;margin-top:6px}.tmr span{color:var(--dim)}.tmr b{font-weight:600;text-align:right}
+.gs{padding:12px 0;border-top:1px solid var(--line)}.gs:first-of-type{border-top:0}
+.gsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.gsh b{font-size:15px;font-weight:600}
+.gsrd{font-family:var(--fd);font-weight:700;font-size:14px}.gsrd.bad,.gs .bad{color:var(--bad)}.gsrd.mid,.gs b.mid{color:var(--mid)}.gs b.ok{color:#fff}
+.gsg{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:4px 6px;margin:8px 0 6px;font-size:12px}.gsg span{color:var(--dim)}.gsg b{font-weight:600;font-variant-numeric:tabular-nums}
+.gsn{font-size:13px;margin-top:3px;line-height:1.4}.gsn span{color:var(--dim)}.gsn b{font-weight:600}
+@media (max-width:380px){.gsg{grid-template-columns:repeat(2,auto 1fr)}}
 </style>
 </head>
 <body>
@@ -2253,6 +2259,21 @@ st.prio.push({id:1003,t:'ООП: сдать СРС 2',subj:'ООП',until:'2026-
 if(!Array.isArray(st.tasks))st.tasks=[];
 st.tasks.push({id:1701,d:'2026-11-30',t:'ООП: на паре спросить про СРС 2, дату и темы 2 КР, пересдачу 2Т',tm:680});
 try{localStorage.setItem('routine1',JSON.stringify(st))}catch(e){}save()})();
+
+/* ---------- полная статистика оценок ---------- */
+const RKW=[.5,.3,.2];
+function rkStat(g){const v=g.v,r1=v[3],r2=v[7],T=v[4],S=v[5],K=v[6];
+const base=RKW[0]*(T||0)+RKW[1]*(S||0)+RKW[2]*(K||0),fits=r2==null||Math.abs(Math.round(base)-r2)<=1;
+const open=[];if(T==null)open.push(['2Т',RKW[0]]);if(S==null||S===0)open.push(['СРС 2',RKW[1]]);if(K==null)open.push(['2 КР',RKW[2]]);
+const cur=r2!=null?r2:Math.round(base),max=base+open.reduce((a,o)=>a+o[1]*100,0)-(S===0?0:0);
+const rd=r1!=null&&r2!=null?(r1+r2)/2:null,maxRd=r1!=null&&fits?Math.max(rd||0,(r1+Math.min(100,max))/2):null;
+function need(tRd){if(r1==null)return {t:'нет РК1',c:'mid'};const n2=2*tRd-r1;if(r2!=null&&r2>=n2-.001)return {t:'есть',c:'ok'};if(!fits)return {t:'нужно РК2 '+Math.ceil(n2)+' (своя схема оценок)',c:'mid'};
+if(n2>max+.001)return {t:'не выйти: максимум РД '+fmt(maxRd,1),c:'bad'};const w=open.reduce((a,o)=>a+o[1],0),x=Math.max(0,Math.ceil((n2-base)/w-1e-6));
+if(open.length===1)return {t:open[0][0]+' от '+x,c:'mid'};return {t:open.map(o=>o[0]).join(' и ')+' по '+x,c:'mid'}}
+return {r1,r2,rd,maxRd,open,fits,n70:need(70),n50:need(50)}}
+function gradeStatCard(){const L=GR().list;const rows=L.map(g=>{const s=rkStat(g),ab=g.absP||0;return '<div class="gs"><div class="gsh"><b>'+esc(subjN(g.n))+'</b><span class="gsrd '+(s.rd==null?'':s.rd>=70?'ok':s.rd>=50?'mid':'bad')+'">'+(s.rd!=null?'РД '+fmt(s.rd,1):'РД —')+'</span></div><div class="gsg"><span>НБ</span><b class="'+(ab>=20?'bad':ab>=10?'mid':'')+'">'+(g.abs||0)+' · '+ab+'%</b><span>РК1</span><b>'+(s.r1??'—')+'</b><span>РК2</span><b>'+(s.r2??'—')+'</b><span>Макс. РД</span><b>'+(s.maxRd!=null?fmt(s.maxRd,1):'—')+'</b></div><div class="gsn"><span>Допуск, РД 50:</span> <b class="'+s.n50.c+'">'+esc(s.n50.t)+'</b></div><div class="gsn"><span>РД 70:</span> <b class="'+s.n70.c+'">'+esc(s.n70.t)+'</b></div>'+(ab>=20?'<div class="gsn bad">Пропусков много: узнай лимит и как отработать</div>':'')+'</div>'}).join('');
+return card('<div class="row sp"><h3 style="margin:0">Полная статистика</h3><span class="mu">по журналу</span></div><div class="note" style="margin:6px 0 4px">Считается так: <b>РК = 50% Т + 30% СРС + 20% КР</b>, РД — среднее РК1 и РК2. Формулу проверил по журналу: сходится на 8 предметах из 9. «Макс. РД» — если всё, что ещё можно сдать, сдать на 100. НБ, судя по цифрам, уже внутри Т как нули.</div>'+rows)}
+{const _gp=PANE.study.grades;PANE.study.grades=function(M){return gradeStatCard()+_gp(M)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
