@@ -2246,6 +2246,14 @@ app.addEventListener('click',e=>{if(e.target.closest('[data-a="nightopen"]'))ope
 /* живое обновление главной каждую минуту */
 let _mm=nowMin();setInterval(()=>{const m=nowMin();if(m===_mm)return;_mm=m;if(document.hidden||qOpen)return;const ae=document.activeElement;if(ae&&ae.matches('input,textarea,select'))return;if(scr==='today'&&sub.today==='now'&&sel===TODAY){const y=scrollY;render();scrollTo(0,y)}},15000);
 
+/* ---------- ООП: план исправления (одноразово) ---------- */
+(function(){if(st.oopSeed)return;st.oopSeed=1;PR();
+st.prio.push({id:1003,t:'ООП: сдать СРС 2',subj:'ООП',until:'2026-12-07',tm:690,need:4,note:'Сейчас 0 — главный резерв. До пары 7 декабря, 11:30, ауд. 510'},
+{id:1004,t:'ООП: подготовка к 2 КР',subj:'ООП',until:'2026-12-07',tm:690,need:3,note:'Цель — 70+. Неделя РК2: 7–11 декабря'});
+if(!Array.isArray(st.tasks))st.tasks=[];
+st.tasks.push({id:1701,d:'2026-11-30',t:'ООП: на паре спросить про СРС 2, дату и темы 2 КР, пересдачу 2Т',tm:680});
+try{localStorage.setItem('routine1',JSON.stringify(st))}catch(e){}save()})();
+
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
 const el=document.getElementById('sky');let gl=null;
