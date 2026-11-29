@@ -744,6 +744,16 @@ button,.press,[data-go]{transition:transform .2s cubic-bezier(.2,.9,.3,1),opacit
 .imp2 .btn,.nowc .btn{display:inline-block;width:auto;white-space:nowrap;padding:10px 16px;font-size:14px}
 .imp2 .row{flex-wrap:wrap;align-items:center}
 .pr2.cur .tx2 .nowchip{margin-left:8px}
+.cl2{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sch2 .cl2:nth-of-type(1){border-top:0}
+.clt{display:flex;flex-direction:column;font-variant-numeric:tabular-nums}.clt b{font-family:var(--fd);font-size:15px;font-weight:700}.clt span{font-size:12px;color:var(--dim)}
+.cln{display:flex;flex-direction:column;gap:2px;min-width:0}.cln b{font-size:15px;font-weight:600}.cln span{font-size:12px;color:var(--dim)}
+.cl2.cl-cur{margin:0 -10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.09);border-top-color:transparent}
+.cl2.cl-cur+.cl2{border-top-color:transparent}
+.cl2.cl-past{opacity:.45}
+.nowchip,.nxchip{font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.nowchip{background:#fff;color:#0a0b0f}.nxchip{border:1px solid rgba(255,255,255,.3);color:var(--mute)}
+.allsch{margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -2197,6 +2207,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!qOpen&&NAV.length)
 /* ---------- отклик на нажатие ---------- */
 app.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.press,[data-go],[data-a]');if(!b||RM.matches)return;b.classList.add('pressing');const up=()=>{setTimeout(()=>b.classList.remove('pressing'),90);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)},{passive:true});
 app.addEventListener('click',e=>{const c=e.target.closest('.ck');if(c&&!RM.matches){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}},true);
+
+/* ---------- расписание пар на главной ---------- */
+function schedCard(){const isT=sel===TODAY,n=isT?nowMin():-1;let k=sel,L=classesOf(k),lbl=isT?'Пары сегодня':'Пары '+shortDate(k),done=isT&&L.length&&tmin(L[L.length-1][1])<=n;
+if(isT&&(!L.length||done)){for(let i=1;i<8;i++){const k2=addD(TODAY,i),M=classesOf(k2);if(M.length){k=k2;L=M;lbl=(done?'Пары закончились. ':'')+'Следующие — '+(i===1?'завтра':wdate(k2));break}}}
+if(!L.length)return isT?'':'';
+const today=k===TODAY;let curI=-1,nxI=-1;if(today)L.forEach((c,i)=>{if(tmin(c[0])<=n&&n<tmin(c[1]))curI=i;else if(tmin(c[0])>n&&nxI<0)nxI=i});
+let head='';if(today&&curI>=0)head='Идёт до '+L[curI][1];else if(today&&nxI>=0){const m=tmin(L[nxI][0])-n;head='Следующая через '+inMn(m)}
+return '<div class="card pad sch2"><div class="row sp"><h3 style="margin:0">'+esc(lbl)+'</h3>'+(head?'<span class="mu">'+head+'</span>':'')+'</div>'+L.map((c,i)=>{const st2=today&&curI===i?' cl-cur':today&&tmin(c[1])<=n?' cl-past':today&&i===nxI?' cl-nx':'';const r=c[4]?(typeof roomTxt==='function'?roomTxt(c[4]):c[4]):'';
+return '<div class="cl2'+st2+'"><div class="clt"><b>'+c[0]+'</b><span>'+c[1]+'</span></div><div class="cln"><b>'+esc(subjN(c[2]))+'</b><span>'+esc(c[3])+(r?' · '+esc(r):'')+'</span></div>'+(st2===' cl-cur'?'<em class="nowchip">идёт</em>':st2===' cl-nx'?'<em class="nxchip">дальше</em>':'')+'</div>'}).join('')+'<button class="lnk2 allsch" data-go="study" data-sub="sched">Всё расписание<span class="chev" aria-hidden="true">›</span></button></div>'}
+{const _pn=PANE.today.now;PANE.today.now=function(M){const h=_pn(M),s=schedCard();if(!s)return h;const i=h.indexOf('<div class="card pad plan2"');return i<0?s+h:h.slice(0,i)+s+h.slice(i)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
