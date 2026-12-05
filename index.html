@@ -1312,7 +1312,7 @@ if(fp&&fp.gap)add('gap','Заготовок на сегодня нет: купи
 if(fp&&fp.prep){const pl=L.find(x=>/заготовк/i.test(x.x));add('prep',fp.shop==='big'?'Магазин: весь список на неделю, потом заготовки':fp.shop==='top'?'Докупить свежее (творог, кефир, хлеб, яблоки) и заготовки':'Заготовки на 2–3 дня',{tm:pl?pl.t:780,c:'var(--teal)',go:'food',sb:fp.shop==='big'?'shop':'prep',done:P().prep.d===k})}
 if(tr.w){const tl=L.find(x=>x.k==='train');add('train','Тренировка: '+tr.w.n+(tr.light?', легко':''),{tm:tl?tl.t:1110,c:'var(--vio)',go:'sport',done:!!tr.done})}
 if(st.work.shifts[k]!=null)add('shift','Смена '+st.work.start+'–'+st.work.end+'. Кофе — до 02:00. Если тихо, 30 минут повторения',{tm:tmin(st.work.start),c:'var(--pink)',go:'work'});
-st.cash.fix.filter(f=>!f.paid&&dleft(f.d)<=3&&k===TODAY).forEach(f=>add('fx'+f.id,'Оплатить: '+f.n.toLowerCase()+' '+fmt(f.amt,0)+' ₸, до '+shortDate(f.d),{c:'var(--pink)',go:'money',tm:600}));
+st.cash.fix.filter(f=>!f.paid&&dleft(f.d)<=3&&k===TODAY).forEach(f=>add('fx'+f.id,'Оплатить: '+f.n.toLowerCase()+' '+fmt(f.amt,0)+' ₸'+(dleft(f.d)<0?' — просрочено с '+shortDate(f.d):', до '+shortDate(f.d)),{c:'var(--pink)',go:'money',tm:600}));
 st.cash.inc.filter(i=>!i.got&&i.d<=k&&k===TODAY).forEach(i=>add('in'+i.id,'Проверить, пришло ли: '+i.n.toLowerCase(),{c:'var(--teal)',go:'money',tm:610}));
 if(k===TODAY)st.dl.filter(x=>!x.done&&dleft(x.due)<=2).forEach(x=>add('dl'+x.id,x.task+(dleft(x.due)<0?' — просрочено':dleft(x.due)===0?' — сегодня':' — через '+dleft(x.due)+' '+plural(dleft(x.due),'день','дня','дней')),{c:'var(--pink)',go:'study',tm:620}));
 if(k===TODAY){const W=wmodel(TODAY.slice(0,7));if(W.need.length)add('pay','Внести оплату за '+W.need.length+' '+plural(W.need.length,'смену','смены','смен'),{c:'var(--pink)',go:'work',tm:630})}
@@ -2274,6 +2274,23 @@ return {r1,r2,rd,maxRd,open,fits,n70:need(70),n50:need(50)}}
 function gradeStatCard(){const L=GR().list;const rows=L.map(g=>{const s=rkStat(g),ab=g.absP||0;return '<div class="gs"><div class="gsh"><b>'+esc(subjN(g.n))+'</b><span class="gsrd '+(s.rd==null?'':s.rd>=70?'ok':s.rd>=50?'mid':'bad')+'">'+(s.rd!=null?'РД '+fmt(s.rd,1):'РД —')+'</span></div><div class="gsg"><span>НБ</span><b class="'+(ab>=20?'bad':ab>=10?'mid':'')+'">'+(g.abs||0)+' · '+ab+'%</b><span>РК1</span><b>'+(s.r1??'—')+'</b><span>РК2</span><b>'+(s.r2??'—')+'</b><span>Макс. РД</span><b>'+(s.maxRd!=null?fmt(s.maxRd,1):'—')+'</b></div><div class="gsn"><span>Допуск, РД 50:</span> <b class="'+s.n50.c+'">'+esc(s.n50.t)+'</b></div><div class="gsn"><span>РД 70:</span> <b class="'+s.n70.c+'">'+esc(s.n70.t)+'</b></div>'+(ab>=20?'<div class="gsn bad">Пропусков много: узнай лимит и как отработать</div>':'')+'</div>'}).join('');
 return card('<div class="row sp"><h3 style="margin:0">Полная статистика</h3><span class="mu">по журналу</span></div><div class="note" style="margin:6px 0 4px">Считается так: <b>РК = 50% Т + 30% СРС + 20% КР</b>, РД — среднее РК1 и РК2. Формулу проверил по журналу: сходится на 8 предметах из 9. «Макс. РД» — если всё, что ещё можно сдать, сдать на 100. НБ, судя по цифрам, уже внутри Т как нули.</div>'+rows)}
 {const _gp=PANE.study.grades;PANE.study.grades=function(M){return gradeStatCard()+_gp(M)}}
+
+/* ---------- аудит 6 дек: просроченные главные, дубли дедлайнов, смены ---------- */
+const prExpired=()=>typeof PR==='function'?PR().filter(x=>!x.fin&&x.until<TODAY&&x.until>=addD(TODAY,-10)):[];
+{const _tf3=todoFor;todoFor=function(k){let R=_tf3(k);if(k!==TODAY)return R;try{
+const P=typeof prOpen==='function'?prOpen():[],w=s=>s.toLowerCase().replace(/ё/g,'е').split(/[^а-яa-z0-9]+/).filter(z=>z.length>=3);
+R=R.filter(r=>{if(!/^dl/.test(r.id))return true;const x=st.dl.find(d=>'dl'+d.id===r.id);if(!x)return true;const key=(x.subj||'').split(/\s+/)[0].toLowerCase(),tw=w(x.task).slice(0,3);
+return !P.some(p=>{const pt=p.t.toLowerCase().replace(/ё/g,'е');return key&&pt.startsWith(key)&&tw.some(z=>pt.includes(z))})});
+const ov=R.filter(r=>/^dl/.test(r.id)&&/ — просрочено$/.test(r.t)&&!r.done);
+if(ov.length>1){const S=ov.map(r=>{const x=st.dl.find(d=>'dl'+d.id===r.id);return x?x.subj:''}).filter(Boolean),D=day(TODAY).todo||{};
+R=R.filter(r=>!ov.includes(r));R.push({id:'dlover',t:'Просрочено '+ov.length+' '+plural(ov.length,'дело','дела','дел')+': '+S.join(', '),tm:620,c:'var(--bad)',go:'study',done:!!D.dlover,time:''})}
+}catch(e){}return R.sort((a,b)=>(a.done-b.done)||((a.tm||0)-(b.tm||0)))}}
+function noShifts(){const W=st.work&&st.work.shifts||{};for(let i=0;i<7;i++)if(W[addD(TODAY,i)])return false;return true}
+{const _ic=impCard;impCard=function(){if(sel!==TODAY)return _ic();const E=prExpired(),ns=noShifts();let x='';
+if(E.length)x+=E.map(p=>'<div class="ir"><div class="irh"><b>'+esc(p.t)+'</b><span class="mu">срок вышел '+shortDate(p.until)+'</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm press" data-a="prfin" data-id="'+p.id+'">Сделал</button><button class="btn ghost sm press" data-a="prext" data-id="'+p.id+'">Ещё 3 дня</button></div></div>').join('');
+if(ns)x+='<div class="pr2 t"><span class="tm2"></span><span class="tx2"></span></div>'.replace('<span class="tx2"></span>','<button class="tx2 lnk2" data-go="work" data-sub="paste">Смены на эту неделю не внесены — вставь график, и день подстроится<span class="chev" aria-hidden="true">›</span></button>');
+const h=_ic();if(!x)return h;if(!h)return '<div class="card pad imp2"><h3 style="margin:0 0 4px">Главное</h3>'+x+'</div>';return h.slice(0,-6)+x+'</div>'}}
+app.addEventListener('click',e=>{const a=e.target.closest('[data-a="prext"]');if(!a)return;const x=PR().find(p=>p.id===+a.dataset.id);if(!x)return;x.until=addD(TODAY,3);save();buzz(8);utoast('Срок продлён до '+shortDate(x.until));render()});
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
