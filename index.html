@@ -1120,6 +1120,10 @@ body.v3 .v2hero{margin-top:14px}
 .v5st{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .v5st .t{flex:1;min-width:0;display:flex;flex-direction:column}.v5st .t b{font-weight:500;font-size:14px}.v5st .t span{font-size:12px;color:var(--dim)}
 .v5st .tag{white-space:nowrap}
+.v5seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0}
+.v5seg::-webkit-scrollbar{display:none}
+.v5seg button{flex:0 0 auto;font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
+.v5seg button.on{background:rgba(232,237,245,.14);color:var(--ink);border-color:rgba(232,237,245,.32)}
 </style>
 </head>
 <body>
@@ -3220,6 +3224,18 @@ app.addEventListener('change',e=>{if(e.target.id==='m-date'){const v=e.target.va
 function ed5Decor(root){if(!root)return;const K={spd:'sp',dld:'dl',tdel:'t'};root.querySelectorAll('[data-a="spd"],[data-a="dld"],[data-a="tdel"]').forEach(x=>{const p=x.previousElementSibling;if(p&&p.classList.contains('ed5'))return;const b=document.createElement('button');b.className='x ed5';b.dataset.a='ed5';b.dataset.k=K[x.dataset.a];b.dataset.id=x.dataset.id;b.setAttribute('aria-label','Изменить');b.textContent='✎';x.before(b)});
 root.querySelectorAll('.dl[data-row]').forEach(r=>{const d=st.dl.find(x=>x.id==r.dataset.row);if(d&&d.note&&!r.querySelector('.cm5')){const t=r.querySelector('.t')||r;const m=document.createElement('em');m.className='cm5';m.textContent=d.note;t.appendChild(m)}})}
 {const _r=render;render=function(m){try{regSync();suSync()}catch(e){}_r(m);try{ed5Decor(SECS[scr])}catch(e){}}}
+/* ---------- Тело: меню, заготовки, покупки и программа открываются прямо внутри ---------- */
+const BFV=[['now','Сегодня'],['plan','План'],['menu','Меню'],['prep','Заготовки'],['shop','Покупки']],BSV=[['now','Сегодня'],['prog','Программа']];
+let bodyFood='now',bodySport='now';
+function v5seg(kind,L,cur){return '<div class="v5seg" role="tablist" aria-label="'+(kind==='bf'?'Еда':'Спорт')+'">'+L.map(x=>'<button role="tab" class="press'+(x[0]===cur?' on':'')+'" aria-selected="'+(x[0]===cur)+'" data-bv="'+kind+':'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'}
+PANE.body.food=M=>v5seg('bf',BFV,bodyFood)+(PANE.food[bodyFood]||PANE.food.now)(M);
+PANE.body.sport=M=>v5seg('bs',BSV,bodySport)+(PANE.sport[bodySport]||PANE.sport.now)(M);
+function bodyView(kind,v){if(kind==='bf'){if(!BFV.some(x=>x[0]===v))return false;bodyFood=v;sub.body='food'}else{if(!BSV.some(x=>x[0]===v))return false;bodySport=v;sub.body='sport'}buzz(6);render();const s=document.querySelector('#s-body .v5seg');if(s){const y=s.getBoundingClientRect().top+scrollY-110;if(scrollY>y)scrollTo({top:Math.max(0,y),behavior:RM.matches?'auto':'smooth'})}return true}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(b){e.stopPropagation();const [k,v]=b.dataset.bv.split(':');bodyView(k,v);return}
+if(scr!=='body')return;const s=e.target.closest('[data-sub]');if(!s||e.target.closest('[data-go]'))return;const t=s.dataset.sub;
+if(sub.body==='food'&&BFV.some(x=>x[0]===t)){e.stopPropagation();bodyView('bf',t)}else if(sub.body==='sport'&&BSV.some(x=>x[0]===t)){e.stopPropagation();bodyView('bs',t)}else if(t==='prog'){e.stopPropagation();bodyView('bs','prog')}else if(['plan','menu','prep','shop'].includes(t)){e.stopPropagation();bodyView('bf',t)}},true);
+/* старые ссылки «Еда → Меню», «Спорт → Программа» ведут в Тело */
+{const _g=goTo;goTo=function(id,sb){if(id==='food'){bodyFood=BFV.some(x=>x[0]===sb)?sb:'now';return _g('body','food')}if(id==='sport'){if(sb==='wt')return _g('body','wt');bodySport=sb==='prog'?'prog':'now';return _g('body','sport')}return _g(id,sb)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
