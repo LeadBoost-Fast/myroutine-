@@ -2307,10 +2307,10 @@ const ov=R.filter(r=>/^dl/.test(r.id)&&/ — просрочено$/.test(r.t)&&!
 if(ov.length>1){const S=ov.map(r=>{const x=st.dl.find(d=>'dl'+d.id===r.id);return x?x.subj:''}).filter(Boolean),D=day(TODAY).todo||{};
 R=R.filter(r=>!ov.includes(r));R.push({id:'dlover',t:'Просрочено '+ov.length+' '+plural(ov.length,'дело','дела','дел')+': '+S.join(', '),tm:620,c:'var(--bad)',go:'study',done:!!D.dlover,time:''})}
 }catch(e){}return R.sort((a,b)=>(a.done-b.done)||((a.tm||0)-(b.tm||0)))}}
-function noShifts(){const W=st.work&&st.work.shifts||{};for(let i=0;i<7;i++)if(W[addD(TODAY,i)])return false;return true}
+function noShifts(){const W=st.work&&st.work.shifts||{};for(let i=-1;i<14;i++)if(W[addD(TODAY,i)]!=null)return false;return true}
 {const _ic=impCard;impCard=function(){if(sel!==TODAY)return _ic();const E=prExpired(),ns=noShifts();let x='';
 if(E.length)x+=E.map(p=>'<div class="ir"><div class="irh"><b>'+esc(p.t)+'</b><span class="mu">срок вышел '+shortDate(p.until)+'</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm press" data-a="prfin" data-id="'+p.id+'">Сделал</button><button class="btn ghost sm press" data-a="prext" data-id="'+p.id+'">Ещё 3 дня</button></div></div>').join('');
-if(ns)x+='<div class="pr2 t"><span class="tm2"></span><span class="tx2"></span></div>'.replace('<span class="tx2"></span>','<button class="tx2 lnk2" data-go="work" data-sub="paste">Смены на эту неделю не внесены — вставь график, и день подстроится<span class="chev" aria-hidden="true">›</span></button>');
+if(ns)x+='<div class="pr2 t"><span class="tm2"></span><span class="tx2"></span></div>'.replace('<span class="tx2"></span>','<button class="tx2 lnk2" data-go="work" data-sub="shifts">Смен на ближайшие 2 недели нет — отметь их в календаре, и день подстроится<span class="chev" aria-hidden="true">›</span></button>');
 const h=_ic();if(!x)return h;if(!h)return '<div class="card pad imp2"><h3 style="margin:0 0 4px">Главное</h3>'+x+'</div>';return h.slice(0,-6)+x+'</div>'}}
 app.addEventListener('click',e=>{const a=e.target.closest('[data-a="prext"]');if(!a)return;const x=PR().find(p=>p.id===+a.dataset.id);if(!x)return;x.until=addD(TODAY,3);save();buzz(8);utoast('Срок продлён до '+shortDate(x.until));render()});
 
@@ -2460,6 +2460,9 @@ if(v==='waadd'){if(!waP)return;const pick=waP.filter((x,i)=>{const c=document.qu
 function waSoon(subj,k){return st.dl.filter(d=>!d.done&&sameSubj(d.subj,subj)&&d.due>=TODAY&&d.due<=addD(k,0)&&dleft(d.due)<=3)}
 {const _tf4=todoFor;todoFor=function(k){const R=_tf4(k);if(k!==TODAY)return R;try{const D=day(TODAY).todo||{};st.dl.filter(x=>!x.done&&dleft(x.due)===3&&!R.some(r=>r.id==='dl'+x.id)).forEach(x=>R.push({id:'dl'+x.id,t:subjN(x.subj)+': '+x.task+' — через 3 дня',tm:621,c:'var(--pink)',go:'study',done:!!D['dl'+x.id],time:''}))}catch(e){}return R.sort((a,b)=>(a.done-b.done)||((a.tm||0)-(b.tm||0)))}}
 if(/^#work\/orders/.test(location.hash)){sub.work='orders';if(scr==='work')setTimeout(render,0)}
+
+/* вкладка «Вставить график» не нужна — смены ставятся тапом по календарю */
+SCR.work.tabs=SCR.work.tabs.filter(t=>t[0]!=='paste');if(sub.work==='paste')sub.work='shifts';
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
