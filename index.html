@@ -1074,6 +1074,14 @@ body.v3 .v2hero{margin-top:14px}
 .v4path{margin-top:8px}.v4path svg{width:100%;height:auto;overflow:visible}
 .ptr{animation:ptr 1.6s var(--soft) both}@keyframes ptr{from{stroke-dashoffset:1}}
 @media (prefers-reduced-motion:reduce){.dsg.an,.cln,.st,.mtr,.rgf,.ptr{animation:none!important;stroke-dashoffset:0;opacity:1}.st{opacity:1}.w1,.w2,.dpl circle:first-child,.st.bad .stc{animation:none!important}.lq{transition:none}}
+/* ЗП за смену */
+.v4pr .v4pay{width:118px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt,#fff);font:600 20px/1 inherit;text-align:right;padding:0 12px;font-variant-numeric:tabular-nums}
+.v4pay:focus{outline:none;border-color:rgba(232,237,245,.6);background:rgba(255,255,255,.07)}
+.v4pay.auto{color:var(--dim)}
+.v4cur{font-size:15px;color:var(--dim);margin-left:-4px}
+.v4pm{display:flex;align-items:baseline;gap:8px;padding:10px 0 2px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+.v4pm b{font-size:16px;color:var(--txt,#fff);font-weight:600;font-variant-numeric:tabular-nums}
+.v4pm span:last-child{margin-left:auto}
 </style>
 </head>
 <body>
@@ -3046,6 +3054,21 @@ return '<div class="v4path in0" style="--d:.1s"><svg viewBox="0 0 340 180" aria-
 +M.map(m=>{const q=(parse(m[1])-a0)/(a1-a0),[x,y]=pt(q);return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="'+(q<=f?'#e8edf5':'rgba(243,245,248,.35)')+'"/><text x="'+x.toFixed(1)+'" y="'+(y+18).toFixed(1)+'" text-anchor="middle" class="dlb">'+m[0]+'</text>'}).join('')
 +'<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="12" fill="rgba(232,237,245,.18)"/><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="6" fill="#fff"/><text x="320" y="20" text-anchor="end" class="dlb">вес 85 · подушка 400 000 · сессия</text></svg></div>'}
 {const _hg=HERO.goals;HERO.goals=function(M){const h=_hg(M),a=h.indexOf('<div class="h3tiles');return a<0?h:h.slice(0,a)+v4path()+h.slice(a)}}
+/* ---------- ЗП за смену: сколько получил (на виду, не только внизу календаря) ---------- */
+function v4lastShift(){const S=st.work.shifts,n=ordNow();if(S[n]!=null)return n;for(let i=0;i<4;i++){const k=addD(TODAY,-i);if(k<=n&&S[k]!=null)return k}return null}
+function v4payIn(k,big){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},auto=S[k]>0&&S[k]===O.auto,calc=(typeof ordTot==='function'&&(ordTot(k).zb+ordTot(k).b))?ordPay(k):(st.work.rate||0);
+return '<input class="v4pay'+(big?' big':'')+(auto?' auto':'')+'" inputmode="numeric" data-pay="'+k+'" value="'+(S[k]>0?S[k]:'')+'" placeholder="'+(calc?fmt(calc,0):'сумма')+'" aria-label="Сколько получил за смену '+ordLabel(k)+'">'}
+function v4payNote(k){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},t=typeof ordTot==='function'?ordTot(k):{zb:0,b:0},calc=t.zb+t.b?ordPay(k):0;
+if(S[k]>0&&S[k]===O.auto)return 'по расчёту из заказов — впиши, сколько реально пришло';if(S[k]>0)return calc&&calc!==S[k]?'по расчёту было '+fmt(calc,0)+' ₸':'записано';return calc?'по заказам выходит '+fmt(calc,0)+' ₸':'впиши сумму'}
+const MNP=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+function v4monthPaid(){const ym=TODAY.slice(0,7),S=st.work.shifts;let s=0,n=0;Object.keys(S).forEach(k=>{if(k.slice(0,7)===ym&&S[k]>0){s+=S[k];n++}});return {s,n}}
+{const _vc=v4counters;v4counters=function(){const h=_vc(),k=v4lastShift();if(!k)return h;const m=v4monthPaid();
+const row='<div class="v4cn v4pr"><div><b>ЗП за '+ordLabel(k).slice(0,8)+'</b><small>'+v4payNote(k)+'</small></div>'+v4payIn(k,1)+'<span class="v4cur">₸</span></div><div class="v4pm"><span>В '+MNP[parse(TODAY).getMonth()]+' получено</span><b>'+fmt(m.s,0)+' ₸</b><span>'+m.n+' '+plural(m.n,'смена','смены','смен')+'</span></div>';
+return h.replace(/<\/div>$/,row+'</div>')}}
+/* Деньги → Зарплата: оплата за последние смены, через границу месяца */
+{const _sal=PANE.money.sal;PANE.money.sal=function(M){const S=st.work.shifts,ks=Object.keys(S).filter(k=>k<=TODAY&&k>=addD(TODAY,-20)).sort().reverse(),m=v4monthPaid();
+const c=card('<div class="row sp"><h3 style="margin:0">ЗП за смены</h3><span class="mu">в '+MNP[parse(TODAY).getMonth()]+' '+fmt(m.s,0)+' ₸</span></div><div class="note" style="margin:4px 0 6px">Сколько получил за каждую смену. Пустые — ещё не внесены.</div>'+(ks.length?ks.map(k=>'<div class="pay'+(k<ordNow()&&!(S[k]>0)?' need':'')+'"><div class="t"><b>'+ordLabel(k).slice(0,8)+'</b><span>'+v4payNote(k)+'</span></div>'+v4payIn(k)+'</div>').join(''):'<div class="calm">Смен за последние три недели нет. Отметь их в «Работа → Смены».</div>'));
+return c+_sal(M)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
