@@ -3298,6 +3298,22 @@ function salDueTxt(i){const d=salDue(i);if(!d.n)return '';return 'должно �
 {const _s=PANE.money.sal;PANE.money.sal=function(M){let h=_s(M);const nx=salNext();if(nx){const d=salDue(nx);if(d.n)h=h.replace('<label for="salr-amt">','<div class="v5duebox"><span>'+esc(nx.n)+', должно прийти</span><b>'+fmt(d.sum,0)+' ₸</b><small>'+d.n+' '+plural(d.n,'смена','смены','смен')+' в '+MNP5[parse(d.ym+'-15').getMonth()]+(d.miss?', у '+d.miss+' нет суммы — впиши их ниже в «ЗП за смены»':'')+'</small></div><label for="salr-amt">');if(d.sum>0)h=h.replace('id="salr-amt" inputmode="numeric" placeholder="сумма"','id="salr-amt" inputmode="numeric" placeholder="'+fmt(d.sum,0)+'"')}
 /* в истории: сколько пришло против того, что должно было */
 h=h.replace(/(<div class="inc ok"><div class="t"><b>(Зарплата за [^<]+)<\/b><span>)([^<]+)(<\/span>)/g,(m,a,nm,dt,b)=>{const it=st.cash.inc.find(x=>x.salary&&x.got&&x.n===nm&&shortDate(x.d)===dt);if(!it)return m;const d=salDue(it);if(!(d.sum>0))return m;const df=it.amt-d.sum;return a+dt+(df===0?', сошлось со сменами':', '+(df>0?'на '+fmt(df,0)+' больше':'на '+fmt(-df,0)+' меньше')+', чем по сменам')+b});return h}}
+/* ---------- одна отметка на всё: дело в плане дня = то же самое в своём разделе ---------- */
+const TD_GO=['dlover','grades','weigh','slog','pay','food','body','gap','su'];
+app.addEventListener('click',e=>{const a=e.target.closest('[data-a="td"]');if(!a)return;const id=a.dataset.tid||'',k=sel,it=todoFor(k).find(x=>x.id===id);if(!it)return;
+const mark=on=>setDay(k,o=>{o.todo=Object.assign({},o.todo);if(on)o.todo[id]=true;else delete o.todo[id]});
+/* платёж: «сделал» = «Оплатил» в Деньгах */
+if(/^fx/.test(id)){e.stopPropagation();const f=st.cash.fix.find(x=>'fx'+x.id===id);if(f&&!f.paid){f.paid=true;st.spend.push({id:Date.now(),d:TODAY,cat:'Обязательные',amt:f.amt,note:f.n});mark(true);save();buzz(8);render();toast(f.n+': оплачено, записано в траты')}return}
+/* дедлайн: та же галочка, что в Учёбе */
+if(/^dl\d/.test(id)){e.stopPropagation();const x=st.dl.find(d=>'dl'+d.id===id);if(x){x.done=!x.done;delete x.demo;mark(x.done);save();buzz(x.done?[10,30,16]:6);render();if(x.done)toast('Сдано: '+x.task)}return}
+/* тренировка: та же отметка, что в Теле → Спорт */
+if(id==='train'){e.stopPropagation();const tr=trainFor(k);if(tr.done)delete st.train.done[k];else if(tr.code)st.train.done[k]=tr.code;if(typeof trVer==='number')trVer++;mark(!tr.done);save();buzz(tr.done?6:[14,40,20]);render();return}
+/* поступление (не зарплата): «пришло» */
+if(/^in/.test(id)){e.stopPropagation();const i=st.cash.inc.find(x=>'in'+x.id===id);if(i&&!i.salary){i.got=true;mark(true);save();buzz(8);render();toast(i.n+': пришло')}else goTo('money','now');return}
+/* план на неделю: отметить весь список */
+if(id==='review'){e.stopPropagation();const p=P(),on=!it.done;p.rev.done={};if(on)REV.forEach((x,i)=>p.rev.done[i]=true);mark(on);save();buzz(8);render();return}
+/* то, что требует цифры или открывается в разделе, — открываем, а не отмечаем вслепую */
+if(TD_GO.some(p=>id===p||id.startsWith(p))&&!it.user){e.stopPropagation();if(id==='food'&&it.done)return;buzz(6);if(id==='su'||id.startsWith('su')){suGoal=true;goTo('goals','prog')}else goTo(it.go||'today',it.sb);return}},true);
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
