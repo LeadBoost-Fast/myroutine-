@@ -1130,6 +1130,9 @@ body.v3 .v2hero{margin-top:14px}
 .v5calc>div{display:grid;grid-template-columns:14px 1fr auto;gap:6px;padding:2px 0}
 .v5calc em{font-style:normal}.v5calc b{font-weight:400;font-variant-numeric:tabular-nums}
 .v5calc .eq{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;color:var(--ink)}.v5calc .eq b{font-weight:600}
+.v5due{display:block;color:var(--ink);opacity:.85;margin-top:2px}
+.v5duebox{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.v5duebox span{font-size:12px;color:var(--dim)}.v5duebox b{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}.v5duebox small{font-size:12px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -3278,11 +3281,19 @@ const c=card('<h3>Зарплата</h3><div class="note" style="margin:2px 0 10p
 +(got.length?'<div class="wsub">Пришло</div>'+got.map(i=>'<div class="inc ok"><div class="t"><b>'+esc(i.n)+'</b><span>'+shortDate(i.d)+'</span>'+(i.note?'<em class="cm5">'+esc(i.note)+'</em>':'')+'</div><span class="num">'+fmt(i.amt,0)+'</span><button class="x ed5" data-a="ed5" data-k="inc" data-id="'+i.id+'" aria-label="Изменить">✎</button></div>').join(''):''));
 return c+_sal(M)}}
 app.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const v=a.dataset.a;
-if(v==='salrec'){e.stopPropagation();const i=document.getElementById('salr-amt'),d=document.getElementById('salr-d'),val=num(i.value);if(!(val>0)){i.style.borderColor='var(--bad)';i.focus();toast('Впиши, сколько пришло');return}salRecord(val,(d&&d.value&&d.value<=TODAY)?d.value:TODAY);return}
-if(v==='inc'){const it=st.cash.inc.find(x=>String(x.id)===a.dataset.id);if(it&&it.salary){e.stopPropagation();const inp=document.querySelector('[data-incamt="'+a.dataset.id+'"]'),val=inp?num(inp.value):0,amt=val>0?val:(+st.cash.salExp||0);if(!(amt>0)){if(inp){inp.style.borderColor='var(--bad)';inp.focus()}toast('Впиши, сколько пришло');return}salRecord(amt,TODAY<it.d?TODAY:it.d,it.id)}}},true);
+if(v==='salrec'){e.stopPropagation();const i=document.getElementById('salr-amt'),d=document.getElementById('salr-d'),nx0=salNext(),val=i.value.trim()?num(i.value):(nx0?salDue(nx0).sum:0);if(!(val>0)){i.style.borderColor='var(--bad)';i.focus();toast('Впиши, сколько пришло');return}salRecord(val,(d&&d.value&&d.value<=TODAY)?d.value:TODAY);return}
+if(v==='inc'){const it=st.cash.inc.find(x=>String(x.id)===a.dataset.id);if(it&&it.salary){e.stopPropagation();const inp=document.querySelector('[data-incamt="'+a.dataset.id+'"]'),val=inp?num(inp.value):0,amt=val>0?val:(salDue(it).sum||+st.cash.salExp||0);if(!(amt>0)){if(inp){inp.style.borderColor='var(--bad)';inp.focus()}toast('Впиши, сколько пришло');return}salRecord(amt,TODAY<it.d?TODAY:it.d,it.id)}}},true);
 app.addEventListener('change',e=>{const id=e.target.id;if(id!=='sal-from'&&id!=='sal-to'&&id!=='sal-exp')return;const v=Math.round(num(e.target.value));
 if(id==='sal-exp'){st.cash.salExp=v>0?v:0}else{const W=salWin();if(!(v>=1&&v<=31)){e.target.style.borderColor='var(--bad)';return}if(id==='sal-from')W[0]=v;else W[1]=v;if(W[0]>W[1])W.reverse();salFix()}save();render();toast('Сохранено')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='salr-amt'){e.preventDefault();const b=document.querySelector('[data-a="salrec"]');b&&b.click()}});
+/* ---------- сколько должно прийти: сумма того, что ты внёс за смены прошлого месяца ---------- */
+function salDue(i){const ym=ymAdd(i.d.slice(0,7),-1),S=st.work.shifts;let sum=0,n=0,miss=0;Object.keys(S).forEach(k=>{if(k.slice(0,7)!==ym||S[k]==null||k>TODAY)return;n++;if(S[k]>0)sum+=S[k];else miss++});return {sum,n,miss,ym}}
+function salDueTxt(i){const d=salDue(i);if(!d.n)return '';return 'должно прийти '+fmt(d.sum,0)+' ₸ — '+d.n+' '+plural(d.n,'смена','смены','смен')+(d.miss?', у '+d.miss+' нет суммы':'')}
+{const _sa=salaryAmt;salaryAmt=function(i){if(+st.cash.salExp>0)return Math.round(+st.cash.salExp);if(i&&i.d){const d=salDue(i);if(d.sum>0)return d.sum}return _sa(i)}}
+{const _n=PANE.money.now;PANE.money.now=function(M){let h=_n(M);const nx=salNext();if(nx){const t=salDueTxt(nx),d=salDue(nx);if(t)h=h.replace(salWhen(nx),salWhen(nx)+'</span><span class="v5due">'+t);if(d.sum>0)h=h.replace('data-incamt="'+nx.id+'" placeholder="сколько пришло"','data-incamt="'+nx.id+'" placeholder="'+fmt(d.sum,0)+'"')}return h}}
+{const _s=PANE.money.sal;PANE.money.sal=function(M){let h=_s(M);const nx=salNext();if(nx){const d=salDue(nx);if(d.n)h=h.replace('<label for="salr-amt">','<div class="v5duebox"><span>'+esc(nx.n)+', должно прийти</span><b>'+fmt(d.sum,0)+' ₸</b><small>'+d.n+' '+plural(d.n,'смена','смены','смен')+' в '+MNP5[parse(d.ym+'-15').getMonth()]+(d.miss?', у '+d.miss+' нет суммы — впиши их ниже в «ЗП за смены»':'')+'</small></div><label for="salr-amt">');if(d.sum>0)h=h.replace('id="salr-amt" inputmode="numeric" placeholder="сумма"','id="salr-amt" inputmode="numeric" placeholder="'+fmt(d.sum,0)+'"')}
+/* в истории: сколько пришло против того, что должно было */
+h=h.replace(/(<div class="inc ok"><div class="t"><b>(Зарплата за [^<]+)<\/b><span>)([^<]+)(<\/span>)/g,(m,a,nm,dt,b)=>{const it=st.cash.inc.find(x=>x.salary&&x.got&&x.n===nm&&shortDate(x.d)===dt);if(!it)return m;const d=salDue(it);if(!(d.sum>0))return m;const df=it.amt-d.sum;return a+dt+(df===0?', сошлось со сменами':', '+(df>0?'на '+fmt(df,0)+' больше':'на '+fmt(-df,0)+' меньше')+', чем по сменам')+b});return h}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
