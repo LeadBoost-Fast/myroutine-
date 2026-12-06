@@ -3239,6 +3239,13 @@ if(sub.body==='food'&&BFV.some(x=>x[0]===t)){e.stopPropagation();bodyView('bf',t
 {const _g=goTo;goTo=function(id,sb){if(id==='food'){bodyFood=BFV.some(x=>x[0]===sb)?sb:'now';return _g('body','food')}if(id==='sport'){if(sb==='wt')return _g('body','wt');bodySport=sb==='prog'?'prog':'now';return _g('body','sport')}return _g(id,sb)}}
 /* новое меню: старые цены и отметки покупок были по номерам строк — сбрасываем один раз */
 {const _r=render;render=function(m){try{if(Array.isArray(st.mig)&&!st.mig.includes('menu2')){const p=P();p.price={};if(p.shop)p.shop.got={};if(p.prep)p.prep.done={};st.mig.push('menu2');trVer=(typeof trVer==='number'?trVer+1:1);save()}}catch(e){}return _r(m)}}
+/* ---------- мелкие мёртвые кнопки ---------- */
+app.addEventListener('click',e=>{
+const s=e.target.closest('[data-sub="setup"]');if(s){e.stopPropagation();suGoal=true;goTo('goals','prog');setTimeout(()=>{const g=document.querySelector('#s-goals .v5goal');if(g)g.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})},250);return}
+const a=e.target.closest('[data-a]');if(!a)return;const v=a.dataset.a;
+if(v==='v2plan'&&!document.querySelector('#s-today .plan2')){e.stopPropagation();goTo('today','now');setTimeout(()=>{const p=document.querySelector('#s-today .plan2');if(p)p.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})},250);return}
+if(v==='v4open'&&scr==='study'&&sub.study==='grades'){e.stopPropagation();grOpen=+a.dataset.id;buzz(6);render();setTimeout(()=>{const r=document.querySelector('#s-study [data-gid="'+grOpen+'"]');if(r)r.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})},60);return}
+if(v==='wago'){const t=document.getElementById('wa-t');if(t&&!t.value.trim())toast('Сначала вставь сообщение из WhatsApp')}},true);
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
