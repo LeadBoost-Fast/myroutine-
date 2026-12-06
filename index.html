@@ -914,6 +914,87 @@ body.v2intro .scr.on{animation:v2lens 1s var(--soft) both}
 .v2clock .cl .sep{color:var(--ink)}
 body.v2 .scr{overflow-x:clip}
 .v2dnav button::after{content:"";position:absolute;inset:-4px}
+
+/* ===================== v3: структура из прототипа ===================== */
+body.v3 #sky,body.v3 .fallback{display:none!important}
+#sky3{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;transition:opacity .45s cubic-bezier(.16,1,.3,1);pointer-events:none}
+body.v3 #v2fx{z-index:1}
+body.v3 .wrap{position:relative;z-index:2}
+body.v3 .qfab{display:none!important}
+/* остров навигации */
+body.v3 #dock{left:14px!important;right:86px!important;transform:none!important;width:auto!important;max-width:none;display:block!important;grid-template-columns:none!important;padding:6px!important;border-radius:30px!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;background:rgba(12,12,14,.62)!important;border:1px solid var(--hair)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px -18px #000!important;-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);z-index:20}
+@media (min-width:600px){body.v3 #dock{left:calc(50% - 280px)!important;right:calc(50% - 200px)!important}}
+.d3w{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.d3p{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:24px;background:var(--ink);box-shadow:0 6px 22px -6px rgba(255,255,255,.5);transform:translateX(calc(var(--di,0) * 100%));transition:transform .6s var(--spring),opacity .3s}
+.d3p.off{opacity:0}
+body.v3 #dock button{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:0!important;color:var(--mute)!important;background:none!important;font-size:10.5px!important;font-weight:600;transition:color .3s,transform .5s var(--spring)}
+body.v3 #dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:none!important}
+body.v3 #dock button span{display:none}
+body.v3 #dock button.on{color:#0b0b0c!important}
+body.v3 #dock button:active{transform:scale(.88)}
+body.v3 #dock::before,body.v3 #dock::after{display:none!important}
+.d3plus{position:fixed;z-index:21;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--ink);color:#0b0b0c;box-shadow:0 0 0 6px rgba(236,217,176,.08),0 10px 30px -8px rgba(236,217,176,.55);transition:transform .5s var(--spring)}
+@media (min-width:600px){.d3plus{right:calc(50% - 280px)}}
+.d3plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.d3plus:active{transform:scale(.86) rotate(45deg);transition-duration:.15s}
+body.qlock .d3plus,body.m3open .d3plus{opacity:0;pointer-events:none}
+/* верх раздела */
+.h3top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.h3top>span{flex:1;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h3av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(244,242,238,.14);color:var(--ink);font:600 15px var(--f)}
+.h3dn{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--hair);color:var(--ink);font-size:17px}
+.h3dn[disabled]{opacity:.3}
+.h3t{margin:26px 0 0;font:200 48px/1 var(--fn);letter-spacing:-.04em;color:var(--ink)}
+.h3s{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.h3tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:18px}
+.h3tiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.h3c{display:block;text-align:left;padding:11px 11px 10px;border-radius:18px;background:rgba(10,10,12,.5);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--hair);color:var(--ink);min-width:0;text-decoration:none}
+.h3c small{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.h3c b{display:block;margin-top:4px;font:300 18px/1.1 var(--fn);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h3c.hot{background:rgba(236,217,176,.07);border-color:rgba(236,217,176,.32)}.h3c.hot small,.h3c.hot b{color:var(--halo)}
+.h3c.bad b{color:#ffb4a8}
+.h3big{margin-top:30px;display:flex;align-items:flex-end;gap:6px;font:200 62px/1 var(--fn);letter-spacing:-.05em}
+.h3big small{font-size:26px;margin-bottom:6px;opacity:.6}
+.h3cap{display:block;font-size:14px;color:var(--mute)}
+/* «Сейчас» с кольцом */
+.v2now.r3n{display:flex;gap:14px;align-items:center}
+.r3n svg.rg{flex:none}
+.r3n .rgb{transition:stroke-dashoffset 1.2s var(--soft)}
+.r3n .tx{flex:1;min-width:0}
+/* таймлайн: орбита */
+body.v3 .plan2{position:relative}
+body.v3 .plan2 .pr2{position:relative}
+body.v3 .plan2 .pr2::before{content:"";position:absolute;left:47px;top:0;bottom:0;width:1px;background:rgba(244,242,238,.09)}
+body.v3 .plan2 .pr2.cur::before{background:linear-gradient(rgba(236,217,176,.6),rgba(236,217,176,.1))}
+/* меню */
+#menu3{position:fixed;inset:0;z-index:40;pointer-events:none}
+#menu3 .bk{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .35s;border:0;padding:0;width:100%;height:100%}
+#menu3 .pn{position:absolute;left:10px;top:calc(12px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(310px,calc(100% - 40px));padding:16px;box-sizing:border-box;border-radius:30px;background:rgba(14,14,18,.66);border:1px solid rgba(244,242,238,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 60px -20px #000;-webkit-backdrop-filter:blur(34px) saturate(160%);backdrop-filter:blur(34px) saturate(160%);display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-108%);filter:blur(6px);transition:transform .7s var(--spring),filter .5s var(--soft)}
+#menu3.on{pointer-events:auto}#menu3.on .bk{opacity:1}#menu3.on .pn{transform:none;filter:none}
+.m3h{display:flex;align-items:center;gap:12px}.m3h .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#0b0b0c;font:600 17px var(--f)}
+.m3h b{display:block;font-size:16px;font-weight:600}.m3h small{font-size:12.5px;color:var(--mute)}
+.m3x{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:var(--ink);font-size:15px}
+.m3s{margin-top:16px;display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--hair);color:var(--mute);font:14px var(--f);text-align:left}
+.m3s svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.m3n{position:relative;margin-top:12px;display:flex;flex-direction:column}
+.m3n .pl{position:absolute;left:0;right:0;top:0;height:46px;border-radius:16px;background:var(--ink);box-shadow:0 8px 24px -8px rgba(255,255,255,.4);transform:translateY(calc(var(--mi,0) * 46px));transition:transform .6s var(--spring)}
+.m3n button{position:relative;height:46px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;background:none;color:rgba(244,242,238,.84);font:500 15px var(--f);text-align:left;transition:color .3s}
+.m3n button.on{color:#0b0b0c}
+.m3n button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.m3n button span{flex:1}.m3n button em{font-style:normal;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;display:grid;place-items:center;background:rgba(236,217,176,.18);color:var(--halo);font-size:12px;font-weight:600}
+.m3n button.on em{background:#0b0b0c;color:var(--ink)}
+#menu3.on .m3n button{animation:m3r .55s var(--soft) both}@keyframes m3r{from{opacity:0;transform:translateX(-14px)}}
+.m3g{margin-top:16px;font-size:12px;color:var(--dim)}
+.m3gr{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:14px}.m3gr i{width:8px;height:8px;border-radius:50%;background:var(--ink)}.m3gr small{margin-left:auto;font-size:12px;color:var(--mute)}
+.m3sy{margin-top:auto;padding-top:14px}
+.m3sy>div{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:rgba(255,255,255,.05);font-size:13px}
+/* шторка «+» */
+body.v3 #qsheet .qbox,body.v3 #qsheet>div{border-radius:32px 32px 0 0}
+@media (prefers-reduced-motion:reduce){#menu3 .pn,.d3p,#sky3{transition:none}#menu3.on .m3n button{animation:none}}
+body.v3 .v2clock .cl{font-size:78px}
+body.v3 .v2hero{margin-top:14px}
+.h3t,.h3big,.v2clock .cl{text-shadow:0 2px 30px rgba(0,0,0,.65)}
+.h3s,.h3cap,.h3top>span{text-shadow:0 1px 12px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>
@@ -926,17 +1007,17 @@ body.v2 .scr{overflow-x:clip}
 <section class="sec scr" id="s-work" aria-label="Работа"></section>
 <section class="sec scr" id="s-money" aria-label="Деньги"></section>
 <section class="sec scr" id="s-goals" aria-label="Цели"></section>
+<section class="sec scr" id="s-body" aria-label="Тело"></section>
 <div class="foot" data-sy></div>
 </main>
-<nav class="dock" id="dock" aria-label="Разделы">
-<button data-go="today"><svg viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z"/></svg><span>Сегодня</span></button>
-<button data-go="food"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2.5 5-2.5 7 0 1.5 1 2 2.5 2v9"/></svg><span>Еда</span></button>
-<button data-go="sport"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Спорт</span></button>
-<button data-go="study"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg><span>Учёба</span></button>
-<button data-go="work"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Работа</span></button>
-<button data-go="money"><svg viewBox="0 0 24 24"><path d="M6 4h12M6 8h12M12 8v13"/></svg><span>Деньги</span></button>
-<button data-go="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg><span>Цели</span></button>
-</nav>
+<nav class="dock dock3" id="dock" aria-label="Разделы"><div class="d3w"><span class="d3p" aria-hidden="true"></span>
+<button data-go="today"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8z"/></svg><span>Сегодня</span></button>
+<button data-go="study"><svg viewBox="0 0 24 24"><path d="M4 6l8-3 8 3-8 3-8-3zM7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8M20 6v6"/></svg><span>Учёба</span></button>
+<button data-go="work"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 1 0 7 9a6 6 0 0 1-7-9z"/></svg><span>Работа</span></button>
+<button data-go="money"><svg viewBox="0 0 24 24"><path d="M6 5h12M6 9h12M12 9v11M8 13h8"/></svg><span>Деньги</span></button>
+<button data-go="body"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Тело</span></button>
+</div></nav>
+<button class="d3plus" id="d3plus" type="button" aria-label="Быстрый ввод"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <script>
 /* ================= данные ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1117,7 +1198,7 @@ let newDl=null;
 const WD=['пн','вт','ср','чт','пт','сб','вс'];
 const wdate=k=>{const d=parse(k);return WD[(d.getDay()+6)%7]+', '+d.getDate()+' '+MN[d.getMonth()]};
 /* ================= экраны: каждый раздел отдельно, вкладки внутри ================= */
-const ORDER=['today','food','sport','study','work','money','goals'];
+const ORDER=['today','study','work','money','body','food','sport','goals'];
 const SCR={
 today:{sc:'G',tabs:[['now','Сегодня'],['week','Неделя'],['mode','Режим'],['sleep','Сон']]},
 food:{sc:'N',tabs:[['now','Сегодня'],['plan','План'],['menu','Меню'],['prep','Заготовки'],['shop','Покупки']]},
@@ -1125,7 +1206,8 @@ sport:{sc:'N',tabs:[['now','Сегодня'],['prog','Программа'],['wt'
 study:{sc:'B',tabs:[['dl','Дедлайны'],['grades','Оценки'],['sched','Расписание'],['focus','Фокус'],['cards','Карточки'],['cal','Календарь'],['how','Как учиться']]},
 work:{sc:'S',tabs:[['shifts','Смены'],['nights','Ночи'],['paste','Вставить график']]},
 money:{sc:'Q',tabs:[['now','Сейчас'],['spend','Траты'],['sal','Зарплата'],['save','Подушка'],['setup','Сетап']]},
-goals:{sc:'G',tabs:[['prog','Прогресс'],['stats','Статистика'],['ach','Награды'],['ask','Вопросы'],['data','Данные']]}};
+goals:{sc:'G',tabs:[['prog','Прогресс'],['stats','Статистика'],['ach','Награды'],['ask','Вопросы'],['data','Данные']]},
+body:{sc:'B',tabs:[['sleep','Сон'],['food','Еда'],['sport','Спорт'],['wt','Вес']]}};
 const ALIAS={'s-gal':'today','s-neb':'today','s-ring':'study','s-work':'work','s-pla':'money'};
 let scr='today';const sub={};ORDER.forEach(k=>sub[k]=SCR[k].tabs[0][0]);
 (function(){const m=/^#(\w+)(?:\/(\w+))?/.exec(location.hash||'');if(m&&SCR[m[1]]){scr=m[1];if(m[2]&&SCR[scr].tabs.some(t=>t[0]===m[2]))sub[scr]=m[2]}})();
@@ -1987,7 +2069,7 @@ function cashSet(val){st.cash.start=Math.round(val);st.cash.at=Date.now();st.cas
 function shopIx(txt){const R=[];if(typeof SHOP==='undefined')return R;txt.toLowerCase().split(/,|\sи\s|\+/).forEach(w=>{w=w.trim().replace(/^купил[а-я]*\s*/,'');if(w.length<3)return;const i=SHOP.findIndex(x=>{const n=x[0].toLowerCase();return n.startsWith(w.slice(0,4))||n.split(/[ ,]+/).some(z=>z.length>3&&z.slice(0,4)===w.slice(0,4))});if(i>=0&&!R.includes(i))R.push(i)});return R}
 /* ---------- поиск по сайту ---------- */
 function qsearch(q){q=(q||'').toLowerCase().replace(/ё/g,'е').trim();if(q.length<2)return [];const R=[],has=s=>String(s).toLowerCase().replace(/ё/g,'е').includes(q);
-const NM={today:'Сегодня',food:'Еда',sport:'Спорт',study:'Учёба',work:'Работа',money:'Деньги',goals:'Цели'};
+const NM={today:'Сегодня',food:'Еда',sport:'Спорт',study:'Учёба',work:'Работа',money:'Деньги',goals:'Цели',body:'Тело'};
 ORDER.forEach(s=>{if(has(NM[s]))R.push(['Раздел',NM[s],s,null]);SCR[s].tabs.forEach(t=>{if(has(t[1]))R.push(['Вкладка',NM[s]+' → '+t[1],s,t[0]])})});
 st.dl.filter(x=>has(x.task)||has(x.subj)).slice(0,4).forEach(x=>R.push(['Дедлайн',x.subj+': '+x.task+' · '+shortDate(x.due),'study','dl']));
 if(typeof SHOP!=='undefined')SHOP.forEach(x=>{if(has(x[0]))R.push(['Покупки',x[0],'food','shop'])});
@@ -2359,7 +2441,7 @@ dock.addEventListener('click',()=>{navDock=true},true);
 if(navDock||!SCR[tgt]){NAV.length=0;navDock=false}else if(!window._navBack&&(tgt!==scr)){NAV.push(from);if(NAV.length>12)NAV.shift()}
 window._navBack=false;_g(id,sb);setTimeout(backDraw,200)}}
 function backDraw(){let b=document.getElementById('backbtn');if(!b){b=document.createElement('button');b.id='backbtn';b.className='backbtn press';b.type='button';b.onclick=navBack;document.body.appendChild(b)}
-const p=NAV[NAV.length-1],NM={today:'Сегодня',food:'Еда',sport:'Спорт',study:'Учёба',work:'Работа',money:'Деньги',goals:'Цели'};
+const p=NAV[NAV.length-1],NM={today:'Сегодня',food:'Еда',sport:'Спорт',study:'Учёба',work:'Работа',money:'Деньги',goals:'Цели',body:'Тело'};
 if(p){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>'+NM[p.s]+'</span>';b.setAttribute('aria-label','Назад: '+NM[p.s]);b.classList.add('on')}else b.classList.remove('on')}
 function navBack(){const p=NAV.pop();if(!p)return;window._navBack=true;buzz(8);goTo(p.s,p.t);setTimeout(()=>{scrollTo(0,p.y)},RM.matches?30:420);setTimeout(backDraw,220)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!qOpen&&NAV.length)navBack()});
@@ -2665,7 +2747,7 @@ c.globalAlpha=fade;const hg=c.createRadialGradient(hx,hy,0,hx,hy,14);hg.addColor
 c.globalAlpha=1;if(busy)kick()}
 const quiet=t=>t.closest('button,a,input,textarea,select,label,[data-a],[data-go],[data-q-open],.dock,#qsheet,#night');
 let hold=0;
-addEventListener('pointerdown',e=>{if(RM.matches||window.FXLITE)return;const t=e.target;const go=()=>{L.on=true;L.x=e.clientX;L.y=e.clientY;kick()};if(!quiet(t))go();else{clearTimeout(hold);hold=setTimeout(go,320)}},{passive:true});
+addEventListener('pointerdown',e=>{if(RM.matches||window.FXLITE||window.FX3)return;const t=e.target;const go=()=>{L.on=true;L.x=e.clientX;L.y=e.clientY;kick()};if(!quiet(t))go();else{clearTimeout(hold);hold=setTimeout(go,320)}},{passive:true});
 addEventListener('pointermove',e=>{if(L.on){L.x=e.clientX;L.y=e.clientY}},{passive:true});
 const up=()=>{clearTimeout(hold);if(L.on){L.on=false;kick()}};addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});addEventListener('scroll',()=>{clearTimeout(hold)},{passive:true});
 function meteor(){if(RM.matches)return;const x0=W*(.75+Math.random()*.3),y0=-20,x1=W*(.05+Math.random()*.25),y1=H*(.32+Math.random()*.2),sp=[];
@@ -2674,6 +2756,140 @@ return {meteor}})();
 /* метеор: главная задача закрыта, блок сделан, дедлайн выполнен */
 app.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const v=a.dataset.a;
 if(v==='prfin'||(v==='prblk'&&a.getAttribute('aria-pressed')!=='true')||(v==='dlt'&&!a.classList.contains('on'))||(v==='td'&&a.getAttribute('aria-pressed')!=='true'&&/^(p\d|dl|fx|rk)/.test(a.dataset.tid||'')))V2FX.meteor()},true);
+
+/* ===================== v3: структура из прототипа — остров, меню, раздел «Тело», живой космос ===================== */
+document.body.classList.add('v3');window.FX3=true;
+/* ---------- космос: одна сцена на раздел, чёрно-белая чёрная дыра, метеоры, линза от пальца ---------- */
+const SKY3=(function(){const cv=document.createElement('canvas');cv.id='sky3';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+const gl=cv.getContext('webgl',{alpha:false,antialias:false});const api={scene(){},kick(){}};if(!gl){cv.remove();return api}
+const FS=`precision highp float;
+uniform vec2 R;uniform float T,SC,Z;uniform vec2 C;uniform vec3 Mo;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return v;}
+vec3 stars(vec2 p){vec3 c=vec3(0.);for(int k=0;k<3;k++){float s=60.+float(k)*70.;vec2 g=p*s,i=floor(g),f=fract(g)-.5;float r=h(i+float(k)*9.1);
+if(r>.965){vec2 o=vec2(h(i+1.3),h(i+7.7))-.5;float d=length(f-o*.7);float tw=.6+.4*sin(T*(1.+r*3.)+r*60.);vec3 tint=mix(vec3(.75,.85,1.),vec3(1.,.9,.75),h(i+3.3));
+c+=tint*smoothstep(.09-.03*float(k),0.,d)*tw*(1.4-float(k)*.35);}}return c;}
+float sh=0.;
+vec3 bh(vec2 p){p=(p-C)/Z;float r=length(p),a=atan(p.y,p.x),Rs=.1;
+vec2 d=vec2(p.x,p.y/.17);float rd=length(d),ad=atan(d.y,d.x),sw=ad+T*.35/(.15+rd*3.);
+float tb=fb(vec2(cos(sw),sin(sw))*rd*10.+2.)*.6+fb(vec2(sw*3.,rd*16.))*.4;
+float band=smoothstep(Rs*1.3,Rs*1.9,rd)*(1.-smoothstep(Rs*2.6,Rs*7.5,rd));
+float dop=1.+.85*clamp(d.x/(rd+1e-4),-1.,1.);
+vec3 hot=mix(vec3(1.),vec3(.5,.5,.52),smoothstep(Rs*1.5,Rs*6.5,rd));
+vec3 disk=hot*band*(.2+1.35*tb)*dop*1.7;
+float front=smoothstep(.006,-.006,p.y);
+float arc=exp(-pow((r-Rs*1.55)/(Rs*.36),2.))*(.45+.7*fb(vec2(a*6.-T*.35,r*12.)))*(.45+.55*smoothstep(-.6,.9,sin(a)));
+float pr=exp(-pow((r-Rs*1.03)/(Rs*.05),2.))*2.2;float gw=exp(-max(r-Rs,0.)/(Rs*2.2))*.28;
+vec3 back=hot*arc*1.35+vec3(1.)*pr+vec3(.8)*gw;
+sh=1.-smoothstep(Rs*.95,Rs*1.01,r);return (back+disk)*(1.-sh)+disk*front*sh;}
+vec3 neb(vec2 p){p=(p-C)/Z;vec2 q=p*1.5;float t=T*.018;
+vec2 w=vec2(fb(q+vec2(0.,t)),fb(q+vec2(5.2,1.3)-t));vec2 w2=vec2(fb(q+3.*w+vec2(1.7,9.2)),fb(q+3.*w+vec2(8.3,2.8)));float v=fb(q+2.4*w2);
+vec3 c=mix(vec3(.01,.03,.12),vec3(.08,.3,1.),smoothstep(.32,.78,v));c=mix(c,vec3(1.,.35,.75),smoothstep(.55,.92,w2.x)*.65);c=mix(c,vec3(.55,.3,1.),smoothstep(.5,.85,w.y)*.4);
+c+=vec3(1.,.88,.7)*pow(smoothstep(.62,1.,v),3.)*1.8;c*=1.-.75*smoothstep(.55,.8,fb(q*2.2+w*3.+7.));c*=smoothstep(1.5,.15,length(p));
+float sr=length(p-vec2(.04,.02));c+=vec3(1.,.97,.92)*(exp(-sr*sr*900.)*3.+exp(-sr*14.)*.3)*(.85+.15*sin(T*1.7));return c*1.25;}
+vec3 gal(vec2 p){p=(p-C)/Z;float t=T*.02;mat2 rr=mat2(cos(t),sin(t),-sin(t),cos(t));vec2 q=rr*(mat2(.86,.5,-.5,.86)*p);q.y/=.5;float r=length(q)*2.,a=atan(q.y,q.x);
+float arm=pow(.5+.5*cos(2.*(a-log(r+.03)*2.7)),3.);float cl=fb(q*6.+fb(q*2.5)*2.);float core=exp(-r*6.)*3.;
+float I=core+arm*cl*exp(-r*1.1)*2.4+.25*exp(-r*1.5);I=max(I-smoothstep(.45,.75,fb(q*10.+2.))*arm*exp(-r*1.1)*.9,0.);
+vec3 col=mix(vec3(1.,.93,.8),vec3(.45,.6,1.2),smoothstep(.05,.6,r));col=mix(col,vec3(.8,.45,1.1),smoothstep(.5,1.2,r)*.5);
+return col*I+vec3(1.,.5,.8)*smoothstep(.74,.9,fb(q*16.))*arm*exp(-r*1.2)*1.3;}
+vec3 pla(vec2 p,out float cov){p=(p-C)/Z;vec3 c=vec3(0.);cov=0.;float Rr=1.,r=length(p);vec3 Lt=normalize(vec3(-.6,.7,.4));
+if(r<Rr){vec3 nn=vec3(p/Rr,sqrt(1.-dot(p,p)/(Rr*Rr)));vec2 uv=vec2(atan(nn.x,nn.z)+T*.01,asin(nn.y))*1.3;
+float t=fb(uv*3.+vec2(fb(uv*2.)*2.,0.)),t2=fb(uv*10.+3.+vec2(T*.02,0.));vec3 base=mix(vec3(.03,.1,.22),vec3(.18,.5,.75),t);base=mix(base,vec3(.9,.95,1.),smoothstep(.6,.8,t2)*.6);
+float dl=max(dot(nn,Lt),0.);c=base*(pow(dl,.8)*1.6+.01)+vec3(.35,.7,1.)*pow(1.-nn.z,3.)*dl*1.6;
+c+=vec3(1.,.75,.4)*smoothstep(.72,.78,fb(uv*30.))*smoothstep(.15,0.,dl)*.8;cov=smoothstep(Rr,Rr-.004,r);}
+float lit=max(dot(normalize(vec3(p,0.)),Lt),0.);c+=vec3(.45,.8,1.)*exp(-pow((r-Rr)*40.,2.))*(.25+1.8*lit);c+=vec3(.35,.65,1.)*exp(-max(r-Rr,0.)*9.)*(.06+.4*lit)*step(Rr*.99,r);return c;}
+float met(vec2 f,float s){float per=6.+s*3.7,ph=T+s*29.,cy=floor(ph/per),t=mod(ph,per),life=1.4;if(t>life)return 0.;
+float r1=h(vec2(s*9.7,cy)),r2=h(vec2(cy,s*3.1));vec2 st=vec2(.3+r1*.8,.55+.45*r2)*R;vec2 dir=normalize(vec2(-.9,-.45));vec2 hd=st+dir*R.y*1.*t;vec2 d=f-hd;
+float al=dot(d,-dir),pp=abs(d.x*dir.y-d.y*dir.x),len=R.y*(.16+.1*r2),w=max(1.,R.y/650.),fade=sin(3.1416*t/life);
+float tail=(al>0.&&al<len)?pow(1.-al/len,1.6)*smoothstep(w*2.4,0.,pp):0.;float sp=0.;if(al>0.&&al<len*1.3){vec2 g=floor(f/3.);sp=step(.985,h(g+floor(T*20.)))*exp(-pp/(w*14.))*(1.-al/(len*1.3));}
+return (tail*1.4+exp(-length(d)/(w*2.6))*1.8+sp*2.)*fade;}
+void main(){vec2 f=gl_FragCoord.xy;vec2 p=(f-.5*R)/R.y;vec2 m=(Mo.xy-.5*R)/R.y;vec2 dm=p-m;float rm=length(dm);
+vec2 q=p;if(Mo.z>.001){q=p+normalize(dm+1e-5)*Mo.z*.0018/max(rm,.03);}
+vec3 c=vec3(.003,.004,.012)+stars(q+vec2(0.,T*.002));
+if(SC<.5){vec3 b=bh(q);c=c*(1.-sh)+b;}else if(SC<1.5){c+=neb(q);}else if(SC<2.5){c+=gal(q)*1.1;}else{float cv;vec3 pl=pla(q,cv);c=mix(c,pl,cv)+pl*(1.-cv);}
+c+=vec3(1.,.86,.6)*(met(f,1.)+met(f,2.)+met(f,3.));
+if(Mo.z>.001){c+=vec3(1.,.95,.85)*exp(-pow((rm-.045)/.006,2.))*.5*Mo.z;c*=mix(1.,smoothstep(.012,.03,rm),Mo.z);}
+c=1.-exp(-c*1.15);c=pow(c,vec3(.95));float v=1.-.35*dot(p*vec2(.8,1.),p*vec2(.8,1.));gl_FragColor=vec4(c*v,1.);}`;
+const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return api}gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U={};['R','T','SC','Z','C','Mo'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+let K=1;const fit=()=>{K=Math.min(1.25,(devicePixelRatio||1)*.75);cv.width=Math.max(2,Math.round(innerWidth*K));cv.height=Math.max(2,Math.round(innerHeight*K));gl.viewport(0,0,cv.width,cv.height)};fit();addEventListener('resize',fit);
+const SCN={today:[0,.9,.1,.62],study:[2,.82,.09,.42],work:[1,.78,.06,.7],money:[3,1.05,.0,.38],body:[0,.86,.08,.5],food:[1,.8,.06,.7],sport:[3,-.05,.0,.36],goals:[2,.82,.09,.45]};
+let cur=SCN.today,L={x:0,y:0,a:0,on:0},t0=performance.now(),last=0,raf=0;
+const quiet=t=>t.closest&&t.closest('button,a,input,textarea,select,label,[data-a],[data-go],[data-q-open],.dock,#qsheet,#night,#menu3,.card,.v2now,.h3c,.v2c');
+addEventListener('pointerdown',e=>{if(RM.matches||quiet(e.target))return;L.on=1;L.x=e.clientX*K;L.y=(innerHeight-e.clientY)*K},{passive:true});
+addEventListener('pointermove',e=>{if(L.on){L.x=e.clientX*K;L.y=(innerHeight-e.clientY)*K}},{passive:true});
+const up=()=>{L.on=0};addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});
+function draw(ts){gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,RM.matches?40:(ts-t0)/1000+40);gl.uniform1f(U.SC,cur[0]);gl.uniform1f(U.Z,cur[3]);
+gl.uniform2f(U.C,(cur[1]-.5)*cv.width/cv.height,.5-cur[2]);gl.uniform3f(U.Mo,L.x,L.y,L.a);gl.drawArrays(gl.TRIANGLES,0,3)}
+function loop(ts){raf=requestAnimationFrame(loop);if(document.hidden)return;const nt=document.getElementById('night');if(nt&&nt.classList.contains('on'))return;
+const step=window.FXLITE?250:33;if(ts-last<step)return;last=ts;L.a+=((L.on?1:0)-L.a)*(L.on?.2:.07);draw(ts)}
+raf=requestAnimationFrame(loop);
+addEventListener('scroll',()=>{cv.style.opacity=String(Math.max(.45,1-scrollY/700))},{passive:true});
+let curK='today';api.scene=k=>{if(k===curK||!SCN[k])return;curK=k;if(RM.matches){cur=SCN[k];return}cv.style.opacity='0';setTimeout(()=>{cur=SCN[k];draw(performance.now());cv.style.opacity=String(Math.max(.45,1-scrollY/700))},260)};
+api.now=k=>{if(SCN[k]){curK=k;cur=SCN[k]}};
+return api})();
+/* ---------- остров: подсветка текущего раздела ---------- */
+const D3MAP={today:'today',study:'study',work:'work',money:'money',body:'body',food:'body',sport:'body'};
+setDock=function(){const k=D3MAP[scr],btns=[...dock.querySelectorAll('button[data-go]')],i=btns.findIndex(b=>b.dataset.go===k),p=dock.querySelector('.d3p');
+btns.forEach((b,j)=>{b.classList.toggle('on',j===i);if(j===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+if(p){p.classList.toggle('off',i<0);if(i>=0)dock.style.setProperty('--di',i)}SKY3.scene(scr)};
+SKY3.now(scr);
+document.getElementById('d3plus').addEventListener('click',()=>{qShow(true)});
+/* ---------- раздел «Тело»: сон, еда, спорт, вес ---------- */
+PANE.body={sleep:M=>PANE.today.sleep(M),food:M=>PANE.food.now(M),sport:M=>PANE.sport.now(M),wt:M=>PANE.sport.wt(M)};
+SCR.today.tabs=[['now','Таймлайн'],['habits','Привычки'],['week','Неделя'],['mode','Режим']];if(sub.today==='sleep')sub.today='now';
+{const _g=goTo;goTo=function(id,sb){if((ALIAS[id]||id)==='today'&&sb==='sleep'){id='body';sb='sleep'}return _g(id,sb)}}
+/* ---------- верх раздела ---------- */
+const h3top=(t,nav)=>'<div class="h3top in0" style="--d:.04s"><span>'+t+'</span>'+(nav||'')+'<button class="h3av press" data-a="menu3" aria-label="Открыть меню">А</button></div>';
+const h3c=(l,v,attr,cls)=>'<'+(attr?'button':'div')+' class="h3c press'+(cls?' '+cls:'')+'" '+(attr||'')+'><small>'+l+'</small><b>'+v+'</b></'+(attr?'button':'div')+'>';
+const h3hero=(sub,title,tiles,extra)=>h3top(esc(sub))+'<h1 class="h3t in0" style="--d:.08s">'+title+'</h1>'+(extra||'')+'<div class="h3tiles in0'+(tiles.length===4?' c4':'')+'" style="--d:.14s">'+tiles.join('')+'</div>';
+HERO.today=function(M){const isT=sel===TODAY,d=day(sel),C=cash(),pr=protein(sel);
+const nav=isT?'<button class="h3dn press" data-a="pd" aria-label="Предыдущий день">‹</button>':'<button class="h3dn press" data-a="pd" aria-label="День раньше">‹</button><button class="h3dn press" data-a="nd" aria-label="День позже">›</button><button class="h3dn press" data-a="totoday" aria-label="К сегодня" style="width:auto;padding:0 12px;border-radius:999px;font-size:13px">Сегодня</button>';
+let h=h3top(esc(longDate(sel))+' · '+esc(dtName(sel)),nav);
+h+='<div class="v2hero in0" style="--d:.1s;min-height:120px"><div class="v2clock">'+(isT?v2clockHtml()+'<small>'+esc(greet())+', Алинур</small>':'<span class="cl" style="font-size:44px">'+esc(shortDate(sel))+'</span><small>Просмотр другого дня</small>')+'</div></div>';
+if(isT){const N=nowNext(),s=SL();let c;
+if(s.on){const t=new Date(s.on);c='<div class="tx"><div class="r1"><span class="live">Сейчас</span><span>с '+pad(t.getHours())+':'+pad(t.getMinutes())+'</span></div><b class="t">Спишь · '+fmt((Date.now()-s.on)/36e5,1)+' ч</b><button class="btn sm press" data-a="slstop">Проснулся</button></div>'}
+else{const cu=N.cur,nx=N.nx,w=cu&&nx?Math.max(0,Math.min(1,(N.n-cu.t)/Math.max(1,nx.t-cu.t))):0,pc=Math.round(w*100),ang=w*2*Math.PI-Math.PI/2;
+c='<svg class="rg" width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3"/><circle class="rgb" cx="29" cy="29" r="25" fill="none" stroke="#ecd9b0" stroke-width="3" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="'+(157.1*(1-w)).toFixed(1)+'" transform="rotate(-90 29 29)"/><circle cx="'+(29+25*Math.cos(ang)).toFixed(1)+'" cy="'+(29+25*Math.sin(ang)).toFixed(1)+'" r="4" fill="#fff"/><text x="29" y="34" text-anchor="middle" fill="#f4f2ee" font-family="UnbV,sans-serif" font-weight="300" font-size="13">'+pc+'%</text></svg>'
++'<div class="tx"><div class="r1"><span class="live">Сейчас</span>'+(nx?'<span>до '+hm(nx.t%1440)+'</span>':'')+'</div><b class="t" style="margin-bottom:4px">'+esc(cu?cu.x:'День ещё не начался')+'</b>'+(nx?'<div class="r3" style="margin-top:0">Дальше: <b>'+esc(nx.x)+'</b> · через '+inMn(nx.t-N.n)+'</div>':'')+'</div>'}
+h+='<div class="v2now r3n in0" style="--d:.16s">'+c+'</div>'}
+const all=todoFor(sel).filter(x=>!H_LOG.has(x.id)),dn=all.filter(x=>x.done).length;
+const cell=(lbl,val,attr,cls,k)=>'<button class="h3c press'+(cls?' '+cls:'')+'" '+attr+'><small>'+lbl+'</small><b>'+(k?odo(k,val):esc(val))+'</b></button>';
+h+='<div class="h3tiles c4 in0" style="--d:.22s">'+cell('Сон',d.sleep!=null?fmt(d.sleep,1)+' ч':'—',d.sleep!=null?'data-go="body" data-sub="sleep"':'data-q-open="спал "','',d.sleep!=null?'sl':'')+cell('Белок',pr+'/'+PROT,'data-go="body" data-sub="food"','','pr')+cell('₸ в день',fmt(C.per,0),'data-go="money"',C.today>C.per?'bad':'','cp')+cell('Дела',dn+'/'+all.length,'data-a="v2plan"','hot','dn')+'</div>';
+return h};
+HERO.study=function(){let ok=0,bad=0;try{GR().list.forEach(g=>{grFix(g);const s=gS(g);if(s.rd!=null&&s.rd>=50)ok++;if(s.lvl==='bad')bad++})}catch(e){}
+const nx=ACAD.find(a=>a[1]>=TODAY),dd=nx?dleft(nx[0]):null;
+return h3hero('Осенний семестр · ИИ-26-1к','Учёба',[h3c(nx?esc(nx[2].replace('Рубежный рейтинг','РК')):'Ближайшее',dd==null?'—':dd<=0?'сейчас':dd===1?'завтра':dd+' '+plural(dd,'день','дня','дней'),'data-go="study" data-sub="cal"','hot'),h3c('Допуск',ok+' из '+GR().list.length,'data-go="study" data-sub="grades"'),h3c('Горит',String(bad),'data-go="study" data-sub="grades"',bad?'bad':'')])};
+HERO.work=function(){const S=st.work.shifts,ks=Object.keys(S).sort(),nx=ks.find(k=>k>=TODAY),mo=ks.filter(k=>k.slice(0,7)===TODAY.slice(0,7)).length;let zb=0;try{Object.keys(OR()).filter(k=>k>=addD(TODAY,-6)).forEach(k=>{zb+=ordTot(k).zb})}catch(e){}
+return h3hero('zakazbuketov.kz · ночные смены','Работа',[h3c('Следующая',nx?(nx===TODAY?'сегодня':shortDate(nx)):'нет','data-go="work" data-sub="shifts"',nx?'hot':''),h3c('Смен в месяце',String(mo),'data-go="work" data-sub="shifts"'),h3c('Зб за 7 дней',String(zb),'data-go="work" data-sub="orders"')])};
+HERO.money=function(){const C=cash();const big='<div class="h3big in0" style="--d:.1s">'+odo('mper',fmt(C.per,0))+'<small>₸</small></div><span class="h3cap in0" style="--d:.12s;margin-top:8px">можно тратить в день · сегодня потрачено '+fmt(C.today,0)+' ₸</span>';
+return h3top('Деньги'+(C.bal!=null?' · на руках '+fmt(C.bal,0)+' ₸':''))+big+'<div class="h3tiles in0" style="--d:.16s">'+h3c('Траты','записать','data-q-open=""')+h3c('Подушка','открыть','data-go="money" data-sub="save"')+h3c('Сетап','260 000','data-go="money" data-sub="setup"')+'</div>'};
+HERO.body=function(){const d=day(TODAY),ks=Object.keys(st.weights).sort(),w=ks.length?st.weights[ks[ks.length-1]]:null;
+return h3hero('Сон, еда и спорт','Тело',[h3c('Сон',d.sleep!=null?fmt(d.sleep,1)+' ч':'—','data-go="body" data-sub="sleep"',d.sleep==null?'hot':''),h3c('Белок',protein(TODAY)+'/'+PROT,'data-go="body" data-sub="food"'),h3c('Вес',w!=null?fmt(w,1)+' кг':'—','data-go="body" data-sub="wt"')])};
+HERO.food=function(){const d=day(TODAY);return h3hero('Меню, заготовки, покупки','Еда',[h3c('Белок',protein(TODAY)+'/'+PROT,'data-go="food" data-sub="now"'),h3c('Вода',(d.water?fmt(d.water,1):'0')+' л','data-q-open="вода "'),h3c('Покупки','список','data-go="food" data-sub="shop"')])};
+HERO.sport=function(){const ks=Object.keys(st.weights).sort(),w=ks.length?st.weights[ks[ks.length-1]]:null;return h3hero('Программа и вес','Спорт',[h3c('Вес',w!=null?fmt(w,1)+' кг':'—','data-go="sport" data-sub="wt"'),h3c('Цель','85 кг','data-go="goals" data-sub="prog"'),h3c('Программа','открыть','data-go="sport" data-sub="prog"')])};
+HERO.goals=function(){const dd=dleft('2027-06-30');return h3hero('План до 30 июня 2027','Цели',[h3c('Осталось',dd+' '+plural(dd,'день','дня','дней'),'data-go="goals" data-sub="prog"','hot'),h3c('Месяц','отчёт','data-go="goals" data-sub="month"'),h3c('Данные','копия','data-go="goals" data-sub="data"')])};
+/* ---------- меню: стеклянная панель слева ---------- */
+const M3N=[['today','Сегодня','M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8z'],['study','Учёба','M4 6l8-3 8 3-8 3-8-3zM7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8'],['work','Работа','M12 3a7 7 0 1 0 7 9a6 6 0 0 1-7-9z'],['money','Деньги','M6 5h12M6 9h12M12 9v11M8 13h8'],['body','Тело','M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z'],['food','Еда: меню и покупки','M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2.5 5-2.5 7 0 1.5 1 2 2.5 2v9'],['sport','Спорт: программа','M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11'],['goals','Цели и статистика','M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z']];
+const MENU3=(function(){const el=document.createElement('div');el.id='menu3';el.setAttribute('aria-hidden','true');document.body.appendChild(el);let open=false,lastF=null;
+function badge(k){try{if(k==='today'){const n=todoFor(TODAY).filter(x=>!x.done&&isImp(x.id)).length+(typeof prOpen==='function'?prOpen().length:0);return n||''}if(k==='study'){return grActions().filter(a=>a[2]==='bad').length||''}if(k==='money'){return st.cash.fix.filter(f=>!f.paid&&dleft(f.d)<0).length||''}}catch(e){}return ''}
+function html(){const i=Math.max(0,M3N.findIndex(n=>n[0]===scr));const dd=dleft('2027-06-30');
+return '<button class="bk" data-m3="x" aria-label="Закрыть меню" tabindex="-1"></button><nav class="pn" aria-label="Все разделы"><div class="m3h"><span class="av">А</span><span><b>Алинур</b><small>META · ИИ-26-1к</small></span><button class="m3x press" data-m3="x" aria-label="Закрыть">✕</button></div>'
++'<button class="m3s press" data-m3="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Найти или записать…</button>'
++'<div class="m3n" style="--mi:'+i+'"><span class="pl" aria-hidden="true"></span>'+M3N.map((n,j)=>{const bd=badge(n[0]);return '<button class="'+(j===i?'on':'')+'" data-m3="'+n[0]+'" style="animation-delay:'+(0.12+j*0.04).toFixed(2)+'s"'+(j===i?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+n[2]+'"/></svg><span>'+n[1]+'</span>'+(bd?'<em>'+bd+'</em>':'')+'</button>'}).join('')+'</div>'
++'<div class="m3g">Цели</div><div class="m3gr"><i></i><span>Вес 85 кг</span><small>'+(function(){const ks=Object.keys(st.weights).sort();return ks.length?fmt(st.weights[ks[ks.length-1]],1):'—'})()+'</small></div><div class="m3gr"><i style="background:var(--halo)"></i><span>Подушка 400 000 ₸</span><small>копится</small></div><div class="m3gr"><i style="opacity:.45"></i><span>Сессия без пересдач</span><small>'+dd+' дн. плана</small></div>'
++'<div class="m3sy"><div><span style="flex:1">'+esc((document.querySelector('[data-sy]')||{}).textContent||'Данные на этом устройстве')+'</span></div></div></nav>'}
+function show(on){open=on;if(on){lastF=document.activeElement;el.innerHTML=html();requestAnimationFrame(()=>{el.classList.add('on');const f=el.querySelector('.m3n button.on')||el.querySelector('.m3x');f&&f.focus()})}else el.classList.remove('on');
+el.setAttribute('aria-hidden',on?'false':'true');document.body.classList.toggle('m3open',on);buzz(6);if(!on&&lastF&&lastF.focus)try{lastF.focus()}catch(e){}}
+el.addEventListener('click',e=>{const b=e.target.closest('[data-m3]');if(!b)return;const v=b.dataset.m3;if(v==='x'){show(false);return}if(v==='q'){show(false);setTimeout(()=>qShow(true),200);return}
+const nv=el.querySelector('.m3n');const j=M3N.findIndex(n=>n[0]===v);if(nv&&j>=0){nv.style.setProperty('--mi',j);nv.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}setTimeout(()=>{show(false);goTo(v)},260)});
+addEventListener('keydown',e=>{if(open&&e.key==='Escape')show(false)});
+return {show}})();
+app.addEventListener('click',e=>{if(e.target.closest('[data-a="menu3"]'))MENU3.show(true)});
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
@@ -2783,7 +2999,7 @@ for(const x in SW){const e=an[x];if(e&&e.isConnected&&e.offsetParent)LY[x]=yOf[x
 const s3=(x,xo)=>gl.uniform3f(u[x],(cw+(xo||0))*k,(H-(LY[x]!=null?LY[x]:H*.4))*k,x==='G'?Math.max(SW[x],.0001):SW[x]);
 s3('G');s3('N');{const e=an.B,rb=e&&e.isConnected&&e.offsetParent?e.getBoundingClientRect():null;s3('B',rb?rb.left+rb.width/2-cw:0)}s3('S');s3('Q',-.05*Ucss);
 gl.drawArrays(gl.TRIANGLES,0,3)}
-function loop(ts){raf=requestAnimationFrame(loop);if(document.hidden)return;if(window.FXLITE){const nt=document.getElementById('night');if(nt&&nt.classList.contains('on'))return}if(ts-last<(window.FXLITE&&ts>(window.FXHOT||0)?250:30))return;const dt=Math.min(.1,(ts-(last||ts))/1000);last=ts;
+function loop(ts){raf=requestAnimationFrame(loop);if(document.hidden||window.FX3)return;if(window.FXLITE){const nt=document.getElementById('night');if(nt&&nt.classList.contains('on'))return}if(ts-last<(window.FXLITE&&ts>(window.FXHOT||0)?250:30))return;const dt=Math.min(.1,(ts-(last||ts))/1000);last=ts;
 T+=dt*(1+P.K*3);const dyS=scrollY-lastY;lastY=scrollY;vel+=(dyS-vel)*.35;
 Lc+=(Lt-Lc)*Math.min(1,dt*2.5);for(const x in SW)SW[x]+=(STG[x]-SW[x])*Math.min(1,dt*3.4);for(const x in P)P[x]*=Math.exp(-dt*1.6);draw(ts)}
 function start(){cancelAnimationFrame(raf);if(RM.matches){Lc=Lt;draw(performance.now())}else raf=requestAnimationFrame(loop)}
