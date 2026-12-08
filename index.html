@@ -1137,6 +1137,11 @@ body.v3 .v2hero{margin-top:14px}
 .utoast{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(24px)!important;transition:opacity .2s ease-in,transform .2s ease-in,visibility 0s linear .2s!important}
 .utoast.on{opacity:1;visibility:visible;pointer-events:auto;transform:none!important;transition:opacity .2s ease-out,transform .3s cubic-bezier(.16,1,.3,1),visibility 0s!important}
 @media (prefers-reduced-motion:reduce){.utoast,.utoast.on{transform:none!important}}
+.v5stip{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.v5stip .t{flex:1;min-width:0;display:flex;flex-direction:column}.v5stip .t b{font-weight:500;font-size:14px}.v5stip .t span{font-size:12px;color:var(--dim)}
+.v5stip i{width:8px;height:8px;border-radius:50%;background:rgba(232,237,245,.55);flex:none}
+.v5stip.mid i{background:#c9d3e6;box-shadow:0 0 0 3px rgba(201,211,230,.15)}
+.v5stip.bad i{background:var(--bad);box-shadow:0 0 0 3px rgba(255,110,130,.18)}.v5stip.bad .t span{color:var(--ink);opacity:.85}
 </style>
 </head>
 <body>
@@ -3323,6 +3328,24 @@ x=dl(9101);if(x&&!x.done){x.task='Сдать СРС 2 и написать КР 2
 x=dl(9103);if(x&&!x.done){x.task='Сдать СРС 2 на 55+ (или КР 2 на 80+), чтобы РД стал 50. Пропусков уже 33% — больше не пропускать';x.due='2026-12-11'}
 x=dl(9104);if(x&&!x.done){x.task='Узнать оценки второй половины: Т2, СРС 2 и КР 2 пока пустые. Для допуска хватит Р2 от 23';x.due='2026-12-11'}
 save()}}catch(e){}return _r(m)}}
+/* ---------- стипендия: каждый итог от 70 (C+ и выше) ---------- */
+function stipRow(g){const v=g.v||[],s=gS(g),r1=s.r1,need=rd=>Math.max(0,Math.ceil((69.5-.6*rd)/.4));
+const t2=v[4],s2=v[5],k2=v[6],w=g.mode==='k'?[0,0,1]:[.5,.3,.2],open=x=>x==null;
+const r2max=g.mode==='k'?(open(k2)?100:k2):Math.round(w[0]*(open(t2)?100:t2)+w[1]*((open(s2)||s2===0)?100:s2)+w[2]*(open(k2)?100:k2));
+const rdmax=r1==null?null:Math.round((r1+r2max)/2);
+if(s.rd!=null&&s.lvl!=='bad'){const e=need(s.rd);return {g,rd:s.rd,ex:e,lvl:e<=70?'ok':e<=85?'mid':'bad',txt:'РД '+s.rd+' → на экзамене нужно '+e+(e>100?' — не хватает даже 100':'')}}
+if(r1==null)return {g,rd:null,ex:999,lvl:'bad',txt:'оценок нет'};
+const rdFor80=Math.ceil((69.5-32)/.6),r2For80=Math.max(0,2*rdFor80-r1);
+const ok=r2For80<=r2max;return {g,rd:null,ex:ok?80:999,lvl:'bad',txt:(s.rd==null?'РК 2 ещё нет':'нет допуска, РД '+s.rd)+'. Чтобы хватило экзамена на 80, нужен РК 2 от '+r2For80+(ok?'':' — больше '+r2max+' не набрать, экзамен нужен на '+Math.min(100,need(rdmax))+(need(rdmax)>100?' и даже этого мало':''))}}
+function stipCard(){const L=GR().list.map(stipRow).sort((a,b)=>b.ex-a.ex),bad=L.filter(x=>x.lvl==='bad').length;
+return card('<div class="row sp"><h3 style="margin:0">Стипендия</h3><span class="mu">'+(bad?'под угрозой: '+bad:'держится')+'</span></div><div class="note" style="margin:2px 0 8px">Нужно, чтобы каждый итог был от 70 (C+). Итог = 0,6 × РД + 0,4 × экзамен. Чем выше РД сейчас, тем меньше нужно на экзамене.</div>'+L.map(x=>'<div class="v5stip '+x.lvl+'"><div class="t"><b>'+esc(x.g.n)+'</b><span>'+x.txt+'</span></div><i aria-hidden="true"></i></div>').join(''))}
+{const _gp=PANE.study.grades;PANE.study.grades=function(M){let h=_gp(M);try{h=stipCard()+h}catch(e){}return h}}
+/* задачи под стипендию, а не только под допуск */
+{const _r=render;render=function(m){try{const G=GR();if(G&&G.seed7&&!G.stip8){const dl=id=>st.dl.find(x=>x.id===id);let x;
+x=dl(9101);if(x&&!x.done)x.task='СРС 2 и КР 2 на максимум. Для стипендии РК 2 нужен от 66 (например СРС 2 на 100 и КР 2 на 80), иначе экзамен придётся сдавать на 90+. Минимум для допуска — РК 2 от 40';
+x=dl(9103);if(x&&!x.done)x.task='СРС 2 и КР 2 на максимум. Для стипендии РК 2 нужен от 72 (например СРС 2 на 80 и КР 2 на 90). Пропусков уже 33% — больше ни одного';
+x=dl(9104);if(x&&!x.done)x.task='Узнать оценки второй половины: Т2, СРС 2, КР 2 пусто. Для стипендии РК 2 нужен от 49';
+G.stip8=1;save()}}catch(e){}return _r(m)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
