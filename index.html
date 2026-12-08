@@ -3314,6 +3314,15 @@ if(/^in/.test(id)){e.stopPropagation();const i=st.cash.inc.find(x=>'in'+x.id===i
 if(id==='review'){e.stopPropagation();const p=P(),on=!it.done;p.rev.done={};if(on)REV.forEach((x,i)=>p.rev.done[i]=true);mark(on);save();buzz(8);render();return}
 /* то, что требует цифры или открывается в разделе, — открываем, а не отмечаем вслепую */
 if(TD_GO.some(p=>id===p||id.startsWith(p))&&!it.user){e.stopPropagation();if(id==='food'&&it.done)return;buzz(6);if(id==='su'||id.startsWith('su')){suGoal=true;goTo('goals','prog')}else goTo(it.go||'today',it.sb);return}},true);
+/* ---------- оценки из журнала 8 декабря ---------- */
+{const _r=render;render=function(m){try{const G=GR();if(G&&Array.isArray(G.list)&&!G.seed7){
+const N={'Казахский язык':[[82,70,96,81,86,90,null,70],0,0],'Английский язык':[[75,75,75,75,73,91,null,64],2,3],'История Казахстана':[[77,76,78,77,66,70,null,54],8,13],'Физкультура':[[89,0,45,54,60,0,null,30],15,33],'Физика':[[75,75,86,77,null,null,null,null],0,0],'Высшая математика':[[60,55,65,60,75,80,85,79],0,0],'ООП':[[58,60,60,60,40,0,null,20],1,3],'Зелёные технологии в экономике':[[73,72,72,73,59,70,72,65],2,3]};
+G.list.forEach(g=>{const n=N[g.n];if(n){g.v=n[0].slice();g.abs=n[1];g.absP=n[2];g.man=[g.v[3]!=null,g.v[7]!=null]}});G.upd='2026-12-08';G.seed7=1;
+const dl=id=>st.dl.find(x=>x.id===id);let x=dl(9102);if(x)x.done=true;
+x=dl(9101);if(x&&!x.done){x.task='Сдать СРС 2 и написать КР 2: для допуска нужно Р2 от 40, например СРС 2 на 50 и КР 2 на 25';x.due='2026-12-11'}
+x=dl(9103);if(x&&!x.done){x.task='Сдать СРС 2 на 55+ (или КР 2 на 80+), чтобы РД стал 50. Пропусков уже 33% — больше не пропускать';x.due='2026-12-11'}
+x=dl(9104);if(x&&!x.done){x.task='Узнать оценки второй половины: Т2, СРС 2 и КР 2 пока пустые. Для допуска хватит Р2 от 23';x.due='2026-12-11'}
+save()}}catch(e){}return _r(m)}}
 
 /* ================= космос: одна WebGL-картина, четыре сцены ================= */
 const FX=(function(){
