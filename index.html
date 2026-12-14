@@ -2726,43 +2726,47 @@ app.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.datas
 grActions=function(){const A=[];GR().list.forEach(g=>{grFix(g);const s=gS(g);if(g.v[5]===0&&g.mode!=='k')A.push([g.n,'сдать СРС 2 — сейчас за неё 0','bad']);if(s.lvl==='bad')A.push([g.n,s.line,'bad']);else if(s.lvl==='mid')A.push([g.n,s.line,'mid'])});return A.sort((a,b)=>(a[2]==='bad'?0:1)-(b[2]==='bad'?0:1))};
 
 /* ================= Работа → Заказы: отчёт за смену ================= */
-const ORD_NAME='Нарлыбай Алинур',PAY={base:12000,zb:600,big:1800,b:300};
+const ORD_NAME='Нарлыбай Алинур',PAY_NEW='2026-12-13',PAY0={base:12000,zb:600,big:1800,b:300,s:300,el:600},PAY={base:12000,zb:600,big:1800,b:200,s:600,el:800};
+const payAt=k=>k>=PAY_NEW?PAY:PAY0;/* с 13.12.26: банч 200, подписка 600, ёлка 800 */
+const ORD_T={zb:'Букет / композиция',b:'Банч',s:'Подписка',el:'Ёлка'};
+const ordAny=t=>t.zb+t.b+(t.s||0)+(t.el||0);
+const ordShort=t=>t.zb+' зб · '+t.b+' банч.'+(t.s?' · '+t.s+' подп.':'')+(t.el?' · '+t.el+' ёлк.':'');
 function OR(){if(!st.orders||typeof st.orders!=='object')st.orders={};return st.orders}
 function ordNow(){return nowMin()<12*60?addD(TODAY,-1):TODAY}/* ночь начинается вечером: до полудня — вчерашняя смена */
 let ordK=null;const ordKey=()=>ordK||ordNow();
 function ordLabel(k){const a=parse(k),b=parse(addD(k,1)),p=d=>pad(d.getDate()),y=String(b.getFullYear()).slice(2);return a.getMonth()===b.getMonth()?p(a)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y:p(a)+'.'+pad(a.getMonth()+1)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y}
-const ordType=s=>/(банч|bunch|эко|eco|подписк)/i.test(s)?'b':'zb';
+const ordType=s=>/(подписк)/i.test(s)?'s':/(ёлк|елк|ель|нобилис)/i.test(s)?'el':/(банч|bunch|эко|eco)/i.test(s)?'b':'zb';
 function ordList(k){const o=OR()[k];return o&&Array.isArray(o.items)?o.items:[]}
-function ordTot(k){let zb=0,b=0,big=0;ordList(k).forEach(x=>{const q=Math.max(0,x.q|0);if(x.t==='b')b+=q;else{zb+=q;if(x.big)big+=Math.min(q,x.big|0)}});return {zb,b,big,n:ordList(k).filter(x=>x.n).length}}
-function ordPay(k){const t=ordTot(k);return PAY.base+PAY.zb*(t.zb-t.big)+PAY.big*t.big+PAY.b*t.b}
-function ordText(k){const t=ordTot(k);return ORD_NAME+'\n'+ordLabel(k)+'\nЗб (только букеты и композиции): '+t.zb+'\nБанчи: '+t.b}
+function ordTot(k){let zb=0,b=0,s=0,el=0,big=0;ordList(k).forEach(x=>{const q=Math.max(0,x.q|0);if(x.t==='b')b+=q;else if(x.t==='s')s+=q;else if(x.t==='el')el+=q;else{zb+=q;if(x.big)big+=Math.min(q,x.big|0)}});return {zb,b,s,el,big,n:ordList(k).filter(x=>x.n).length}}
+function ordPay(k){const t=ordTot(k),P=payAt(k);return P.base+P.zb*(t.zb-t.big)+P.big*t.big+P.b*t.b+P.s*t.s+P.el*t.el}
+function ordText(k){const t=ordTot(k);return ORD_NAME+'\n'+ordLabel(k)+'\nЗб (только букеты и композиции): '+t.zb+'\nБанчи: '+t.b+(t.s?'\nПодписка: '+t.s:'')+(t.el?'\nЁлка: '+t.el:'')}
 /* добавить заказ: один номер = один заказ, повтор не удваивает */
 function ordAdd(k,it){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items;it.q=Math.max(1,Math.min(99,it.q|0||1));
 if(it.n){const ex=L.find(x=>x.n===it.n);if(ex){const was=ex.q;ex.t=it.t;ex.q=Math.max(ex.q,it.q);if(it.big)ex.big=it.big;return {dup:true,was}}}
 L.push(Object.assign({id:Date.now()+Math.random()},it));return {dup:false}}
-function ordSync(k){/* оплата смены — в «Смены», если там пусто или стоит прошлый авто-расчёт */const O=OR()[k];if(!O)return;const S=st.work.shifts,p=ordTot(k).zb+ordTot(k).b?ordPay(k):null;if(p==null)return;if(S[k]==null||S[k]===0||S[k]===O.auto){S[k]=p;O.auto=p}}
+function ordSync(k){/* оплата смены — в «Смены», если там пусто или стоит прошлый авто-расчёт */const O=OR()[k];if(!O)return;const S=st.work.shifts,p=ordAny(ordTot(k))?ordPay(k):null;if(p==null)return;if(S[k]==null||S[k]===0||S[k]===O.auto){S[k]=p;O.auto=p}}
 /* разбор строки: «зб 11 банчи 3», «1320070 букет 2», «1320071 банч», «1320072 корзина x2 дорогой» */
 function ordParse(txt){const out=[];String(txt||'').split(/\n|;|,/).forEach(line=>{let l=line.toLowerCase().replace(/ё/g,'е').replace(/(?:\+7|\b8)[\s(-]*7\d{2}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/g,' ').replace(/\d{10,}/g,' ').trim();if(!l)return;
-const tot=[...l.matchAll(/(зб|букет[а-я]*|композиц[а-я]*|банч[а-я]*|эко ?банч[а-я]*|подписк[а-я]*)\s*[:=]?\s*(\d{1,3})(?!\d)/g)];
+const tot=[...l.matchAll(/(зб|букет[а-я]*|композиц[а-я]*|банч[а-я]*|эко ?банч[а-я]*|подписк[а-я]*|елк[а-я]*|ел[ьи])\s*[:=]?\s*(\d{1,3})(?!\d)/g)];
 const num=/(?:№|#|заказ\s*)?(\d{4,9})(?!\d)/.exec(l);
 if(!num&&tot.length){tot.forEach(m=>out.push({n:null,t:ordType(m[1]),q:+m[2]}));return}
-if(num){const rest=l.replace(num[0],' '),q=/(?:x|х|×|\*)\s*(\d{1,2})|(\d{1,2})\s*(?:шт|x|х)|\s(\d{1,2})(?:\s|$)/.exec(' '+rest+' ');out.push({n:num[1],t:ordType(rest),q:q?+(q[1]||q[2]||q[3]):1,big:/(дорог|100\s*к|>\s*100)/.test(rest)?1:0})}});return out}
+if(num){const rest=l.replace(num[0],' '),q=/(?:x|х|×|\*)\s*(\d{1,2})|(\d{1,2})\s*(?:шт|x|х)|\s(\d{1,2})(?:\s|$)/.exec(' '+rest+' ');out.push({n:num[1],t:ordType(rest),q:q?+(q[1]||q[2]||q[3]):1,big:/(дорог|100\s*к|>\s*100)/.test(rest)&&ordType(rest)==='zb'?1:0})}});return out}
 let ordT='zb';
 PANE.work.orders=function(){const k=ordKey(),L=ordList(k),t=ordTot(k),isNow=k===ordNow();
 let h=card('<div class="row sp"><div><h3 style="margin:0">Отчёт за смену</h3><div class="note">'+(isNow?'Текущая ночь':'Другая смена')+'</div></div><div class="dnav ordnav"><button data-a="ordp" aria-label="Смена раньше">‹</button><b>'+ordLabel(k)+'</b><button data-a="ordn" aria-label="Смена позже"'+(k>=ordNow()?' disabled':'')+'>›</button></div></div>'
 +'<pre class="ordpre" id="ordpre">'+esc(ordText(k))+'</pre><button class="btn press" data-a="ordcopy" style="width:100%">Копировать отчёт</button>'
-+'<div class="note" style="margin-top:8px">Оплата по ставке: '+fmt(t.zb+t.b?ordPay(k):0,0)+' ₸ — 12 000 + 600 за букет'+(t.big?' (1 800 за дорогой)':'')+' + 300 за банч. В отчёт не попадает, пишется в «Смены».</div>');
++'<div class="note" style="margin-top:8px">Оплата по ставке: '+fmt(ordAny(t)?ordPay(k):0,0)+' ₸ — 12 000 + 600 за букет'+(t.big?' (1 800 за дорогой)':'')+' + '+payAt(k).b+' за банч + '+payAt(k).s+' за подписку + '+payAt(k).el+' за ёлку. В отчёт не попадает, пишется в «Смены».</div>');
 h+=card('<h3>Добавить заказ</h3><div class="gapf"><div class="grid2"><div><label for="or-n">Номер заказа</label><input id="or-n" inputmode="numeric" placeholder="1320070" autocomplete="off"></div><div><label for="or-q">Сколько</label><input id="or-q" inputmode="numeric" value="1"></div></div>'
-+'<div class="seg3" role="group" aria-label="Тип"><button data-a="ordt" data-t="zb" aria-pressed="'+(ordT==='zb')+'">Букет / композиция</button><button data-a="ordt" data-t="b" aria-pressed="'+(ordT==='b')+'">Банч</button></div>'
++'<div class="seg3" role="group" aria-label="Тип">'+Object.keys(ORD_T).map(y=>'<button data-a="ordt" data-t="'+y+'" aria-pressed="'+(ordT===y)+'">'+ORD_T[y]+'</button>').join('')+'</div>'
 +'<label class="ordbig"><input type="checkbox" id="or-big"><span>Дороже 100 000 ₸ — для расчёта оплаты</span></label><button class="btn press" data-a="ordadd">Добавить</button>'
 +'<div><label for="or-q2">Или одной строкой</label><textarea id="or-q2" rows="2" placeholder="зб 11 банчи 3&#10;1320070 букет 2"></textarea><button class="btn ghost sm press" data-a="ordq" style="margin-top:6px">Разобрать</button></div></div>'
-+'<div class="note" style="margin-top:6px">Повтор одного номера не считается дважды. Банч, EcoBunch и «Подписка» — это банчи, остальное из ZB — букеты и композиции. Адреса и телефоны не сохраняются.</div>');
-h+=card('<div class="row sp"><h3 style="margin:0">Заказы смены</h3><span class="mu">'+t.zb+' зб · '+t.b+' банч.</span></div>'+(L.length?L.map(x=>'<div class="ordr"><span class="t"><b>'+(x.n?'№ '+esc(x.n):'Без номера')+'</b><small>'+(x.t==='b'?'Банч':'Букет / композиция')+(x.big?' · дорогой':'')+'</small></span><div class="stp"><button data-a="ordm" data-id="'+x.id+'" aria-label="Меньше">−</button><b>'+x.q+'</b><button data-a="ordpl" data-id="'+x.id+'" aria-label="Больше">+</button></div><button class="x" data-a="orddel" data-id="'+x.id+'" aria-label="Удалить">×</button></div>').join(''):'<div class="calm">Пока пусто. Добавь номер заказа или напиши «зб 11 банчи 3».</div>'));
++'<div class="note" style="margin-top:6px">Повтор одного номера не считается дважды. Банч и EcoBunch — банчи, «Подписка» и ёлки считаются отдельно, остальное из ZB — букеты и композиции. Адреса и телефоны не сохраняются.</div>');
+h+=card('<div class="row sp"><h3 style="margin:0">Заказы смены</h3><span class="mu">'+ordShort(t)+'</span></div>'+(L.length?L.map(x=>'<div class="ordr"><span class="t"><b>'+(x.n?'№ '+esc(x.n):'Без номера')+'</b><small>'+(ORD_T[x.t]||ORD_T.zb)+(x.big?' · дорогой':'')+'</small></span><div class="stp"><button data-a="ordm" data-id="'+x.id+'" aria-label="Меньше">−</button><b>'+x.q+'</b><button data-a="ordpl" data-id="'+x.id+'" aria-label="Больше">+</button></div><button class="x" data-a="orddel" data-id="'+x.id+'" aria-label="Удалить">×</button></div>').join(''):'<div class="calm">Пока пусто. Добавь номер заказа или напиши «зб 11 банчи 3».</div>'));
 const ks=Object.keys(OR()).filter(x=>ordList(x).length).sort().reverse(),wk=addD(TODAY,-6),mo=TODAY.slice(0,7);
 const sum=f=>ks.filter(f).reduce((a,x)=>{const t=ordTot(x);a.zb+=t.zb;a.b+=t.b;a.s++;a.p+=ordPay(x);return a},{zb:0,b:0,s:0,p:0});
 const W=sum(x=>x>=wk),M=sum(x=>x.slice(0,7)===mo);
 h+=card('<h3>Итоги</h3><div class="kgrid"><div class="kv"><span>7 дней</span><b>'+W.zb+' / '+W.b+'</b><small>зб / банчи, '+W.s+' '+plural(W.s,'смена','смены','смен')+', ≈'+fmt(W.p,0)+' ₸</small></div><div class="kv"><span>Этот месяц</span><b>'+M.zb+' / '+M.b+'</b><small>зб / банчи, '+M.s+' '+plural(M.s,'смена','смены','смен')+', ≈'+fmt(M.p,0)+' ₸</small></div></div>'
-+(ks.length?'<div style="margin-top:10px">'+ks.slice(0,20).map(x=>{const t=ordTot(x);return '<button class="wkr lnk2 press" data-a="ordgo" data-k="'+x+'" style="width:100%;background:none;border:0;color:inherit;text-align:left"><div class="t">'+ordLabel(x)+'<span>'+t.n+' '+plural(t.n,'заказ','заказа','заказов')+' с номером</span></div><span class="num">'+t.zb+' зб · '+t.b+' банч.</span></button>'}).join('')+'</div>':''));
++(ks.length?'<div style="margin-top:10px">'+ks.slice(0,20).map(x=>{const t=ordTot(x);return '<button class="wkr lnk2 press" data-a="ordgo" data-k="'+x+'" style="width:100%;background:none;border:0;color:inherit;text-align:left"><div class="t">'+ordLabel(x)+'<span>'+t.n+' '+plural(t.n,'заказ','заказа','заказов')+' с номером</span></div><span class="num">'+ordShort(t)+'</span></button>'}).join('')+'</div>':''));
 return h};
 if(!SCR.work.tabs.some(t=>t[0]==='orders'))SCR.work.tabs.splice(1,0,['orders','Заказы']);
 function ordCopy(txt){const done=()=>{toast('Отчёт скопирован');buzz(8)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done,()=>fb());else fb();
@@ -2780,8 +2784,8 @@ if(!it)return;const sn=snapNow();
 if(v==='ordpl')it.q=Math.min(99,it.q+1);if(v==='ordm'){it.q-=1;if(it.q<1)O[k].items=L.filter(x=>x!==it)}if(v==='orddel')O[k].items=L.filter(x=>x!==it);
 ordSync(k);save();render();if(v==='orddel')utoast('Удалено',sn)});
 /* «+»: «зб 11 банчи 3», «заказ 1320070 банч 2» */
-{const _qpo=qparse;qparse=function(raw){const t=(raw||'').trim().toLowerCase().replace(/ё/g,'е');if(/^(зб|заказ|банч)/.test(t)||/^(зб|букет[а-я]*)\s+\d{1,3}\s+банч/.test(t)){const P=ordParse(raw.replace(/^заказ\s*/i,''));if(P.length){const k=ordNow(),z=P.filter(p=>p.t==='zb').reduce((a,p)=>a+p.q,0),b=P.filter(p=>p.t==='b').reduce((a,p)=>a+p.q,0);
-return {icon:'💐',label:'Смена '+ordLabel(k)+': +'+z+' зб, +'+b+' банч.'+(P.some(p=>p.n)?' · № '+P.filter(p=>p.n).map(p=>p.n).join(', '):''),k:TODAY,run:()=>{let d=0;P.forEach(p=>{if(ordAdd(k,p).dup)d++});ordSync(k);save();return d?'Записал, повторов пропущено: '+d:'Записал в отчёт смены'}}}}return _qpo(raw)}}
+{const _qpo=qparse;qparse=function(raw){const t=(raw||'').trim().toLowerCase().replace(/ё/g,'е');if(/^(зб|заказ|банч|подписк|елк)/.test(t)||/^(зб|букет[а-я]*)\s+\d{1,3}\s+банч/.test(t)){const P=ordParse(raw.replace(/^заказ\s*/i,''));if(P.length){const k=ordNow(),z=P.filter(p=>p.t==='zb').reduce((a,p)=>a+p.q,0),b=P.filter(p=>p.t==='b').reduce((a,p)=>a+p.q,0);
+return {icon:'💐',label:'Смена '+ordLabel(k)+': +'+z+' зб, +'+b+' банч.'+((x=>x?', +'+x+' подп.':'')(P.filter(p=>p.t==='s').reduce((a,p)=>a+p.q,0)))+((x=>x?', +'+x+' ёлк.':'')(P.filter(p=>p.t==='el').reduce((a,p)=>a+p.q,0)))+(P.some(p=>p.n)?' · № '+P.filter(p=>p.n).map(p=>p.n).join(', '):''),k:TODAY,run:()=>{let d=0;P.forEach(p=>{if(ordAdd(k,p).dup)d++});ordSync(k);save();return d?'Записал, повторов пропущено: '+d:'Записал в отчёт смены'}}}}return _qpo(raw)}}
 
 /* ================= WhatsApp группы → задачи по предметам ================= */
 const WSUBJ=[['ООП',/(ооп|oop|объектно|c\+\+|с\+\+|садыков)/],['Физика',/(физик|әбділл|абдилл)/],['Высшая математика',/(вышмат|высш[а-я]* мат|матем|матан|мекебай)/],['Цифровые системы',/(цифров|алиман)/],
@@ -3090,7 +3094,7 @@ return '<div class="v4moon in0" style="--d:.1s"><svg viewBox="0 0 340 180" aria-
 +'<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="26" fill="rgba(232,237,245,.1)"/><circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="15" fill="#f3f5f8" mask="url(#v4mm)"/><circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="15" fill="none" stroke="rgba(243,245,248,.35)"/></svg>'
 +'<div class="mtx"><b>'+title+'</b><small>'+sub+'</small></div></div>'}
 function v4counters(){const k=ordNow(),t=ordTot(k);const c=(lbl,hint,ty,v)=>'<div class="v4cn"><div><b>'+lbl+'</b><small>'+hint+'</small></div><button class="v4b press" data-a="v4cnt" data-t="'+ty+'" data-d="-1" aria-label="Меньше: '+lbl+'">−</button><span class="v4num">'+odo('c'+ty,String(v).padStart(2,'0'))+'</span><button class="v4b on press" data-a="v4cnt" data-t="'+ty+'" data-d="1" aria-label="Больше: '+lbl+'">+</button></div>';
-return '<div class="v4cnts in0" style="--d:.16s"><div class="v4ch"><b>Заказы '+ordLabel(k).slice(0,8)+'</b><button class="lnk2 press" data-a="ordcopy2">Копировать отчёт</button></div>'+c('Зб','букеты и композиции','zb',t.zb)+c('Банчи','банч, EcoBunch, подписка','b',t.b)+'</div>'}
+return '<div class="v4cnts in0" style="--d:.16s"><div class="v4ch"><b>Заказы '+ordLabel(k).slice(0,8)+'</b><button class="lnk2 press" data-a="ordcopy2">Копировать отчёт</button></div>'+c('Зб','букеты и композиции','zb',t.zb)+c('Банчи','банч, EcoBunch','b',t.b)+c('Подписка','подписка Zakazbuketov','s',t.s)+c('Ёлки','ёлка, нобилис','el',t.el)+'</div>'}
 app.addEventListener('click',e=>{const a=e.target.closest('[data-a="v4cnt"],[data-a="ordcopy2"]');if(!a)return;if(a.dataset.a==='ordcopy2'){ordCopy(ordText(ordNow()));return}v4anon(a.dataset.t,+a.dataset.d);buzz(6);render()});
 {const _hw=HERO.work;HERO.work=function(M){const h=_hw(M),a=h.indexOf('<h1 class="h3t');return a<0?h:h.slice(0,a)+'<h1 class="h3t in0" style="--d:.06s;font-size:40px">Работа</h1>'+v4moon()+v4counters()}}
 /* ---------- Деньги: «Резервуар» ---------- */
@@ -3118,9 +3122,9 @@ return '<div class="v4path in0" style="--d:.1s"><svg viewBox="0 0 340 180" aria-
 {const _hg=HERO.goals;HERO.goals=function(M){const h=_hg(M),a=h.indexOf('<div class="h3tiles');return a<0?h:h.slice(0,a)+v4path()+h.slice(a)}}
 /* ---------- ЗП за смену: сколько получил (на виду, не только внизу календаря) ---------- */
 function v4lastShift(){const S=st.work.shifts,n=ordNow();if(S[n]!=null)return n;for(let i=0;i<4;i++){const k=addD(TODAY,-i);if(k<=n&&S[k]!=null)return k}return null}
-function v4payIn(k,big){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},auto=S[k]>0&&S[k]===O.auto,calc=(typeof ordTot==='function'&&(ordTot(k).zb+ordTot(k).b))?ordPay(k):(st.work.rate||0);
+function v4payIn(k,big){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},auto=S[k]>0&&S[k]===O.auto,calc=(typeof ordTot==='function'&&ordAny(ordTot(k)))?ordPay(k):(st.work.rate||0);
 return '<input class="v4pay'+(big?' big':'')+(auto?' auto':'')+'" inputmode="numeric" data-pay="'+k+'" value="'+(S[k]>0?S[k]:'')+'" placeholder="'+(calc?fmt(calc,0):'сумма')+'" aria-label="Сколько получил за смену '+ordLabel(k)+'">'}
-function v4payNote(k){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},t=typeof ordTot==='function'?ordTot(k):{zb:0,b:0},calc=t.zb+t.b?ordPay(k):0;
+function v4payNote(k){const S=st.work.shifts,O=(typeof OR==='function'&&OR()[k])||{},t=typeof ordTot==='function'?ordTot(k):{zb:0,b:0,s:0,el:0},calc=ordAny(t)?ordPay(k):0;
 if(S[k]>0&&S[k]===O.auto)return 'по расчёту из заказов — впиши, сколько реально пришло';if(S[k]>0)return calc&&calc!==S[k]?'по расчёту было '+fmt(calc,0)+' ₸':'записано';return calc?'по заказам выходит '+fmt(calc,0)+' ₸':'впиши сумму'}
 const MNP=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
 function v4monthPaid(){const ym=TODAY.slice(0,7),S=st.work.shifts;let s=0,n=0;Object.keys(S).forEach(k=>{if(k.slice(0,7)===ym&&S[k]>0){s+=S[k];n++}});return {s,n}}
