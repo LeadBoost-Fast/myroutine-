@@ -153,6 +153,7 @@ main{text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .today button{text-align:left;padding:10px 10px 9px;border-radius:16px;min-height:66px;display:flex;flex-direction:column;justify-content:space-between}
 .today b{font-size:13px;font-weight:600}.today small{font-size:11.5px;color:var(--mu);line-height:1.25}
 .today .on{border-color:rgba(255,255,255,.4)}.today .on b::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:2px;box-shadow:0 0 8px #fff}
+.toast.undo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toast.undo{width:max-content;max-width:92vw;display:flex;align-items:center;gap:14px;pointer-events:auto;padding:8px 8px 8px 16px;bottom:calc(var(--nav) + var(--safe) + 70px)}.toast.undo button{height:34px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.9);color:#000;font-weight:650;text-shadow:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -544,6 +545,9 @@ function sheet(title,body,btn,fn){const s=$('#sheet');s.innerHTML='<div class="g
  setTimeout(()=>{const f=s.querySelector('input');if(f)f.focus()},280)}
 function closeSheet(){$('#sheet').classList.remove('on');$('#shd').classList.remove('on');onSave=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
 $('#shd').addEventListener('click',closeSheet);
+let undoSnap=null,undoT=0;
+function undoToast(t,snap){undoSnap=snap;let u=document.getElementById('undo');if(!u){u=document.createElement('div');u.id='undo';u.className='toast undo';u.setAttribute('role','status');document.body.appendChild(u)}
+ u.innerHTML='<span>'+esc(t)+'</span><button data-a="undo">Вернуть</button>';u.classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>{u.classList.remove('on');undoSnap=null},6000)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 let spCat='Еда';
@@ -563,7 +567,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'qsleep':{const k=scr==='day'?sel:TODAY;sheet('Сон за сутки','<input id="f-v" class="huge" inputmode="decimal" placeholder="7,5" value="'+(day(k).sleep!=null?String(day(k).sleep).replace('.',','):'')+'" aria-label="Часы сна"><div class="sm mu">Считай вместе с дневным сном. '+shortDate(k)+'</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>=0&&x<=24))return 'f-v';setDay(k,o=>o.sleep=Math.round(x*4)/4)});return}
  case 'qweight':{const k=scr==='day'?sel:TODAY;sheet('Вес утром','<input id="f-v" class="huge" inputmode="decimal" placeholder="'+String(lastW()).replace('.',',')+'" value="'+(st.weights[k]!=null?String(st.weights[k]).replace('.',','):'')+'" aria-label="Вес в килограммах"><div class="sm mu">'+shortDate(k)+'</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>30&&x<250))return 'f-v';st.weights[k]=Math.round(x*10)/10;save()});return}
  case 'meal':setDay(D.k,o=>{o.meals=Object.assign({},o.meals);o.meals[D.i]=!o.meals[D.i]});buzz(6);break;
- case 'ob':ordBump(D.k,D.t,+D.d);buzz(5);break;
+ case 'ob':{const sn=JSON.stringify(st);ordBump(D.k,D.t,+D.d);buzz(5);if(+D.d<0)undoToast('Минус 1',sn);break}
  case 'ocopy':{const t=ordText(D.k);try{await navigator.clipboard.writeText(t);toast('Отчёт скопирован')}catch(_){sheet('Отчёт','<pre class="rep">'+esc(t)+'</pre><div class="sm mu">Выдели и скопируй</div>')}return}
  case 'onum':sheet('Заказы по номерам','<input id="f-n" placeholder="1320070 букет, 1320071 банч" aria-label="Номера заказов"><div class="sm mu">Через запятую. Можно «x2», «дорогой» (дороже 100к), «ёлка», «подписка коробка». Один номер считается один раз.</div>','Добавить',()=>{const r=ordAddNum(D.k,val('f-n'));if(!r.n&&!r.dup)return 'f-n';toast('Добавлено: '+r.n+(r.dup?', повторов: '+r.dup:''))});return;
  case 'trdone':st.train.done[D.k]=D.c;save();toast('Тренировка отмечена');break;
@@ -574,13 +578,13 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'gred':{const g=GR().list.find(x=>String(x.id)===D.id);const f=(id,lb,v)=>'<div><label for="'+id+'">'+lb+'</label><input id="'+id+'" inputmode="numeric" value="'+(v==null?'':v)+'"></div>';
   sheet(esc(g.n),'<div class="g2">'+f('f-r1','РК1',g.v[3])+f('f-r2','РК2',g.v[7])+'</div>'+f('f-ex','Экзамен',g.ex),'Сохранить',()=>{const p=id=>{const x=num(val(id));return isFinite(x)?Math.max(0,Math.min(100,Math.round(x))):null};g.v[3]=p('f-r1');g.v[7]=p('f-r2');g.ex=p('f-ex');GR().upd=TODAY;save()});return}
  case 'wm':wym=ymAdd(wym,+D.d);wsel=null;render();return;
- case 'wday':{const k=D.k;if(S()[k]==null){S()[k]=0;save();buzz([8,30,8]);toast('Смена '+shortDate(k))}else if(wsel===k&&!ordList(k).length){delete S()[k];delete OR()[k];wsel=null;save();buzz(10);toast('Смена '+shortDate(k)+' убрана');render();return}wsel=k;render();return}
- case 'wdel':{const k=D.k;if(ordList(k).length&&!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно? Есть заказы';return}delete S()[k];delete OR()[k];wsel=null;save();toast('Смена убрана');break}
+ case 'wday':{const k=D.k;if(S()[k]==null){S()[k]=0;save();buzz([8,30,8]);toast('Смена '+shortDate(k))}else if(wsel===k&&!ordList(k).length&&!(S()[k]>0)&&k>=TODAY){const sn=JSON.stringify(st);delete S()[k];delete OR()[k];wsel=null;save();buzz(10);undoToast('Смена '+shortDate(k)+' убрана',sn);render();return}wsel=k;render();return}
+ case 'wdel':{const k=D.k;const sn=JSON.stringify(st);if((ordList(k).length||S()[k]>0)&&!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно?';return}delete S()[k];delete OR()[k];wsel=null;save();undoToast('Смена '+shortDate(k)+' убрана',sn);break}
  case 'setbal':sheet('Сколько сейчас на руках?','<input id="f-v" class="huge" inputmode="numeric" value="'+Math.max(0,cash().bal)+'" aria-label="Сумма на руках"><div class="sm mu">Дальше баланс считается сам: плюс поступления, минус траты.</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>=0))return 'f-v';st.cash.start=Math.round(x);st.cash.at=Date.now();save()});return;
  case 'incgot':{const i=st.cash.inc.find(x=>String(x.id)===D.id);sheet(esc(i.n),'<label for="f-v">Сколько пришло</label><input id="f-v" class="huge" inputmode="numeric" value="'+(salaryEst(i)||'')+'">','Пришло',()=>{const x=num(val('f-v'));if(!(x>=0))return 'f-v';i.amt=Math.round(x);i.got=true;i.gotAt=Date.now();save();toast('+'+fmt(x)+' ₸')});return}
  case 'incadd':sheet('Поступление','<input id="f-n" placeholder="Название" aria-label="Название"><input id="f-v" inputmode="numeric" placeholder="Сумма" aria-label="Сумма"><input id="f-d" type="date" value="'+TODAY+'" aria-label="Дата">','Добавить',()=>{const x=num(val('f-v'));if(!(x>0))return 'f-v';st.cash.inc.push({id:'i'+Date.now(),d:val('f-d')||TODAY,amt:Math.round(x),n:val('f-n').trim()||'Поступление',got:false});save()});return;
  case 'fixpay':{const f=st.cash.fix.find(x=>String(x.id)===D.id);if(!f)return;f.paid=true;st.spend.push({id:Date.now(),d:TODAY,cat:'Обязательные',amt:f.amt,note:f.n});save();toast('Оплачено: '+f.n);break}
- case 'spdel':{const i=st.spend.findIndex(s=>String(s.id)===D.id);if(i>=0){const s=st.spend.splice(i,1)[0];save();toast('Удалено: '+fmt(s.amt)+' ₸')}break}
+ case 'spdel':{const sn=JSON.stringify(st);const i=st.spend.findIndex(s=>String(s.id)===D.id);if(i>=0){const s=st.spend.splice(i,1)[0];save();undoToast('Удалено: '+fmt(s.amt)+' ₸',sn)}break}
  case 'suck':{const s=SU();s.got[D.id]=!s.got[D.id];save();buzz(6);break}
  case 'suprice':{const x=SETUP.find(y=>y.id===D.id);sheet(esc(x.n),'<input id="f-v" class="huge" inputmode="numeric" value="'+suPrice(x)+'" aria-label="Цена">','Сохранить',()=>{const p=num(val('f-v'));if(!(p>=0))return 'f-v';SU().price[x.id]=Math.round(p);save()});return}
  case 'shop':{const g=P().shop.got;g[D.i]=!g[D.i];save();buzz(5);break}
@@ -589,6 +593,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'lift':{const n=D.n,L=liftOf(n),l=L[L.length-1],today=(LIFT()[n]||[]).find(x=>x.d===TODAY),pl=(WO[exCode(n)].ex.find(e=>e[0]===n)||[])[1]||'',ns=(/^(\d+)/.exec(pl)||[])[1]||3;
   sheet(esc(n),'<div class="sm mu">План: '+esc(pl)+(l?' · прошлый раз '+fw(l.w)+' кг × '+l.r:'')+'</div><div class="g2"><div><label for="f-w">Вес, кг</label><input id="f-w" class="huge" inputmode="decimal" value="'+(today?fw(today.w):l?fw(l.w):'')+'"></div><div><label for="f-r">Повторы</label><input id="f-r" class="huge" inputmode="numeric" value="'+(today?today.r:l?l.r:'')+'"></div></div><div><label for="f-s">Подходов</label><input id="f-s" inputmode="numeric" value="'+(today?today.s:ns)+'"></div><div class="sm mu2">Пиши рабочий вес последнего подхода. Одна запись на упражнение в день — повторная заменит её.</div>','Сохранить',()=>{const w=num(val('f-w')),r=Math.round(num(val('f-r'))),s=Math.max(1,Math.round(num(val('f-s')))||1);if(!(w>=0&&w<1000))return 'f-w';if(!(r>0&&r<100))return 'f-r';
    const A=LIFT()[n]=(LIFT()[n]||[]).filter(x=>x.d!==TODAY);const best=A.length?Math.max(...A.map(e1)):0;A.push({d:TODAY,w:Math.round(w*10)/10,r,s});if(TODAY>=GYM&&!st.train.done[TODAY])st.train.done[TODAY]=exCode(n);save();toast(best&&e1({w,r})>best?'Новый рекорд: '+fw(w)+' кг × '+r:'Записано: '+fw(w)+' кг × '+r)});return}
+ case 'undo':{if(undoSnap){apply(JSON.parse(undoSnap));trMemo={};save();undoSnap=null;const u=document.getElementById('undo');if(u)u.classList.remove('on');toast('Вернул');render()}return}
  case 'settings':settings();return;
  case 'bg':BG.set(D.v);a.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===a));buzz(5);return;
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
