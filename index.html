@@ -594,6 +594,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
   sheet(esc(n),'<div class="sm mu">План: '+esc(pl)+(l?' · прошлый раз '+fw(l.w)+' кг × '+l.r:'')+'</div><div class="g2"><div><label for="f-w">Вес, кг</label><input id="f-w" class="huge" inputmode="decimal" value="'+(today?fw(today.w):l?fw(l.w):'')+'"></div><div><label for="f-r">Повторы</label><input id="f-r" class="huge" inputmode="numeric" value="'+(today?today.r:l?l.r:'')+'"></div></div><div><label for="f-s">Подходов</label><input id="f-s" inputmode="numeric" value="'+(today?today.s:ns)+'"></div><div class="sm mu2">Пиши рабочий вес последнего подхода. Одна запись на упражнение в день — повторная заменит её.</div>','Сохранить',()=>{const w=num(val('f-w')),r=Math.round(num(val('f-r'))),s=Math.max(1,Math.round(num(val('f-s')))||1);if(!(w>=0&&w<1000))return 'f-w';if(!(r>0&&r<100))return 'f-r';
    const A=LIFT()[n]=(LIFT()[n]||[]).filter(x=>x.d!==TODAY);const best=A.length?Math.max(...A.map(e1)):0;A.push({d:TODAY,w:Math.round(w*10)/10,r,s});if(TODAY>=GYM&&!st.train.done[TODAY])st.train.done[TODAY]=exCode(n);save();toast(best&&e1({w,r})>best?'Новый рекорд: '+fw(w)+' кг × '+r:'Записано: '+fw(w)+' кг × '+r)});return}
  case 'undo':{if(undoSnap){apply(JSON.parse(undoSnap));trMemo={};save();undoSnap=null;const u=document.getElementById('undo');if(u)u.classList.remove('on');toast('Вернул');render()}return}
+ case 'bkres':{const b=bkList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));st.mig=st.mig||[];trMemo={};moneySync();gradesMig();shopMig();save();closeSheet();undoToast('Данные на '+shortDate(b.d)+' восстановлены',sn);render();return}
  case 'settings':settings();return;
  case 'bg':BG.set(D.v);a.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===a));buzz(5);return;
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
@@ -605,7 +606,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#sheet').classLis
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
  sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
  +(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
- +(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
+ +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: 5 вариантов, выбор в настройках ===== */
 const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение']];
@@ -666,6 +667,8 @@ const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(
  const up=()=>document.querySelectorAll('.tile[style*="perspective"]').forEach(t=>t.style.transform='');
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);document.addEventListener('pointerleave',up)})();
 /* ===== старт ===== */
+const bkList=()=>{try{return JSON.parse(localStorage.getItem('routine-bk')||'[]')}catch(e){return []}};
+(function(){try{const L=bkList();if(!L.length||L[0].d!==TODAY){L.unshift({d:TODAY,t:Date.now(),data:JSON.stringify(st)});localStorage.setItem('routine-bk',JSON.stringify(L.slice(0,7)))}}catch(e){}})();
 moneySync();gradesMig();shopMig();render(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 cloudStart();
