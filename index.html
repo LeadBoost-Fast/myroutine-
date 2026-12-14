@@ -510,7 +510,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#sheet').classLis
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
  sheet('Настройки','<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
  +(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
- +'<button class="btn w gh" data-a="export">Скачать резервную копию</button><div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
+ +(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: чёрная дыра, диск медленно вращается ===== */
 (function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(prefers-reduced-motion: reduce)');let W,H,dpr,disk,stars,ang=0,last=0,scrollY=0;
