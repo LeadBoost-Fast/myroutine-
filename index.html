@@ -312,13 +312,15 @@ function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort(
 
 /* ===== деньги ===== */
 const REG=()=>Array.isArray(st.cash.reg)&&st.cash.reg.length?st.cash.reg:REGDEF;
-function moneySync(){const C=st.cash,m0=TODAY.slice(0,7);let ch=false;
- if(!st.mig.includes('v6-cash')){C.inc.forEach(i=>{if(i.got&&!i.gotAt)i.gotAt=(C.at||0)+1});st.mig.push('v6-cash');ch=true}
- for(let i=0;i<2;i++){const ym=ymAdd(m0,i);if(ym+'-15'>=TODAY&&!C.inc.some(x=>x.salary&&x.d.slice(0,7)===ym)){C.inc.push({id:'sal-'+ym,d:ym+'-15',amt:0,n:'',got:false,salary:1});ch=true}}
+const CASH0='2027-01-15';const cashWait=()=>TODAY<CASH0;
+function moneySync(){let ch=false;
+ if(!st.mig.includes('cash-reset-0115')){st.cashArchive={at:Date.now(),cash:st.cash,spend:st.spend};st.spend=[];st.cash={start:0,at:parse(CASH0).getTime(),reserve:0,inc:[],fix:[],reg:Array.isArray(st.cash&&st.cash.reg)?st.cash.reg:undefined};st.mig.push('cash-reset-0115');ch=true}
+ const C=st.cash,B=TODAY<CASH0?CASH0:TODAY,m0=B.slice(0,7);if(!Array.isArray(C.inc))C.inc=[];if(!Array.isArray(C.fix))C.fix=[];
+ for(let i=0;i<2;i++){const ym=ymAdd(m0,i);if(ym+'-15'>=B&&!C.inc.some(x=>x.salary&&x.d.slice(0,7)===ym)){C.inc.push({id:'sal-'+ym,d:ym+'-15',amt:0,n:'',got:false,salary:1});ch=true}}
  C.inc.forEach(x=>{if(x.salary){const nm='Зарплата за '+MNN[parse(ymAdd(x.d.slice(0,7),-1)+'-15').getMonth()];if(x.n!==nm){x.n=nm;ch=true}}});
- REG().forEach(r=>{const want=[];if(r.ev==='y'){const y=+TODAY.slice(0,4);let d=y+'-'+r.md;if(d<TODAY)d=(y+1)+'-'+r.md;want.push(d)}else for(let i=0;i<2;i++){const ym=ymAdd(m0,i);want.push(ym+'-'+pad(Math.min(r.day,lastDay(ym))))}
-  want.forEach(d=>{if(d<TODAY)return;const same=f=>(f.rk===r.id||(!f.rk&&r.re&&String(f.n).indexOf(r.re)===0))&&(r.ev==='m'?f.d.slice(0,7)===d.slice(0,7):f.d.slice(0,4)===d.slice(0,4));if(!C.fix.some(same)){C.fix.push({id:r.id+'-'+d,rk:r.id,n:r.n,amt:r.amt,d,paid:false,auto:!!r.auto});ch=true}})});
- C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY){f.paid=true;st.spend.push({id:Date.now()+Math.floor(Math.random()*999),d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
+ REG().forEach(r=>{const want=[];if(r.ev==='y'){const y=+B.slice(0,4);let d=y+'-'+r.md;if(d<B)d=(y+1)+'-'+r.md;want.push(d)}else for(let i=0;i<2;i++){const ym=ymAdd(m0,i);want.push(ym+'-'+pad(Math.min(r.day,lastDay(ym))))}
+  want.forEach(d=>{if(d<B)return;const same=f=>(f.rk===r.id||(!f.rk&&r.re&&String(f.n).indexOf(r.re)===0))&&(r.ev==='m'?f.d.slice(0,7)===d.slice(0,7):f.d.slice(0,4)===d.slice(0,4));if(!C.fix.some(same)){C.fix.push({id:r.id+'-'+d,rk:r.id,n:r.n,amt:r.amt,d,paid:false,auto:!!r.auto});ch=true}})});
+ C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY&&f.d>=CASH0){f.paid=true;st.spend.push({id:Date.now()+Math.floor(Math.random()*999),d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
  C.fix=C.fix.filter(f=>!f.paid||f.d>=addD(TODAY,-40));
  if(ch)save()}
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
@@ -412,7 +414,7 @@ function vDay(){const k=sel,isT=k===TODAY,d=parse(k),T=dayType(k),L=timeline(k),
  /* быстрый ввод */
  const dd=day(k),pr=protein(k),w=st.weights[k],spT=st.spend.filter(s=>s.d===k&&s.cat!=='Обязательные').reduce((a,s)=>a+s.amt,0);
  h+='<div class="tiles anim">'
- +'<button class="tile" data-a="qspend"><span>Траты</span><b class="num">'+fmt(spT)+' ₸</b><small>'+(isT?'можно '+fmt(C.per)+' в день':'за день')+'</small></button>'
+ +(cashWait()?'<button class="tile" data-a="go" data-go="money"><span>Траты</span><b>—</b><small>учёт с 15 января</small></button>':'<button class="tile" data-a="qspend"><span>Траты</span><b class="num">'+fmt(spT)+' ₸</b><small>'+(isT?'можно '+fmt(C.per)+' в день':'за день')+'</small></button>')
  +'<button class="tile" data-a="qsleep"><span>Сон</span><b class="num">'+(dd.sleep!=null?String(dd.sleep).replace('.',',')+' ч':'—')+'</b><small>'+(dd.sleep!=null?'за сутки':'записать')+'</small></button>'
  +'<button class="tile" data-a="qweight"><span>Вес</span><b class="num">'+(w!=null?String(w).replace('.',',')+' кг':'—')+'</b><small>'+(w!=null?'цель '+WKG1+' кг':'записать')+'</small></button>'
  +'<button class="tile" data-a="go" data-go="food"><span>Белок</span><b class="num">'+pr+' г</b><small>'+bar(pr,PROT)+'</small></button></div>';
@@ -458,8 +460,11 @@ function vWork(){const ym=wym,m=wmonth(ym),d0=parse(ym+'-01'),off=(d0.getDay()+6
  return h}
 
 /* ---------- ДЕНЬГИ ---------- */
-function vMoney(){const C=cash();let h=hdr('Деньги',C.nx?'до «'+esc(C.nx.n)+'» '+C.days+' '+plural(C.days,'день','дня','дней'):'')+seg('money',[['now','Сейчас'],['spend','Траты'],['setup','Сетап']]);
- if(tab.money==='now'){h+=card('<div class="sm mu">На руках</div><div class="big num" style="margin:4px 0 12px">'+fmt(C.bal)+' ₸</div><div class="row sp"><div><div class="sm mu">Можно тратить</div><div class="mid num">'+fmt(C.per)+' ₸ <span class="sm mu">в день</span></div></div><button class="btn s gh" data-a="setbal">Изменить</button></div>'
+function vMoney(){const C=cash();let h=hdr('Деньги',cashWait()?'учёт с 15 января':C.nx?'до «'+esc(C.nx.n)+'» '+C.days+' '+plural(C.days,'день','дня','дней'):'')+seg('money',[['now','Сейчас'],['spend','Траты'],['setup','Сетап']]);
+ if(tab.money==='now'&&cashWait()){const dl=dleft(CASH0);h+=card('<div class="sm mu">Учёт денег начнётся</div><div class="big num" style="margin:4px 0 8px">15 января</div><div class="mu">через '+dl+' '+plural(dl,'день','дня','дней')+'. В этот день нажми «Изменить» и впиши, сколько на руках, — дальше всё считается само.</div>','hero');
+  const ev=[...st.cash.inc.map(i=>({d:i.d,inc:1,x:i})),...st.cash.fix.map(f=>({d:f.d,x:f}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,6);
+  h+=card('<h3>Что будет после 15 января</h3>'+ev.map(e=>'<div class="li"><span class="tx">'+esc(e.x.n)+'<small>'+shortDate(e.d)+(e.x.auto?' · спишется само':'')+'</small></span><span class="num b">'+(e.inc?'+':'−')+(e.inc&&!(e.x.amt>0)?'≈'+fmt(salaryEst(e.x)):fmt(e.x.amt))+'</span></div>').join('')+'<div class="sm mu2" style="margin-top:10px">Прошлые траты и поступления сохранены в архиве, в расчёт не идут.</div>')}
+ else if(tab.money==='now'){h+=card('<div class="sm mu">На руках</div><div class="big num" style="margin:4px 0 12px">'+fmt(C.bal)+' ₸</div><div class="row sp"><div><div class="sm mu">Можно тратить</div><div class="mid num">'+fmt(C.per)+' ₸ <span class="sm mu">в день</span></div></div><button class="btn s gh" data-a="setbal">Изменить</button></div>'
   +(C.fx?'<div class="sm mu" style="margin-top:10px">Уже отложено на платежи: '+fmt(C.fx)+' ₸</div>':''),'hero');
   h+='<button class="btn w anim" data-a="qspend" style="margin-bottom:12px">Записать трату</button>';
   const ev=[...st.cash.inc.filter(i=>!i.got).map(i=>({d:i.d,inc:1,x:i})),...st.cash.fix.filter(f=>!f.paid).map(f=>({d:f.d,x:f}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,8);
@@ -528,7 +533,7 @@ let popSel=null,lastIdx=0;
 function render(anim){trMemo={};const app=$('#app');const idx=ORDER.findIndex(x=>x[0]===scr);app.style.setProperty('--dx',(anim&&idx!==lastIdx?(idx>lastIdx?28:-28):0)+'px');lastIdx=idx;app.innerHTML=VIEW[scr]();if(!anim)app.querySelectorAll('.anim').forEach(e=>e.classList.remove('anim'));else app.querySelectorAll('.anim').forEach((e,i)=>e.style.animationDelay=Math.min(i*45,300)+'ms');
  const nv=$('#nav');if(!nv.querySelector('.pill'))nv.innerHTML='<i class="pill"></i>'+ORDER.map(x=>'<button data-a="go" data-go="'+x[0]+'">'+svg(x[0])+'<span>'+x[1]+'</span></button>').join('');
  nv.querySelectorAll('button').forEach(b=>{if(b.dataset.go===scr){b.setAttribute('aria-current','page');const p=nv.querySelector('.pill');p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)'}else b.removeAttribute('aria-current')});
- if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches)app.querySelectorAll('.big.num,.mid.num,.tile b').forEach(el=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const m=/^(\D*?)(\d[\d ]*)(.*)$/s.exec(n.nodeValue);if(!m)return;const v=+m[2].replace(/ /g,'');if(!(v>0))return;const t0=performance.now(),D=700;const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);n.nodeValue=m[1]+fmt(v*e)+m[3];if(p<1)requestAnimationFrame(step)};n.nodeValue=m[1]+'0'+m[3];requestAnimationFrame(step)});
+ if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches)app.querySelectorAll('.big.num,.mid.num,.tile b').forEach(el=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const m=/^(\D*?)(\d(?:[\d ]*\d)?)(.*)$/s.exec(n.nodeValue);if(!m)return;const v=+m[2].replace(/ /g,'');if(!(v>0))return;const t0=performance.now(),D=700;const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);n.nodeValue=m[1]+fmt(v*e)+m[3];if(p<1)requestAnimationFrame(step)};n.nodeValue=m[1]+'0'+m[3];requestAnimationFrame(step)});
  if(popSel){try{const el=app.querySelector(popSel);if(el){el.classList.add('pop');const sib=el.closest('.ct');if(sib)sib.querySelector('b').classList.add('pop')}}catch(e){}popSel=null}
  const hsh='#'+scr+(tab[scr]?'/'+tab[scr]:'');if(location.hash!==hsh)history.replaceState(null,'',hsh)}
 function go(s){if(s===scr){window.scrollTo({top:0,behavior:'smooth'});return}scr=s;window.scrollTo(0,0);render(true);buzz(6)}
@@ -553,7 +558,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'seg':tab[D.s]=D.v;render(true);buzz(5);return;
  case 'dnav':sel=addD(sel,+D.d);if(sel>TODAY)sel=TODAY;render(true);return;
  case 'dtoday':sel=TODAY;render(true);return;
- case 'qspend':spendSheet();return;
+ case 'qspend':if(cashWait()){toast('Учёт трат начнётся 15 января');return}spendSheet();return;
  case 'spcat':spCat=D.v;a.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===a));buzz(4);return;
  case 'qsleep':{const k=scr==='day'?sel:TODAY;sheet('Сон за сутки','<input id="f-v" class="huge" inputmode="decimal" placeholder="7,5" value="'+(day(k).sleep!=null?String(day(k).sleep).replace('.',','):'')+'" aria-label="Часы сна"><div class="sm mu">Считай вместе с дневным сном. '+shortDate(k)+'</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>=0&&x<=24))return 'f-v';setDay(k,o=>o.sleep=Math.round(x*4)/4)});return}
  case 'qweight':{const k=scr==='day'?sel:TODAY;sheet('Вес утром','<input id="f-v" class="huge" inputmode="decimal" placeholder="'+String(lastW()).replace('.',',')+'" value="'+(st.weights[k]!=null?String(st.weights[k]).replace('.',','):'')+'" aria-label="Вес в килограммах"><div class="sm mu">'+shortDate(k)+'</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>30&&x<250))return 'f-v';st.weights[k]=Math.round(x*10)/10;save()});return}
