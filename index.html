@@ -391,7 +391,7 @@ addEventListener('hashchange',()=>{const s=scr;fromHash();if(s!==scr)window.scro
 /* ---------- ДЕНЬ ---------- */
 function shiftCard(k,full){const t=ordTot(k),on=S()[k]!=null,pay=ordAny(t)?ordPay(k):0,P=payAt(k);
  const step=(lb,sm,ty,v)=>'<div class="st"><div class="lb">'+lb+'<small>'+sm+'</small></div><div class="ct"><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="Меньше: '+lb+'">−</button><b class="num">'+v+'</b><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="Больше: '+lb+'">+</button></div></div>';
- return card('<div class="row sp" style="margin-bottom:6px"><h3 style="margin:0">Смена '+ordLabel(k)+'</h3><span class="tag w num">'+fmt(pay||(on?P.base:0))+' ₸</span></div>'
+ return card('<div class="row sp" style="margin-bottom:6px"><h3 style="margin:0">Смена '+ordLabel(k)+'</h3><div class="row" style="gap:6px"><span class="tag w num">'+fmt(pay||(on?P.base:0))+' ₸</span>'+(full?'<button class="chip" data-a="wdel" data-k="'+k+'" style="height:28px;padding:0 10px;font-size:13px" aria-label="Убрать смену '+shortDate(k)+'">Убрать</button>':'')+'</div></div>'
  +step('Букеты и композиции',P.zb+' ₸, дороже 100к — '+P.big,'zb',t.zb)+step('Банчи',P.b+' ₸','b',t.b)+step('Ёлки',P.el+' ₸','el',t.el)
  +'<div class="row" style="margin-top:12px"><button class="btn w" data-a="ocopy" data-k="'+k+'">Копировать отчёт</button><button class="btn gh" data-a="onum" data-k="'+k+'" aria-label="Добавить по номерам заказов">№</button></div>'
  +(full?'<pre class="rep" style="margin:12px 0 0">'+esc(ordText(k))+'</pre>':'')
@@ -453,10 +453,10 @@ function vWork(){const ym=wym,m=wmonth(ym),d0=parse(ym+'-01'),off=(d0.getDay()+6
  let c='<div class="row sp" style="margin-bottom:10px"><button class="ib" data-a="wm" data-d="-1" aria-label="Месяц назад">'+svg('l')+'</button><b>'+MNN[mi][0].toUpperCase()+MNN[mi].slice(1)+' '+d0.getFullYear()+'</b><button class="ib" data-a="wm" data-d="1" aria-label="Месяц вперёд">'+svg('r')+'</button></div><div class="cal">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<div class="h">'+x+'</div>').join('');
  for(let i=0;i<off;i++)c+='<span></span>';
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i),on=S()[k]!=null,done=on&&(S()[k]>0||ordAny(ordTot(k)));c+='<button data-a="wday" data-k="'+k+'" class="'+(on?(done?'sh':'pl'):'')+(k===TODAY?' td':'')+(k===wsel?' sel':'')+'" aria-label="'+i+' '+MN[mi]+(on?', смена':'')+'">'+i+(clsOf(k)?'<i></i>':'')+'</button>'}
- c+='</div><div class="sm mu" style="margin-top:10px">Нажми на день — поставить смену. Точка — есть пары.</div>';
+ c+='</div><div class="sm mu" style="margin-top:10px">Нажми на день — смена. Нажми ещё раз — убрать. Точка — есть пары.</div>';
  h+=card(c);
  const k=wsel||(S()[ordNow()]!=null?ordNow():null);
- if(k&&S()[k]!=null){h+=shiftCard(k,true);h+='<div style="text-align:center;margin:-2px 0 12px"><button class="lnk" data-a="wdel" data-k="'+k+'">Убрать смену '+shortDate(k)+'</button></div>'}
+ if(k&&S()[k]!=null){h+=shiftCard(k,true)}
  return h}
 
 /* ---------- ДЕНЬГИ ---------- */
@@ -574,8 +574,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'gred':{const g=GR().list.find(x=>String(x.id)===D.id);const f=(id,lb,v)=>'<div><label for="'+id+'">'+lb+'</label><input id="'+id+'" inputmode="numeric" value="'+(v==null?'':v)+'"></div>';
   sheet(esc(g.n),'<div class="g2">'+f('f-r1','РК1',g.v[3])+f('f-r2','РК2',g.v[7])+'</div>'+f('f-ex','Экзамен',g.ex),'Сохранить',()=>{const p=id=>{const x=num(val(id));return isFinite(x)?Math.max(0,Math.min(100,Math.round(x))):null};g.v[3]=p('f-r1');g.v[7]=p('f-r2');g.ex=p('f-ex');GR().upd=TODAY;save()});return}
  case 'wm':wym=ymAdd(wym,+D.d);wsel=null;render();return;
- case 'wday':{const k=D.k;if(S()[k]==null){S()[k]=0;save();buzz([8,30,8]);toast('Смена '+shortDate(k))}wsel=k;render();return}
- case 'wdel':{const k=D.k;if(ordList(k).length&&!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно убрать? В смене есть заказы';return}delete S()[k];delete OR()[k];wsel=null;save();toast('Смена убрана');break}
+ case 'wday':{const k=D.k;if(S()[k]==null){S()[k]=0;save();buzz([8,30,8]);toast('Смена '+shortDate(k))}else if(wsel===k&&!ordList(k).length){delete S()[k];delete OR()[k];wsel=null;save();buzz(10);toast('Смена '+shortDate(k)+' убрана');render();return}wsel=k;render();return}
+ case 'wdel':{const k=D.k;if(ordList(k).length&&!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно? Есть заказы';return}delete S()[k];delete OR()[k];wsel=null;save();toast('Смена убрана');break}
  case 'setbal':sheet('Сколько сейчас на руках?','<input id="f-v" class="huge" inputmode="numeric" value="'+Math.max(0,cash().bal)+'" aria-label="Сумма на руках"><div class="sm mu">Дальше баланс считается сам: плюс поступления, минус траты.</div>','Сохранить',()=>{const x=num(val('f-v'));if(!(x>=0))return 'f-v';st.cash.start=Math.round(x);st.cash.at=Date.now();save()});return;
  case 'incgot':{const i=st.cash.inc.find(x=>String(x.id)===D.id);sheet(esc(i.n),'<label for="f-v">Сколько пришло</label><input id="f-v" class="huge" inputmode="numeric" value="'+(salaryEst(i)||'')+'">','Пришло',()=>{const x=num(val('f-v'));if(!(x>=0))return 'f-v';i.amt=Math.round(x);i.got=true;i.gotAt=Date.now();save();toast('+'+fmt(x)+' ₸')});return}
  case 'incadd':sheet('Поступление','<input id="f-n" placeholder="Название" aria-label="Название"><input id="f-v" inputmode="numeric" placeholder="Сумма" aria-label="Сумма"><input id="f-d" type="date" value="'+TODAY+'" aria-label="Дата">','Добавить',()=>{const x=num(val('f-v'));if(!(x>0))return 'f-v';st.cash.inc.push({id:'i'+Date.now(),d:val('f-d')||TODAY,amt:Math.round(x),n:val('f-n').trim()||'Поступление',got:false});save()});return;
