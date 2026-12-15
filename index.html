@@ -731,7 +731,7 @@ function agenda(k){const R=[],it=itemsOn(k),cl=clsOf(k),hasCls=!!cl&&(SCHED[wdn(
   if(x.k==='eat'||x.k==='train')return;if(hasCls&&/^Пары/.test(x.x))return;if(shift&&/^Начало смены/.test(x.x))return;if(/^(Магазин|Готовка)/.test(x.x))return;
   R.push({t,n:x.x,ic:IC[x.k]?x.k:'rule',dim:x.k==='rule'})});
  if(wake!=null){const w=st.weights[k];R.push({t:wake+5,n:'Вес натощак и сон за ночь',sub:w!=null?String(w).replace('.',',')+' кг'+(dd.sleep!=null?' · сон '+String(dd.sleep).replace('.',',')+' ч':''):'запиши — нужно для графика',ic:'scale',act:'data-a="qweight"',done:w!=null})}
- const m=dd.meals||{};mealsOf(k).forEach((x,i)=>R.push({t:tmin(x[0]),n:x[1],sub:x[2]+' г белка',ic:'food',meal:i,done:!!m[i]}));
+ const m=dd.meals||{};mealsOf(k).forEach((x,i)=>R.push({t:tmin(x[0])+(shift&&tmin(x[0])<6*60?1440:0),ds:x[0],n:x[1],sub:x[2]+' г белка',ic:'food',meal:i,done:!!m[i]}));
  it.T.forEach(y=>{if(y.dim)return;const o={t:tmin(y.t),e:y.e,n:y.n,sub:y.sub,ic:y.ic,done:y.done};
   if(y.id)o.act='data-a="evedit" data-id="'+y.id+'"';else if(y.n==='Ночная смена')o.act='data-a="shsheet" data-k="'+k+'"';else if(y.go)o.act='data-a="calgo" data-go="'+y.go+'"';R.push(o)});
  const H=HW();if(H.n&&k>=H.from)R.push({t:21*60+30,n:'Привычка: '+H.n,sub:H.done[k]?'сделано':'отметь, если получилось',ic:'rule',act:'data-a="hwtap" data-k="'+k+'"',done:!!H.done[k],chk:1});
@@ -741,7 +741,7 @@ function agendaHtml(k){const L=agenda(k),isT=k===TODAY,nm=nowMin();let ci=-1;if(
  let h='<div class="agl">';
  L.forEach((x,i)=>{if(isT&&i===ci+1)h+='<div class="agnow" aria-label="Сейчас"><span class="num">'+hm(nm)+'</span></div>';
   const act=x.meal!=null?'data-a="meal" data-k="'+k+'" data-i="'+x.meal+'"':x.act||'',tag=act?'button':'div',chk=x.meal!=null||x.chk;
-  h+='<'+tag+' class="ag k-'+x.ic+(x.dim?' dim':'')+(x.done?' dn':'')+(i===ci?' cur':'')+(isT&&i<ci?' past':'')+(chk?' chk':'')+'" '+act+'><span class="t num">'+hm(x.t)+(x.e?'<small>'+x.e+'</small>':'')+'</span><span class="dot">'+(chk?(x.done?svg('ck'):''):svg(x.ic))+'</span><span class="tx">'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span></'+tag+'>'});
+  h+='<'+tag+' class="ag k-'+x.ic+(x.dim?' dim':'')+(x.done?' dn':'')+(i===ci?' cur':'')+(isT&&i<ci?' past':'')+(chk?' chk':'')+'" '+act+'><span class="t num">'+(x.ds||hm(x.t))+(x.e?'<small>'+x.e+'</small>':'')+'</span><span class="dot">'+(chk?(x.done?svg('ck'):''):svg(x.ic))+'</span><span class="tx">'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span></'+tag+'>'});
  if(isT&&ci===L.length-1)h+='<div class="agnow"><span class="num">'+hm(nm)+'</span></div>';
  return h+'</div>'}
 function calSeg(){return '<div class="cseg">'+[['day','День'],['week','Неделя'],['month','Месяц']].map(x=>'<button data-a="calset" data-v="'+x[0]+'" aria-pressed="'+(calMode===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
