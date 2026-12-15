@@ -343,6 +343,18 @@ body.night .ring .rv,body.night .med .rv{stroke:#f1e4d4}body.night .anim{animati
 .evc{border-left-width:3px}.evc.t-money{border-left-color:#bff0cf}
 .wgx{padding:0 5px 0 6px;font-size:12.5px;letter-spacing:-.1px}
 .wgc{flex:0 0 calc((100% - 12px)/3.7);min-width:78px}
+.wgx.t-work,.wge.k-work,.lgd .t-work i{background:linear-gradient(180deg,#fff,#d9d9de);color:#000;text-shadow:none;border:1px solid #fff;border-left:3px solid #fff}
+.wgx.t-study,.wge.k-study,.lgd .t-study i{background:repeating-linear-gradient(0deg,rgba(255,255,255,.26) 0 1px,rgba(255,255,255,.1) 1px 4px);color:#fff;border:1px solid rgba(255,255,255,.6);border-left:3px solid rgba(255,255,255,.95)}
+.wgx.t-money,.wge.k-money,.lgd .t-money i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 2px,rgba(255,255,255,.07) 2px 7px);color:#fff;border:1px solid rgba(255,255,255,.6);border-left:3px solid rgba(255,255,255,.95)}
+.wgx.t-ev,.wge.k-ev,.lgd .t-ev i{background:rgba(255,255,255,.05);color:#fff;border:1.5px solid rgba(255,255,255,.8);border-left:3px solid rgba(255,255,255,.8)}
+.wgx.t-sport,.wge.k-sport,.lgd .t-sport i{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(255,255,255,.05) 1px 5px);color:#fff;border:1px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.7)}
+.wgx.t-bag,.wge.k-bag,.lgd .t-bag i{background:rgba(255,255,255,.04);color:rgba(255,255,255,.82);border:1.5px dashed rgba(255,255,255,.42);border-left:3px dashed rgba(255,255,255,.55)}
+.wgx.t-pot,.wge.k-pot,.lgd .t-pot i{background:radial-gradient(rgba(255,255,255,.32) 1px,transparent 1.4px) 0 0/6px 6px,rgba(255,255,255,.03);color:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.28);border-left:3px dotted rgba(255,255,255,.55)}
+.wge.k-work b{color:#000}.wge.k-work small{color:rgba(0,0,0,.6)}.wge.k-work.dim{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-left:3px solid rgba(255,255,255,.5);opacity:1}.wge.k-work.dim b{color:rgba(255,255,255,.8)}
+.wgx,.wge{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.wgx.t-work,.wge.k-work:not(.dim){box-shadow:0 0 16px -4px rgba(255,255,255,.55)}
+.lgd i{width:14px;height:10px;border-radius:3px;border-width:1px!important}
+.wge.dn,.wgx.dn{opacity:.35}
 </style>
 </head>
 <body>
@@ -927,7 +939,7 @@ function calCard(){const k=sel,d=parse(k);let h='';
    const LN=lanesOf(it.T);it.T.forEach(y=>{let e=y.e2&&!y.e?'24:00':!y.e?hm(Math.min(tmin(y.t)+60,1439)):tmin(y.e)>tmin(y.t)?y.e:'24:00';if(tmin(y.t)>=h1*60)return;const top=toY(y.t),hgt=Math.max(24,toY(e)-top-2);if(toY(e)<=0)return;
     col+='<button class="wge'+(LN.get(y).n>1?' nr':'')+(y.dim?' dim':'')+(y.done?' dn':'')+' k-'+y.ic+'" style="top:'+top+'px;height:'+hgt+'px;'+(LN.get(y).n>1?'left:calc('+LN.get(y).l+'*100%/'+LN.get(y).n+' + 1px);width:calc(100%/'+LN.get(y).n+' - 2px);right:auto':'')+'" '+(y.id?'data-a="evedit" data-id="'+y.id+'"':'data-a="calitem" data-k="'+x+'" data-n="'+esc(y.n)+'" data-go="'+y.go+'"')+'><b>'+esc(y.s||y.n)+'</b>'+(hgt>40?'<small>'+y.t+'</small>':'')+'</button>'});
    if(isT){const nm=nowMin();if(nm>=h0*60)col+='<div class="wgn" style="top:'+((nm-h0*60)/60*HH)+'px"></div>'}
-   return col+'</div></div>'}).join('')+'</div></div><div class="lgd">'+[['work','Смена'],['study','Учёба'],['ev','Свои'],['money','Деньги'],['bag','Покупки'],['pot','Готовка']].map(x=>'<span class="t-'+x[0]+'"><i></i>'+x[1]+'</span>').join('')+'</div></div>'}
+   return col+'</div></div>'}).join('')+'</div></div><div class="lgd">'+[['work','Смена'],['study','Учёба'],['money','Деньги'],['ev','Свои'],['sport','Зал'],['bag','Покупки'],['pot','Готовка']].map(x=>'<span class="t-'+x[0]+'"><i></i>'+x[1]+'</span>').join('')+'</div></div>'}
  else{const ym=calYm,d0=parse(ym+'-01'),off=(d0.getDay()+6)%7,n=lastDay(ym);h+='<div class="card anim">'+calSeg()+'<div class="row sp" style="margin-bottom:10px"><button class="ib" data-a="calm" data-d="-1" aria-label="Месяц назад">'+svg('l')+'</button><button class="b" data-a="calmode" aria-label="Показать неделю">'+MNN[d0.getMonth()][0].toUpperCase()+MNN[d0.getMonth()].slice(1)+' <span class="mu2 sm">· неделя</span></button><button class="ib" data-a="calm" data-d="1" aria-label="Месяц вперёд">'+svg('r')+'</button></div><div class="cal">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<div class="h">'+x+'</div>').join('');
   for(let i=0;i<off;i++)h+='<span></span>';for(let i=1;i<=n;i++){const x=ym+'-'+pad(i),it=itemsOn(x),c=it.A.length+it.T.filter(y=>!y.dim).length;h+='<button data-a="calday" data-k="'+x+'" class="'+(x===k?'sel':'')+(x===TODAY?' td':'')+'">'+i+(c?'<i></i>':'')+'</button>'}h+='</div></div>'}
  /* дела без времени на выбранный день */
