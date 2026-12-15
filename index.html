@@ -154,6 +154,21 @@ main{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.6)}
 .today b{font-size:13px;font-weight:600}.today small{font-size:11.5px;color:var(--mu);line-height:1.25}
 .today .on{border-color:rgba(255,255,255,.4)}.today .on b::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:2px;box-shadow:0 0 8px #fff}
 .toast.undo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toast.undo{width:max-content;max-width:92vw;display:flex;align-items:center;gap:14px;pointer-events:auto;padding:8px 8px 8px 16px;bottom:calc(var(--nav) + var(--safe) + 70px)}.toast.undo button{height:34px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.9);color:#000;font-weight:650;text-shadow:none}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:14px;border:1px solid transparent}
+.wk small{font-size:11px;color:var(--mu)}.wk b{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.wk i{display:flex;gap:3px;height:5px}.wk em{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.7)}
+.wk .td{border-color:rgba(255,255,255,.35)}.wk .on{background:rgba(255,255,255,.88);color:#000;text-shadow:none}.wk .on small{color:rgba(0,0,0,.55)}.wk .on em{background:#000}
+.evb{display:flex;width:100%;text-align:left;gap:10px;padding:6px 0;align-items:stretch}
+.evb .t{width:46px;flex:none;font-size:14px;font-variant-numeric:tabular-nums;padding-top:9px}.evb .t small{display:block;color:var(--mu2);font-size:12px}
+.evb .bd{flex:1;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-left:3px solid rgba(255,255,255,.7)}
+.evb .bd svg,.evc svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;margin-top:2px}
+.evb .tx small{display:block;color:var(--mu);font-size:12.5px}
+.evb.now .bd{background:rgba(255,255,255,.18);border-left-color:#fff;box-shadow:0 0 18px -6px #fff}.evb.dim{opacity:.55}
+.evc{display:inline-flex;align-items:center;gap:6px;height:32px}.evc svg{margin:0}
+.qadd input:focus{outline:none}
+nav button{font-size:10px}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -170,11 +185,11 @@ B:{n:'Дом Б',ex:[['Подтягивания или австралийски�
 U:{n:'Спина и руки',ex:[['Подтягивания или тяга верхнего блока','4 × 8–10'],['Тяга штанги в наклоне','4 × 6–8'],['Тяга гантели одной рукой','3 × 10 на руку'],['Сгибания штанги на бицепс','3 × 8–10'],['Молотки с гантелями','3 × 10–12'],['Французский жим лёжа','3 × 10'],['Разгибания на блоке','3 × 12–15']]},
 L:{n:'Грудь и плечи',ex:[['Жим штанги лёжа','4 × 6–8'],['Жим гантелей на наклонной','3 × 8–10'],['Брусья','3 × 8–12'],['Жим гантелей сидя','4 × 8–10'],['Разведения в стороны','4 × 12–15'],['Тяга каната к лицу','3 × 15']]},
 F:{n:'Спина и руки + ноги',ex:[['Тяга верхнего блока широким хватом','4 × 10'],['Тяга горизонтального блока','4 × 10'],['Пуловер на блоке','3 × 12'],['Бицепс в кроссовере или на скамье Скотта','3 × 10–12'],['Разгибания из-за головы с гантелью','3 × 10–12'],['Ноги: румынская тяга','3 × 8–10, без отказа'],['Ноги: сгибания ног лёжа','3 × 12, лёгкий вес']]}};
-const ML={D:[['06:45','Яйца 3 шт (омлет), овсянка 40 г, молоко 100 мл',27],['12:30','Куриное филе 150 г, гречка 80 г, овощи 150 г',57],['16:30','Творог President 0% 250 г, яблоко',40],['20:15','Куриное филе 150 г, картофель 250 г, овощи 150 г',52],['22:00','Кефир Natige Pro 250 г',10]],
-A:[['06:45','Яйца 3 шт (омлет), овсянка 40 г, молоко 100 мл',27],['12:30','Куриное филе 150 г, гречка 80 г, овощи 150 г',57],['18:30','Куриное филе 150 г, картофель 250 г, овощи 150 г',52],['23:30','На смене: творог President 0% 250 г, яблоко',40],['03:00','На смене: кефир Natige Pro 250 г',10]],
-V:[['08:30','Яйца 3 шт, овсянка 40 г — потом спать',27],['14:45','Куриное филе 150 г, гречка 80 г, овощи 150 г',57],['17:00','Творог President 0% 250 г, яблоко',40],['19:30','Куриное филе 150 г, картофель 250 г, овощи 150 г',52],['22:00','Кефир Natige Pro 250 г',10]],
-G2:[['08:30','Яйца 3 шт, овсянка 40 г — потом спать',27],['16:15','Куриное филе 150 г, гречка 80 г, овощи 150 г',57],['18:30','Куриное филе 150 г, картофель 250 г, овощи 150 г',52],['23:30','На смене: творог President 0% 250 г, яблоко',40],['03:00','На смене: кефир Natige Pro 250 г',10]],
-E:[['08:30','Яйца 3 шт (омлет), овсянка 40 г, молоко 100 мл',27],['12:00','Куриное филе 150 г, гречка 80 г, овощи 150 г',57],['16:00','Творог President 0% 250 г, яблоко',40],['19:30','Куриное филе 150 г, картофель 250 г, овощи 150 г',52],['22:00','Кефир Natige Pro 250 г',10]]};
+const ML={D:[['06:45','Яйца 3 шт (омлет), овсянка 70 г, молоко 150 мл',31],['12:30','Куриное филе 130 г, гречка 100 г, овощи 150 г',55],['16:30','Творог President 0% 150 г, банан, яблоко',26],['20:15','Куриное филе 100 г, картофель 300 г, овощи 150 г',39],['22:00','Кефир Natige Pro 250 г',10]],
+A:[['06:45','Яйца 3 шт (омлет), овсянка 70 г, молоко 150 мл',31],['12:30','Куриное филе 130 г, гречка 100 г, овощи 150 г',55],['18:30','Куриное филе 100 г, картофель 300 г, овощи 150 г',39],['23:30','На смене: творог 150 г, банан, яблоко',26],['03:00','На смене: кефир Natige Pro 250 г',10]],
+V:[['08:30','Яйца 3 шт, овсянка 70 г — потом спать',31],['14:45','Куриное филе 130 г, гречка 100 г, овощи 150 г',55],['17:00','Творог President 0% 150 г, банан, яблоко',26],['19:30','Куриное филе 100 г, картофель 300 г, овощи 150 г',39],['22:00','Кефир Natige Pro 250 г',10]],
+G2:[['08:30','Яйца 3 шт, овсянка 70 г — потом спать',31],['16:15','Куриное филе 130 г, гречка 100 г, овощи 150 г',55],['18:30','Куриное филе 100 г, картофель 300 г, овощи 150 г',39],['23:30','На смене: творог 150 г, банан, яблоко',26],['03:00','На смене: кефир Natige Pro 250 г',10]],
+E:[['08:30','Яйца 3 шт (омлет), овсянка 70 г, молоко 150 мл',31],['12:00','Куриное филе 130 г, гречка 100 г, овощи 150 г',55],['16:00','Творог President 0% 150 г, банан, яблоко',26],['19:30','Куриное филе 100 г, картофель 300 г, овощи 150 г',39],['22:00','Кефир Natige Pro 250 г',10]]};
 const DTS=[['A','А','Пары, ночью смена',[['06:30','Подъём, стакан воды, завтрак','eat'],['07:30','Выход, в дороге 15 минут повторения','move'],['08:30','Пары до 12:20','study'],['12:30','Обед из контейнера','eat'],['13:20','Дома: телефон в авиарежим, шторы','move'],['14:00','Сон перед сменой до 18:15','sleep'],['18:30','Ужин, собрать контейнеры на ночь','eat'],['19:30','Выход на работу','work']],'В понедельник пары до 15:20: до смены остаётся только 2 часа сна. Эту ночь лучше не брать.'],
 ['B','Б','Ночь на смене',[['20:00','Начало смены, 1,5 л воды под рукой','work'],['22:00','Одна чашка кофе в окно 22:00–02:00. Энергетики не пьём','rule'],['23:30','Главная еда смены из контейнера','eat'],['03:00','Творог и яблоко. Самое сонное время: пройдись 5 минут, умойся холодной водой','eat'],['05:00','Без тяжёлой еды и кофе, чтобы потом уснуть','rule'],['08:00','Конец смены. Очки или капюшон по дороге: утренний свет «будит» мозг','work']],''],
 ['V','В','После смены, днём пары',[['08:00','С работы сразу на учёбу, кефир и банан','move'],['10:30','Пары до 12:20 (если пара в 08:30 — ко второй половине)','study'],['13:20','Дома, небольшой обед','eat'],['13:45','Сон до 18:30','sleep'],['18:45','Ужин, прогулка 20–30 минут','eat'],['19:30','Лёгкие дела, повторение. Тренировки нет','study'],['23:00','Ночной сон до 07:00: режим возвращается за одну ночь','sleep']],''],
@@ -182,9 +197,9 @@ const DTS=[['A','А','Пары, ночью смена',[['06:30','Подъём, 
 ['G2','Г2','Между двумя сменами',[['08:30','Дома: лёгкий завтрак, душ','eat'],['09:00','Сон до 16:00, 7 часов','sleep'],['16:15','Обед','eat'],['16:45','Прогулка 30 минут, сборы','move'],['18:30','Ужин','eat'],['19:30','Выход на смену','work']],'Тренировки между сменами нет.'],
 ['D','Д','Учебный день',[['06:30','Подъём, завтрак','eat'],['07:30','Выход (в пятницу подъём 08:00, выход 09:30)','move'],['08:30','Пары, обед из контейнера в перерыв','study'],['дома','Короткий сон 20 минут, не позже 16:30','sleep'],['затем','Учёба 1,5 часа: домашка и семинары','study'],['18:30','Тренировка','train'],['20:15','Ужин','eat'],['22:15','Экраны тусклее, сумка и контейнер на завтра','move'],['22:30','Сон 8 часов до 06:30','sleep']],''],
 ['E','Е','Выходной',[['08:00','Подъём, не позже чем на 1,5 часа от буднего','eat'],['09:30','Учёба: самое сложное за неделю, 2 часа','study'],['12:00','Обед','eat'],['13:00','Магазин по списку и заготовки на 2–3 дня','eat'],['16:00','Свободно','move'],['17:30','Тренировка','train'],['19:30','Ужин, план на неделю на 10 минут','eat'],['23:00','Сон до 07:00','sleep']],'']];
-const SHOP=[['Куриное филе','2,8 кг',2.8,4000,'кг'],['Творог President 0%','2 пачки по 900 г',2,1990,'пачку 900 г'],['Яйца, 1 категория','лоток 30 шт на 10 дней',.7,1495,'лоток 30 шт'],['Кефир Natige Pro 1%, чиа-черника','2 пачки по 900 г',2,959,'пачку 900 г'],['Молоко','1 л',1,425,'л'],['Гречка','0,5 кг',.5,365,'кг'],['Овсянка','0,3 кг',.3,700,'кг'],['Картофель','1,75 кг',1.75,227,'кг'],['Капуста','1 кг',1,160,'кг'],['Морковь','0,5 кг',.5,205,'кг'],['Лук','0,3 кг',.3,122,'кг'],['Яблоки','1 кг',1,599,'кг'],['Хлеб','1 буханка',1,130,'буханку'],['Масло подсолнечное','четверть бутылки',.25,688,'бутылку 0,875 л',1]];
-const PREP=['Куриное филе: 1,4 кг, соль и специи, духовка 25 минут при 200° — не дольше, чтобы не пересушить','Пока в духовке: сварить 250 г гречки и 900 г картофеля в мундире','Потушить капусту с морковью и луком','Разложить по контейнерам: филе 150 г + гарнир + овощи, на 3–4 дня. Что на 4-й день — сразу в морозилку'];
-const DISH=[['Яйца 3 шт + овсянка 40 г + молоко 100 мл','Завтрак',430,27],['Куриное филе 150 г + гречка 80 г + овощи 150 г','Обед',530,57],['Творог President 0% 250 г + яблоко','Перекус',256,40],['Куриное филе 150 г + картофель 250 г + овощи 150 г','Ужин',500,52],['Кефир Natige Pro 250 г','Вечером',115,10],['Хлеб 1 ломтик, масло для готовки 15 г','Остаток',210,2]];
+const SHOP=[['Куриное филе','2,2 кг',2.2,4000,'кг'],['Творог President 0%','1–2 пачки по 900 г',1.17,1990,'пачку 900 г'],['Яйца, 1 категория','лоток 30 шт на 10 дней',.7,1495,'лоток 30 шт'],['Кефир Natige Pro 1%, чиа-черника','2 пачки по 900 г',2,959,'пачку 900 г'],['Молоко','1 л',1.05,425,'л'],['Гречка','0,7 кг',.7,365,'кг'],['Овсянка','0,5 кг',.5,700,'кг'],['Картофель','2,1 кг',2.1,227,'кг'],['Бананы','7 шт, ~1,2 кг',1.2,899,'кг'],['Яблоки','1 кг',1,599,'кг'],['Капуста','1 кг',1,160,'кг'],['Морковь','0,5 кг',.5,205,'кг'],['Лук','0,3 кг',.3,122,'кг'],['Хлеб','1 буханка',1,130,'буханку'],['Масло подсолнечное','четверть бутылки',.25,688,'бутылку 0,875 л',1]];
+const PREP=['Куриное филе: 1,1 кг, соль и специи, духовка 25 минут при 200° — не дольше, чтобы не пересушить','Пока в духовке: сварить 350 г гречки и 1 кг картофеля в мундире','Потушить капусту с морковью и луком','Разложить по контейнерам: филе 130 г на обед и 100 г на ужин + гарнир + овощи, на 3–4 дня. Что на 4-й день — сразу в морозилку'];
+const DISH=[['Яйца 3 шт + овсянка 70 г + молоко 150 мл','Завтрак',565,31],['Куриное филе 130 г + гречка 100 г + овощи 150 г','Обед',600,55],['Творог President 0% 150 г + банан + яблоко','Перекус',290,26],['Куриное филе 100 г + картофель 300 г + овощи 150 г','Ужин',450,39],['Кефир Natige Pro 250 г','Вечером',115,10],['Хлеб 2 ломтика, масло для готовки 15 г','Остаток',285,5]];
 const FRULE=['Ешь каждые 3–4 часа и в каждом приёме белок: срывы идут от долгого голода, особенно после ночи.','Сладкое домой не покупаешь. Хочется — одна штука до 150 ккал после еды, не вместо неё.','Кола зеро до 0,5 л в день и не после 18:00 в дни без смены: в ней кофеин.','В холодильнике всегда «аварийный» белок: варёные яйца и творог. Голоден — сначала они.','Сорвался — не наказываешь себя голодом, следующий приём по плану.','Скидываешь больше 1 кг в неделю две недели подряд — добавь 100 г гречки в день. Вес стоит 3 недели — убери сладость и добавь 2 000 шагов.'];
 const SLEEP=['Считай сон за сутки, а не за ночь. Дневной сон перед сменой и после неё — настоящий сон, его нельзя резать ради дел.','Якорь: в дни без смен ложись и вставай в одно время (22:30–06:30), в выходные сдвиг не больше 1,5 часа.','После смены не отсыпайся до вечера: 4–5,5 часа днём, потом нормальная ночь.','Перед сменой спи днём хотя бы 2 часа, лучше 4. Вторая ночь 2/2 — 7 часов днём.','Темнота днём: шторы или маска для сна (около 1 500 ₸), беруши, телефон в авиарежиме. Самая дешёвая и сильная покупка из всего плана.','Кофеин: не больше одной чашки кофе в сутки, на смене — до 02:00. Энергетики и кола зеро после 18:00 в дни без смены сбивают сон.','Свет: утром в дни без смены 10 минут на улице, после ночной смены по дороге домой — наоборот, очки.','Проверка через 3 недели: если при 8+ часах сна в сутки сил всё ещё нет, сходи к терапевту: общий анализ крови, ферритин, витамин D.'];
 const SCHED={1:[['08:30','10:20','Английский язык','практика','510'],['10:30','11:20','Цифровые системы','практика','510'],['11:30','12:20','ООП','практика','510'],['12:30','14:20','Зелёные технологии в экономике','практика','406'],['14:30','15:20','Зелёные технологии в экономике','лекция','']],
@@ -237,7 +252,7 @@ const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const num=v=>{const x=parseFloat(String(v||'').replace(',','.').replace(/\s/g,''));return isFinite(x)?x:NaN};
 const monOf=k=>addD(k,-((parse(k).getDay()+6)%7));
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p||8)}catch(e){}};
-const COM=60,GYM='2027-01-18',WEND='2027-06-30',WKG0=92,WKG1=78,PROT=160;
+const COM=60,GYM='2027-01-18',WEND='2027-06-30',WKG0=92,WKG1=78,PROT=160,KCAL=2300;
 
 /* ===== состояние: тот же формат, что у старого сайта — данные переносятся сами ===== */
 const DEF=()=>({v:3,cur:'₸',budget:150000,work:{start:'20:00',end:'08:00',rate:0,goal:0,shifts:Object.assign({},WPRE)},weights:{},train:{done:{},ex:{}},cash:{start:0,at:Date.now(),reserve:0,inc:[],fix:[]},habits:[],cats:['Еда','Транспорт','Учёба','Подписки','Другое'],days:{},spend:[],dl:[],orders:{},mig:[]});
@@ -384,7 +399,7 @@ const hdr=(t,sub,right)=>'<header class="top anim"><div><h1>'+t+'</h1>'+(sub?'<d
 const seg=(scr,list)=>'<div class="seg anim" role="group">'+list.map(x=>'<button data-a="seg" data-s="'+scr+'" data-v="'+x[0]+'" aria-pressed="'+(tab[scr]===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
 const bar=(v,max)=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,max?v/max*100:0)).toFixed(1)+'%"></i></div>';
 
-const ORDER=[['day','День'],['study','Учёба'],['work','Работа'],['money','Деньги'],['food','Еда'],['sport','Спорт']];
+const ORDER=[['day','День'],['cal','Календарь'],['study','Учёба'],['work','Работа'],['money','Деньги'],['food','Еда'],['sport','Спорт']];
 let scr='day',sel=TODAY,wsel=null,wym=TODAY.slice(0,7),studyWd=null;
 const tab={study:'dl',money:'now',food:'today',sport:'today'};
 function fromHash(){const m=/^#(\w+)(?:\/(\w+))?/.exec(location.hash||'');if(m&&ORDER.some(x=>x[0]===m[1])){scr=m[1];if(m[2]&&tab[scr])tab[scr]=m[2]}}fromHash();
@@ -489,7 +504,7 @@ function vMoney(){const C=cash();let h=hdr('Деньги',cashWait()?'учёт �
  return h}
 
 /* ---------- ЕДА ---------- */
-function vFood(){const k=TODAY,pr=protein(k);let h=hdr('Еда','Белок '+pr+' из '+PROT+' г · ~2 050 ккал · ~2 800 ₸ в день')+seg('food',[['today','Сегодня'],['shop','Покупки'],['prep','Заготовки']]);
+function vFood(){const k=TODAY,pr=protein(k);let h=hdr('Еда','Белок '+pr+' из '+PROT+' г · ~2 300 ккал · ~2 650 ₸ в день')+seg('food',[['today','Сегодня'],['shop','Покупки'],['prep','Заготовки']]);
  if(tab.food==='today'){const m=day(k).meals||{};h+=card('<div class="row sp"><div class="big num">'+pr+'<span class="mid mu"> г</span></div><span class="tag">'+DTN[dayType(k)]+'</span></div><div style="margin:12px 0 4px">'+bar(pr,PROT)+'</div>','hero');
   h+=card(mealsOf(k).map((x,i)=>'<div class="li'+(m[i]?' done':'')+'">'+ck(m[i],'meal','data-k="'+k+'" data-i="'+i+'"',x[1])+'<span class="tx">'+esc(x[1])+'<small>'+x[0]+' · '+x[2]+' г белка</small></span></div>').join(''));
   h+=card('<details><summary>Правила питания</summary>'+FRULE.map(x=>'<div class="li"><span class="tx sm">'+esc(x)+'</span></div>').join('')+'</details><details><summary>По продуктам и калориям</summary>'+DISH.map(x=>'<div class="li"><span class="tx">'+esc(x[0])+'<small>'+esc(x[1])+'</small></span><span class="sm mu num">'+x[2]+' ккал</span></div>').join('')+'</details>')}
@@ -500,6 +515,10 @@ function vFood(){const k=TODAY,pr=protein(k);let h=hdr('Еда','Белок '+pr
  return h}
 
 /* ---------- СПОРТ ---------- */
+function wkTrend(){const av=(a,b)=>{const v=[];for(let i=a;i<b;i++){const x=st.weights[addD(TODAY,-i)];if(x!=null)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null},w1=av(0,7),w0=av(7,14);
+ if(w1==null||w0==null)return '<div class="sm mu" style="margin-top:10px">Взвешивайся утром натощак. Через 2 недели здесь будет изменение за неделю.</div>';
+ const dlt=Math.round((w1-w0)*10)/10,tip=dlt>-0.2?'Вес почти не меняется. Если так же и следующую неделю — убери ~150 ккал (меньше крупы), но не ниже 2 000.':dlt<-1.4?'Слишком быстро, больше 1,4 кг в неделю. Добавь ~150 ккал, чтобы не терять мышцы.':'Хороший темп — ничего не меняй.';
+ return '<div class="row sp" style="margin-top:12px"><span class="sm mu">За неделю (среднее)</span><span class="mid num">'+(dlt>0?'+':'')+String(dlt).replace('.',',')+' кг</span></div><div class="sm mu">'+tip+'</div>'}
 function spark(){const ks=Object.keys(st.weights).sort().slice(-40);if(ks.length<2)return '<div class="empty">Запиши вес пару дней — появится график</div>';
  const v=ks.map(k=>st.weights[k]),mn=Math.min(...v,WKG1)-1,mx=Math.max(...v)+1,W=320,H=90,x=i=>i/(ks.length-1)*W,y=val=>H-(val-mn)/(mx-mn)*H;
  const p=v.map((val,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(val).toFixed(1)).join(' ');
@@ -521,7 +540,7 @@ function vSport(){const k=TODAY,tr=trainFor(k);let h=hdr('Спорт','Зал 3 
   else h+=card('<div class="sm mu">Сегодня</div><div class="mid" style="margin-top:4px">Отдых</div><div class="mu" style="margin-top:8px">'+esc(tr.why||'')+'</div>','hero');
   const wk=monOf(k);let w='';for(let i=0;i<7;i++){const x=addD(wk,i),t=trainFor(x);w+='<div class="li'+(x===k?' now':'')+'"><span class="t">'+DW[parse(x).getDay()]+'</span><span class="tx">'+(t.w?esc(t.w.n):'<span class="mu2">отдых</span>')+'</span>'+(t.done?'<span class="tag w">✓</span>':'')+'</div>'}
   h+=card('<h3>Неделя</h3>'+w)}
- if(tab.sport==='body'){const lw=lastW();h+=card('<div class="row sp"><div><div class="sm mu">Вес</div><div class="big num">'+String(lw).replace('.',',')+' <span class="mid mu">кг</span></div></div><button class="btn s" data-a="qweight">Записать</button></div><div style="margin-top:14px">'+spark()+'</div><div class="sm mu" style="margin-top:8px">До цели '+String(Math.max(0,Math.round((lw-WKG1)*10)/10)).replace('.',',')+' кг · к 30 июня 75–79 кг</div>','hero');
+ if(tab.sport==='body'){const lw=lastW();h+=card('<div class="row sp"><div><div class="sm mu">Вес</div><div class="big num">'+String(lw).replace('.',',')+' <span class="mid mu">кг</span></div></div><button class="btn s" data-a="qweight">Записать</button></div><div style="margin-top:14px">'+spark()+'</div>'+wkTrend()+'<div class="sm mu" style="margin-top:8px">До цели '+String(Math.max(0,Math.round((lw-WKG1)*10)/10)).replace('.',',')+' кг · к 30 июня 75–79 кг</div>','hero');
   let sl='';for(let i=6;i>=0;i--){const x=addD(TODAY,-i),v=day(x).sleep;sl+='<div style="flex:1;text-align:center"><div style="height:80px;display:flex;align-items:flex-end;justify-content:center"><div style="width:60%;border-radius:6px;background:'+(v>=7?'#f4f4f6':'rgba(255,255,255,.35)')+';height:'+(v?Math.min(100,v/10*100):3)+'%"></div></div><div class="sm mu2" style="margin-top:4px">'+DW[parse(x).getDay()]+'</div><div class="sm num">'+(v!=null?String(v).replace('.',','):'—')+'</div></div>'}
   h+=card('<div class="row sp"><h3 style="margin:0">Сон за неделю</h3><button class="lnk" data-a="qsleep">Записать</button></div><div class="row" style="margin-top:10px;align-items:flex-end">'+sl+'</div><details style="margin-top:10px"><summary>Как спать при ночных сменах</summary>'+SLEEP.map(x=>'<div class="li"><span class="tx sm">'+esc(x)+'</span></div>').join('')+'</details>')}
  if(tab.sport==='lift'){const W=weekStats(0),P=weekStats(1);
@@ -535,7 +554,58 @@ function vSport(){const k=TODAY,tr=trainFor(k);let h=hdr('Спорт','Зал 3 
  return h}
 
 /* ===== отрисовка ===== */
-const VIEW={day:vDay,study:vStudy,work:vWork,money:vMoney,food:vFood,sport:vSport};
+/* ---------- КАЛЕНДАРЬ: всё в одном месте ---------- */
+const EV=()=>{if(!Array.isArray(st.events))st.events=[];return st.events};
+const WDS=[['воскр',0],['понед',1],['вторн',2],['сред',3],['четв',4],['пятн',5],['субб',6]],WDA={вс:0,пн:1,вт:2,ср:3,чт:4,пт:5,сб:6};
+const wdOf=w=>{if(w in WDA)return WDA[w];const f=WDS.find(x=>w.indexOf(x[0])===0);return f?f[1]:null};
+const MONR=[['янв',0],['фев',1],['мар',2],['апр',3],['ма',4],['июн',5],['июл',6],['авг',7],['сен',8],['окт',9],['ноя',10],['дек',11]];
+const nextWd=(base,wd)=>{for(let i=0;i<7;i++){const k=addD(base,i);if(parse(k).getDay()===wd)return k}return base};
+function parseEv(txt,base){let s=' '+String(txt).toLowerCase().replace(/ё/g,'е')+' ',d=null,t=null,e=null,w=null,m=null,mt;
+ mt=/(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})/.exec(s);if(mt){t=pad(+mt[1])+':'+mt[2];e=pad(+mt[3])+':'+mt[4];s=s.replace(mt[0],' ')}
+ else{mt=/(?:\sв\s*)?(\d{1,2}):(\d{2})/.exec(s);if(mt&&+mt[1]<24){t=pad(+mt[1])+':'+mt[2];s=s.replace(mt[0],' ')}else{mt=/\sв\s*(\d{1,2})\s*(?:ч|час[а-я]*)?(?=\s)/.exec(s);if(mt&&+mt[1]<24){t=pad(+mt[1])+':00';s=s.replace(mt[0],' ')}}}
+ mt=/\s(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?=\s)/.exec(s);if(mt&&+mt[2]>=1&&+mt[2]<=12){let y=mt[3]?(mt[3].length===2?2000+ +mt[3]:+mt[3]):+TODAY.slice(0,4);d=y+'-'+pad(+mt[2])+'-'+pad(+mt[1]);if(!mt[3]&&d<TODAY)d=(y+1)+d.slice(4);s=s.replace(mt[0],' ')}
+ if(!d){mt=/\s(\d{1,2})\s+(янв|фев|мар|апр|ма[яй]|июн|июл|авг|сен|окт|ноя|дек)[а-я]*/.exec(s);if(mt){const mo=MONR.find(x=>mt[2].indexOf(x[0])===0)[1];let y=+TODAY.slice(0,4);d=y+'-'+pad(mo+1)+'-'+pad(+mt[1]);if(d<TODAY)d=(y+1)+d.slice(4);s=s.replace(mt[0],' ')}}
+ mt=/\sкажд[а-я]*\s+(\d{1,2})(?:\s*-?\s*(?:е|го|ое))?(?:\s+числ[а-я]*)?(?=\s)/.exec(s);if(mt&&+mt[1]<=31){m=+mt[1];s=s.replace(mt[0],' ')}
+ const rep=/\sкажд[а-я]*/.test(s);s=s.replace(/\sкажд[а-я]*/g,' ');
+ const words=s.split(/\s+/).filter(Boolean),keep=[],wds=[];
+ words.forEach(x=>{const y=x.replace(/[,.]/g,'');if(y==='сегодня')d=d||TODAY;else if(y==='завтра')d=d||addD(TODAY,1);else if(y==='послезавтра')d=d||addD(TODAY,2);else{const wd=y.length>=2?wdOf(y):null;if(wd!=null&&(y.length<=2||y.length>=4))wds.push(wd);else if(!['в','во','и','на'].includes(y)||keep.length)keep.push(x)}});
+ if(rep&&wds.length)w=[...new Set(wds)].sort();else if(wds.length&&!d)d=nextWd(base>TODAY?base:TODAY,wds[0]);
+ if(w&&!d)d=nextWd(TODAY,w[0]);if(m&&!d){const ym=TODAY.slice(0,7);d=ym+'-'+pad(Math.min(m,lastDay(ym)));if(d<TODAY)d=ymAdd(ym,1)+'-'+pad(m)}
+ let n=keep.join(' ').replace(/^[\s,.-]+|[\s,.-]+$/g,'').replace(/\s+(в|во|на)$/,'');n=n?n[0].toUpperCase()+n.slice(1):'';
+ return {n,d:d||base,t,e,w,m}}
+const evOn=(x,k)=>x.w?(k>=x.d&&x.w.includes(parse(k).getDay())):x.m?(k>=x.d&&+k.slice(8)===Math.min(x.m,lastDay(k.slice(0,7)))):x.d===k;
+function evDesc(p){return (p.w?'каждую неделю: '+p.w.map(i=>DW[i]).join(', '):p.m?'каждое '+p.m+' число':DWF[parse(p.d).getDay()].toLowerCase()+', '+shortDate(p.d))+(p.t?' · '+p.t+(p.e?'–'+p.e:''):' · весь день')}
+function itemsOn(k){const A=[],T=[];
+ const c=clsOf(k);if(c)(SCHED[wdn(k)]||[]).forEach(x=>T.push({t:x[0],e:x[1],n:x[2],sub:x[3]+(x[4]?' · '+(/^\d+$/.test(x[4])?'ауд. '+x[4]:x[4]):''),ic:'study',go:'study/sched'}));
+ acadNow(k).forEach(a=>A.push({n:a[2],ic:'study',go:'study/dl'}));
+ st.dl.filter(x=>!x.done&&x.due===k).forEach(x=>A.push({n:'Сдать: '+x.task,ic:'study',go:'study/dl'}));
+ if(S()[k]!=null){const t=ordTot(k);T.push({t:st.work.start,e:st.work.end,n:'Ночная смена',sub:ordAny(t)?t.zb+' зб · '+t.b+' банч.':'ориентир '+fmt(shiftPay(k))+' ₸',ic:'work',go:'work'})}
+ if(S()[addD(k,-1)]!=null)T.push({t:'00:00',e:st.work.end,n:'Смена до утра',sub:'потом сон',ic:'work',go:'work',dim:1});
+ st.cash.inc.filter(i=>!i.got&&i.d===k).forEach(i=>A.push({n:i.n+' +'+(i.salary&&!(i.amt>0)?'≈':'')+fmt(salaryEst(i)),ic:'money',go:'money/now'}));
+ st.cash.fix.filter(f=>!f.paid&&f.d===k).forEach(f=>A.push({n:f.n+' −'+fmt(f.amt),ic:'money',go:'money/now'}));
+ const tr=trainFor(k);if(tr.w)T.push({t:'18:00',e:'19:30',n:tr.w.n,sub:tr.done?'сделано':'зал',ic:'sport',go:'sport/today'});
+ const g=parse(k).getDay();if(g===0||g===3)A.push({n:'Готовка на 3–4 дня',ic:'food',go:'food/prep'});
+ EV().filter(x=>evOn(x,k)).forEach(x=>(x.t?T:A).push({t:x.t,e:x.e,n:x.n,sub:x.w?'каждую неделю':x.m?'каждый месяц':'',ic:'ev',id:x.id}));
+ T.sort((a,b)=>a.t.localeCompare(b.t));return {A,T}}
+IC.ev='<circle cx="12" cy="12" r="3.2"/>';IC.cal='<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
+let calSel=TODAY,calMode='week',calYm=TODAY.slice(0,7),evDraft='';
+function vCal(){const k=calSel,d=parse(k);let h=hdr('Календарь',MNN[d.getMonth()][0].toUpperCase()+MNN[d.getMonth()].slice(1)+' '+d.getFullYear(),'<button class="ib" data-a="calmode" aria-label="'+(calMode==='week'?'Показать месяц':'Показать неделю')+'">'+svg('cal')+'</button>');
+ /* быстрый ввод */
+ h+='<div class="card anim qadd" style="padding:10px 10px 10px 14px"><div class="row"><input id="evq" placeholder="стоматолог вт 16:00" value="'+esc(evDraft)+'" aria-label="Новое событие" autocomplete="off" style="border:0;background:none;box-shadow:none;backdrop-filter:none;padding:0;height:40px"><button class="btn s" data-a="evadd" aria-label="Добавить событие">'+svg('plus')+'</button></div><div id="evprev" class="sm mu" style="min-height:18px;padding-top:2px">'+evPrevTxt(evDraft)+'</div></div>';
+ if(calMode==='week'){const m=monOf(k);h+='<div class="card anim" style="padding:10px"><div class="row sp" style="margin-bottom:6px"><button class="ib" style="width:34px;height:34px" data-a="calnav" data-d="-7" aria-label="Неделя назад">'+svg('l')+'</button><span class="sm mu">'+shortDate(m)+' – '+shortDate(addD(m,6))+'</span><button class="ib" style="width:34px;height:34px" data-a="calnav" data-d="7" aria-label="Неделя вперёд">'+svg('r')+'</button></div><div class="wk">';
+  for(let i=0;i<7;i++){const x=addD(m,i),it=itemsOn(x),n=it.A.length+it.T.filter(y=>!y.dim).length;h+='<button data-a="calday" data-k="'+x+'" class="'+(x===k?'on':'')+(x===TODAY?' td':'')+'"><small>'+DW[parse(x).getDay()]+'</small><b>'+parse(x).getDate()+'</b><i>'+'<em></em>'.repeat(Math.min(3,n))+'</i></button>'}
+  h+='</div></div>'}
+ else{const ym=calYm,d0=parse(ym+'-01'),off=(d0.getDay()+6)%7,n=lastDay(ym);h+='<div class="card anim"><div class="row sp" style="margin-bottom:10px"><button class="ib" data-a="calm" data-d="-1" aria-label="Месяц назад">'+svg('l')+'</button><b>'+MNN[d0.getMonth()][0].toUpperCase()+MNN[d0.getMonth()].slice(1)+'</b><button class="ib" data-a="calm" data-d="1" aria-label="Месяц вперёд">'+svg('r')+'</button></div><div class="cal">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<div class="h">'+x+'</div>').join('');
+  for(let i=0;i<off;i++)h+='<span></span>';for(let i=1;i<=n;i++){const x=ym+'-'+pad(i),it=itemsOn(x),c=it.A.length+it.T.filter(y=>!y.dim).length;h+='<button data-a="calday" data-k="'+x+'" class="'+(x===k?'sel':'')+(x===TODAY?' td':'')+'">'+i+(c?'<i></i>':'')+'</button>'}h+='</div></div>'}
+ /* день */
+ const it=itemsOn(k),nm=nowMin();h+=card('<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">'+(k===TODAY?'Сегодня':DWF[d.getDay()])+', '+shortDate(k)+'</h3><span class="sm mu">'+DTN[dayType(k)]+'</span></div>'
+  +(it.A.length?'<div class="chips" style="margin-bottom:8px">'+it.A.map(x=>'<button class="chip evc" '+(x.id?'data-a="evedit" data-id="'+x.id+'"':'data-a="calgo" data-go="'+x.go+'"')+'>'+svg(x.ic)+esc(x.n)+'</button>').join('')+'</div>':'')
+  +(it.T.length?it.T.map(x=>{const now=k===TODAY&&tmin(x.t)<=nm&&(!x.e||tmin(x.e)>nm||tmin(x.e)<tmin(x.t));return '<button class="evb'+(now?' now':'')+(x.dim?' dim':'')+'" '+(x.id?'data-a="evedit" data-id="'+x.id+'"':'data-a="calgo" data-go="'+x.go+'"')+'><span class="t">'+x.t+(x.e?'<small>'+x.e+'</small>':'')+'</span><span class="bd">'+svg(x.ic)+'<span class="tx">'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span></span></button>'}).join(''):(it.A.length?'':'<div class="empty">Свободный день. Добавь что-нибудь строкой сверху.</div>')));
+ h+='<div class="sm mu2 anim" style="padding:0 6px">Пары, смены, деньги, дедлайны и зал попадают сюда сами. Своё пиши строкой: «др мамы 20 дек», «зал каждый пн ср 19:00», «оплата интернета каждое 5 число», «встреча завтра 14:00-15:00».</div>';
+ return h}
+function evPrevTxt(v){if(!v||!v.trim())return '';const p=parseEv(v,calSel);return p.n?esc(p.n)+' — '+esc(evDesc(p)):'Напиши, что за событие'}
+
+const VIEW={day:vDay,cal:vCal,study:vStudy,work:vWork,money:vMoney,food:vFood,sport:vSport};
 let popSel=null,lastIdx=0;
 function render(anim){trMemo={};const app=$('#app');const idx=ORDER.findIndex(x=>x[0]===scr);app.style.setProperty('--dx',(anim&&idx!==lastIdx?(idx>lastIdx?28:-28):0)+'px');lastIdx=idx;app.innerHTML=VIEW[scr]();if(!anim)app.querySelectorAll('.anim').forEach(e=>e.classList.remove('anim'));else app.querySelectorAll('.anim').forEach((e,i)=>e.style.animationDelay=Math.min(i*45,300)+'ms');
  const nv=$('#nav');if(!nv.querySelector('.pill'))nv.innerHTML='<i class="pill"></i>'+ORDER.map(x=>'<button data-a="go" data-go="'+x[0]+'">'+svg(x[0])+'<span>'+x[1]+'</span></button>').join('');
@@ -619,6 +689,15 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'catadd':{const b=document.getElementById('catnew');b.style.display='flex';document.getElementById('f-cat').focus();return}
  case 'catok':{const n=(val('f-cat')||'').trim().slice(0,24);if(!n)return;const c=n[0].toUpperCase()+n.slice(1);if(!st.cats.includes(c))st.cats.push(c);spCat=c;save();
   const box=document.getElementById('spcats'),btn=document.createElement('button');btn.className='chip';btn.dataset.a='spcat';btn.dataset.v=c;btn.textContent=c;box.insertBefore(btn,box.lastChild);box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===btn));document.getElementById('catnew').style.display='none';document.getElementById('f-cat').value='';buzz(6);return}
+ case 'calmode':calMode=calMode==='week'?'month':'week';calYm=calSel.slice(0,7);render(true);return;
+ case 'calnav':calSel=addD(calSel,+D.d);render();return;
+ case 'calm':calYm=ymAdd(calYm,+D.d);render();return;
+ case 'calday':calSel=D.k;if(calMode==='month')calYm=D.k.slice(0,7);buzz(4);render();return;
+ case 'calgo':{const [s,t]=D.go.split('/');if(t)tab[s]=t;go(s);return}
+ case 'evadd':{const v=(document.getElementById('evq')||{}).value||'';const p=parseEv(v,calSel);if(!p.n){const f=document.getElementById('evq');f&&f.focus();return}
+  const x={id:'e'+Date.now(),n:p.n,d:p.d,t:p.t,e:p.e};if(p.w)x.w=p.w;if(p.m)x.m=p.m;EV().push(x);evDraft='';calSel=p.d;if(calMode==='month')calYm=p.d.slice(0,7);save();toast('Добавлено: '+p.n+', '+(p.w||p.m?evDesc(p):shortDate(p.d)+(p.t?' '+p.t:'')));buzz([8,30,8]);render();return}
+ case 'evedit':{const x=EV().find(y=>y.id===D.id);if(!x)return;sheet(esc(x.n),'<input id="f-n" value="'+esc(x.n)+'" aria-label="Название"><div class="g2"><div><label for="f-d">'+(x.w||x.m?'С даты':'Дата')+'</label><input id="f-d" type="date" value="'+x.d+'"></div><div><label for="f-t">Время</label><input id="f-t" type="time" value="'+(x.t||'')+'"></div></div><div class="sm mu">'+esc(evDesc(x))+'</div><button class="btn w gh" data-a="evdel" data-id="'+x.id+'">Удалить событие</button>','Сохранить',()=>{x.n=val('f-n').trim()||x.n;x.d=val('f-d')||x.d;x.t=val('f-t')||null;if(!x.t)x.e=null;save()});return}
+ case 'evdel':{const L=EV(),i=L.findIndex(y=>y.id===D.id);if(i<0)return;const sn=JSON.stringify(st);const x=L.splice(i,1)[0];save();closeSheet();undoToast('Удалено: '+x.n,sn);render();return}
  case 'settings':settings();return;
  case 'bg':BG.set(D.v);a.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===a));buzz(5);return;
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
@@ -626,7 +705,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'ckjoin':{const k=(val('f-key')||'').replace(/\s/g,'').toLowerCase();if(k.length<18)return;cloudKey=k;try{localStorage.setItem('rutina-key',k)}catch(_){}closeSheet();toast('Подключаю…');st._upd=0;await cloudStart();toast(cloudState==='on'?'Синхронизация включена':'Не получилось подключиться');break}
  default:return}
  render()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
+document.addEventListener('input',e=>{if(e.target.id==='evq'){evDraft=e.target.value;const p=document.getElementById('evprev');if(p)p.innerHTML=evPrevTxt(evDraft)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
  sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
  +(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
