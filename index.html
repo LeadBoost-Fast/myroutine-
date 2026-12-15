@@ -299,6 +299,7 @@ body.night .ring .rv,body.night .med .rv{stroke:#f1e4d4}body.night .anim{animati
 .evc small.cr{font-size:11px;color:var(--mu);margin-left:2px}.evc.ms{opacity:.45;border-style:dashed}
 .sheet{overscroll-behavior:contain}
 .wge.nr{padding:2px 2px}.wge.nr b{white-space:nowrap;overflow:hidden;text-overflow:clip;display:block;font-size:8.5px}.wge.nr small{display:none}
+.wge.nr b{writing-mode:vertical-rl;white-space:nowrap;font-size:10px;line-height:1.1;margin:2px auto 0}.wge.dim b{font-weight:500}
 </style>
 </head>
 <body>
@@ -790,8 +791,8 @@ function itemsOn(k){const A=[],T=[];
  const c=clsOf(k);if(c)(SCHED[wdn(k)]||[]).forEach(x=>T.push({t:x[0],e:x[1],n:x[2],sub:x[3]+(x[4]?' · '+(/^\d+$/.test(x[4])?'ауд. '+x[4]:x[4]):''),ic:'study',go:'study/sched'}));
  acadNow(k).forEach(a=>A.push({acad:1,s:a[2].split(' ')[0],n:a[2],ic:'study',go:'study/dl'}));
  st.dl.filter(x=>!x.done&&x.due===k).forEach(x=>A.push({s:'Сдать',n:'Сдать: '+x.task,ic:'study',go:'study/dl'}));
- if(S()[k]!=null){const t=ordTot(k);T.push({t:st.work.start,e:st.work.end,n:'Ночная смена',sub:ordAny(t)?t.zb+' зб · '+t.b+' банч.':'ориентир '+fmt(shiftPay(k))+' ₸',ic:'work',go:'work'})}
- if(S()[addD(k,-1)]!=null)T.push({t:'00:00',e:st.work.end,n:'Смена',sub:'до 08:00, потом сон',ic:'work',go:'work',dim:1});
+ if(S()[k]!=null){const t=ordTot(k);T.push({t:st.work.start,e:st.work.end,n:'Ночная смена',s:'Смена',sub:ordAny(t)?t.zb+' зб · '+t.b+' банч.':'ориентир '+fmt(shiftPay(k))+' ₸',ic:'work',go:'work'})}
+ if(S()[addD(k,-1)]!=null)T.push({t:'00:00',e:st.work.end,n:'Смена до 08:00',s:'до 08',sub:'потом сон',ic:'work',go:'work',dim:1});
  st.cash.inc.filter(i=>!i.got&&i.d===k).forEach(i=>A.push({s:'+'+Math.round(salaryEst(i)/1000)+'к',n:i.n+' +'+(i.salary&&!(i.amt>0)?'≈':'')+fmt(salaryEst(i)),ic:'money',go:'money/now'}));
  st.cash.fix.filter(f=>!f.paid&&f.d===k).forEach(f=>A.push({s:f.n.split(' ')[0],n:f.n+' −'+fmt(f.amt),ic:'money',go:'money/now'}));
  const tr=trainFor(k);if(tr.w)T.push({t:'18:00',e:'19:30',n:tr.w.n,sub:tr.done?'сделано':'зал',ic:'sport',go:'sport/today'});
@@ -862,7 +863,7 @@ function calCard(){const k=sel,d=parse(k);let h='';
   +'<div class="wgw"><div class="wgt" style="height:'+((h1-h0)*HH+84)+'px">'+Array.from({length:h1-h0},(_,i)=>'<span style="top:'+(84+i*HH)+'px">'+pad(h0+i)+'</span>').join('')+'</div><div class="wgs" id="wgs">'
   +days.map(([x,it])=>{const dd=parse(x),isT=x===TODAY,ad=it.A.length;let col='<div class="wgc'+(x===k?' on':'')+'" data-k="'+x+'"><button class="wgh'+(isT?' td':'')+'" data-a="calday" data-k="'+x+'"><small>'+DW[dd.getDay()]+'</small><b>'+dd.getDate()+'</b><i>'+(ad?'•'.repeat(Math.min(3,ad)):'&nbsp;')+'</i></button><div class="wga">'+it.A.filter(z=>!z.acad).slice(0,2).map(z=>'<button class="wgx'+(z.done?' dn':'')+(z.carry?' cr':'')+'" '+(z.id?'data-a="evedit" data-id="'+z.id+'"':'data-a="calitem" data-k="'+x+'" data-n="'+esc(z.n)+'" data-go="'+z.go+'"'+(z.x?' data-x="'+z.x+'"':''))+'>'+esc(z.s||z.n)+'</button>').join('')+(it.A.filter(z=>!z.acad).length>2?'<button class="wgx more" data-a="calday" data-k="'+x+'">+'+(it.A.filter(z=>!z.acad).length-2)+'</button>':'')+'</div><div class="wgb" style="height:'+((h1-h0)*HH)+'px">';
    const LN=lanesOf(it.T);it.T.forEach(y=>{let e=!y.e?hm(Math.min(tmin(y.t)+60,1439)):tmin(y.e)>tmin(y.t)?y.e:'24:00';if(tmin(y.t)>=h1*60)return;const top=toY(y.t),hgt=Math.max(24,toY(e)-top-2);if(toY(e)<=0)return;
-    col+='<button class="wge'+(LN.get(y).n>1?' nr':'')+(y.dim?' dim':'')+(y.done?' dn':'')+' k-'+y.ic+'" style="top:'+top+'px;height:'+hgt+'px;'+(LN.get(y).n>1?'left:calc('+LN.get(y).l+'*100%/'+LN.get(y).n+' + 1px);width:calc(100%/'+LN.get(y).n+' - 2px);right:auto':'')+'" '+(y.id?'data-a="evedit" data-id="'+y.id+'"':'data-a="calitem" data-k="'+x+'" data-n="'+esc(y.n)+'" data-go="'+y.go+'"')+'><b>'+esc(y.n)+'</b>'+(hgt>40?'<small>'+y.t+'</small>':'')+'</button>'});
+    col+='<button class="wge'+(LN.get(y).n>1?' nr':'')+(y.dim?' dim':'')+(y.done?' dn':'')+' k-'+y.ic+'" style="top:'+top+'px;height:'+hgt+'px;'+(LN.get(y).n>1?'left:calc('+LN.get(y).l+'*100%/'+LN.get(y).n+' + 1px);width:calc(100%/'+LN.get(y).n+' - 2px);right:auto':'')+'" '+(y.id?'data-a="evedit" data-id="'+y.id+'"':'data-a="calitem" data-k="'+x+'" data-n="'+esc(y.n)+'" data-go="'+y.go+'"')+'><b>'+esc(y.s||y.n)+'</b>'+(hgt>40?'<small>'+y.t+'</small>':'')+'</button>'});
    if(isT){const nm=nowMin();if(nm>=h0*60)col+='<div class="wgn" style="top:'+((nm-h0*60)/60*HH)+'px"></div>'}
    return col+'</div></div>'}).join('')+'</div></div></div>'}
  else{const ym=calYm,d0=parse(ym+'-01'),off=(d0.getDay()+6)%7,n=lastDay(ym);h+='<div class="card anim">'+calSeg()+'<div class="row sp" style="margin-bottom:10px"><button class="ib" data-a="calm" data-d="-1" aria-label="Месяц назад">'+svg('l')+'</button><button class="b" data-a="calmode" aria-label="Показать неделю">'+MNN[d0.getMonth()][0].toUpperCase()+MNN[d0.getMonth()].slice(1)+' <span class="mu2 sm">· неделя</span></button><button class="ib" data-a="calm" data-d="1" aria-label="Месяц вперёд">'+svg('r')+'</button></div><div class="cal">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<div class="h">'+x+'</div>').join('');
