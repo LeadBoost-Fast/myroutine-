@@ -355,6 +355,7 @@ body.night .ring .rv,body.night .med .rv{stroke:#f1e4d4}body.night .anim{animati
 .wgx.t-work,.wge.k-work:not(.dim){box-shadow:0 0 16px -4px rgba(255,255,255,.55)}
 .lgd i{width:14px;height:10px;border-radius:3px;border-width:1px!important}
 .wge.dn,.wgx.dn{opacity:.35}
+.zb2{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:inherit;padding:12px 4px}.zb2 b{font-size:17px;min-width:44px;text-align:right}.zb2:active{background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -602,7 +603,7 @@ function shiftCard(k,full){const t=ordTot(k),on=S()[k]!=null,pay=ordAny(t)?ordPa
  const step=(lb,sm,ty,v)=>'<div class="st"><div class="lb">'+lb+'<small>'+sm+'</small></div><div class="ct"><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="Меньше: '+lb+'">−</button><b class="num">'+v+'</b><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="Больше: '+lb+'">+</button></div></div>';
  const tm=ST(k);return card('<div class="row sp" style="margin-bottom:6px"><h3 style="margin:0">Смена '+ordLabel(k)+'</h3><div class="row" style="gap:6px"><span class="tag w num">'+fmt(pay||(on?P.base:0))+' ₸</span>'+(full?'<button class="chip" data-a="wdel" data-k="'+k+'" style="height:28px;padding:0 10px;font-size:13px" aria-label="Убрать смену '+shortDate(k)+'">Убрать</button>':'')+'</div></div>'
  +(on?'<button class="stime" data-a="stime" data-k="'+k+'"><span>'+svg('work')+'<b class="num">'+tm.s+' – '+tm.e+'</b>'+(tm.c?'<small>своё время</small>':'<small>обычная</small>')+'</span><span class="lnk sm">Изменить</span></button>':'')
- +step('Букеты и композиции',P.zb+' ₸, дороже 100к — '+P.big,'zb',t.zb)+step('Банчи',P.b+' ₸','b',t.b)+step('Ёлки',P.el+' ₸','el',t.el)
+ +step('Букеты и композиции',P.zb+' ₸, дороже 100к — '+P.big,'zb',t.zb)+step('Банчи',P.b+' ₸','b',t.b)+step('Ёлки',P.el+' ₸','el',t.el)+(on?'<button class="btn w gh" style="margin-top:8px" data-a="big2" data-k="'+k+'">Входной чек или сложный букет (×2 и выше)</button>':'')
  +'<div class="row" style="margin-top:12px"><button class="btn w" data-a="ocopy" data-k="'+k+'">Копировать отчёт</button><button class="btn gh" data-a="onum" data-k="'+k+'" aria-label="Добавить по номерам заказов">№</button></div>'
  +(full?'<pre class="rep" style="margin:12px 0 0">'+esc(ordText(k))+'</pre>':'')
  +(t.n?'<div class="sm mu" style="margin-top:8px">По номерам: '+t.n+' '+plural(t.n,'заказ','заказа','заказов')+', повторы не считаются дважды</div>':''))}
@@ -868,6 +869,7 @@ function itemsOn(k){const A=[],T=[];
  T.sort((a,b)=>a.t.localeCompare(b.t));return {A,T}}
 IC.sleep='<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>';IC.move='<path d="M5 12h13M13 7l5 5-5 5"/>';IC.rule='<circle cx="12" cy="12" r="1.6"/>';IC.scale='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 12l1.2-2"/>';IC.bag='<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.pot='<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>';
 let liveSheet=null;
+const ZB2=[['Входной чек (продажа на месте)',1],['Со шпажками: продукты, съедобный',2],['51–101 вывернутая роза',2],['51 спрей роза',2],['Корзина Гигант моно роза 150+',2],['Короб Гигант',3],['Больше 101 вывернутой розы',3],['101 спрей роза',3],['Сборный дороже 200 000 ₸',3],['Корзина Гигант спрей роза 101+',4],['Букет из денег (от 4)',4],['Коробка 501 роза',6],['Сердце из роз и оазиса ВИП',10],['Медведь из оазиса',20]];
 /* ===== карточка из календаря ===== */
 let tapPt=null;
 (()=>{let y0=null,t0=0;const S=()=>$('#sheet');document.addEventListener('touchstart',e=>{const s=S();if(!s||!s.classList.contains('on')||!e.target.closest('#sheet'))return;if(s.scrollTop>2&&!e.target.closest('.grab,h2'))return;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
@@ -1048,6 +1050,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
   const T={ev:'Новое событие',sh:'Смена',dl:'Дедлайн по учёбе'}[v];sheet(T,newForm(v),'Добавить',()=>saveNew(v));return}
  case 'fpick':{const g=document.getElementById(D.g);if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===a));buzz(4);return}
  case 'shpre':{const g=document.getElementById('f-pre');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===a));const s=document.getElementById('f-s'),e=document.getElementById('f-e');if(s)s.value=D.s;if(e)e.value=D.e;buzz(4);return}
+ case 'big2':sheet('Сколько засчитать','<div class="sm mu">Нажми, что собрал — в «Букеты и композиции» добавится нужное число. Входной чек считается как 1 букет — 600 ₸.</div><div class="ilist">'+ZB2.map((x,i)=>'<button class="li zb2" data-a="big2add" data-k="'+D.k+'" data-i="'+i+'"><span class="tx">'+esc(x[0])+'</span><b class="num">×'+x[1]+'</b></button>').join('')+'</div>');return;
+ case 'big2add':{const x=ZB2[+D.i],sn=JSON.stringify(st);for(let i=0;i<x[1];i++)ordBump(D.k,'zb',1);save();buzz([8,30,8]);closeSheet();render();undoToast('+'+x[1]+' · '+x[0].split(' (')[0],sn);return}
  case 'calitem':{const go=D.go,k=D.k,n=D.n;if(go==='work'){sheet('Смена '+shortDate(k),shiftCard(k));liveSheet=()=>shiftCard(k);return}sheet(esc(n||''),itemBody(go,k,n,D.x));liveSheet=()=>itemBody(go,k,n,D.x);buzz(6);return}
  case 'calgo':closeSheet();{const [s,t]=D.go.split('/');if(t)tab[s]=t;go(s);return}
  case 'evadd':{let v=(document.getElementById('evq')||{}).value||'',rr=null;v=v.replace(/,?\s*напомн\S*\s+за\s+(\d+)?\s*(мин\S*|час\S*|ч\b|день|дня|сутки)/i,(z,n,u)=>{n=+(n||1);rr=/^м/i.test(u)?n:/^(д|с)/i.test(u)?1440*n:60*n;return ''}).trim();const isSh=evType==='sh'||/^\s*(смен|подмен|выход на работ)/i.test(v),isDl=evType==='dl'||/^\s*(сдать|дедлайн)/i.test(v);const p=parseEv(v,sel);
