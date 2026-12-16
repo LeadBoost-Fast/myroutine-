@@ -749,8 +749,8 @@ function vWork(){const ym=wym,m=wmonth(ym),d0=parse(ym+'-01'),off=(d0.getDay()+6
  c+='</div><div class="sm mu" style="margin-top:10px">Нажми на день — смена. Нажми ещё раз — убрать. Точка — есть пары.</div>';
  h+=card(c);
  const k=wsel||(S()[ordNow()]!=null?ordNow():null);
- if(k&&S()[k]!=null){h+=shiftCard(k,true)}
  h+=monthList(ym);
+ if(k&&S()[k]!=null){h+=shiftCard(k,true)}
  return h}
 
 /* ---------- ДЕНЬГИ ---------- */
@@ -1069,7 +1069,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'big2':zbSrc='zb';sheet('Сколько засчитать','<div class="sm mu">Сначала выбери, откуда заказ, потом что собрал — добавится нужное число. Входной чек — это 1 во «Входная», 600 ₸.</div><div class="chips" id="zbs">'+[['zb','Битрикс'],['vit','Витрина'],['in','Входная']].map((o,i)=>'<button class="chip" data-a="zbsrc" data-v="'+o[0]+'" aria-pressed="'+(i===0)+'">'+o[1]+'</button>').join('')+'</div><div class="ilist">'+ZB2.map((x,i)=>'<button class="li zb2" data-a="big2add" data-k="'+D.k+'" data-i="'+i+'"><span class="tx">'+esc(x[0])+'</span><b class="num">×'+x[1]+'</b></button>').join('')+'</div>');return;
  case 'zbsrc':zbSrc=D.v;document.querySelectorAll('#zbs button').forEach(b=>b.setAttribute('aria-pressed',b===a));buzz(4);return;
  case 'big2add':{const x=ZB2[+D.i],sn=JSON.stringify(st);for(let i=0;i<x[1];i++)ordBump(D.k,+D.i===0?'in':(zbSrc||'zb'),1);save();buzz([8,30,8]);closeSheet();render();undoToast('+'+x[1]+' · '+x[0].split(' (')[0],sn);return}
- case 'wday2':wsel=D.k;buzz(4);render();window.scrollTo({top:0,behavior:'smooth'});return;
+ case 'wday2':wsel=D.k;buzz(4);render();setTimeout(()=>{const c=document.querySelector('.st');c&&c.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})},60);return;
  case 'mcopy':{const ym=D.m,ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let tot=0;const L=ks.map(k=>{const t=ordTot(k),p=shiftPay(k);tot+=p;return shortDate(k)+': Вх '+t.vin+', Вит '+t.vit+', Бит '+t.bx+', Банч '+t.b+(t.el?', Ёлк '+t.el:'')+' — '+fmt(p)+' ₸'});const txt=ORD_NAME+'\nЗарплата за '+MNN[+ym.slice(5)-1]+' '+ym.slice(0,4)+'\n\n'+L.join('\n')+'\n\nИтого: '+fmt(tot)+' ₸ · '+ks.length+' смен';navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Скопировано'),()=>toast('Не удалось скопировать'));return}
  case 'calitem':{const go=D.go,k=D.k,n=D.n;if(go==='work'){sheet('Смена '+shortDate(k),shiftCard(k));liveSheet=()=>shiftCard(k);return}sheet(esc(n||''),itemBody(go,k,n,D.x));liveSheet=()=>itemBody(go,k,n,D.x);buzz(6);return}
  case 'calgo':closeSheet();{const [s,t]=D.go.split('/');if(t)tab[s]=t;go(s);return}
