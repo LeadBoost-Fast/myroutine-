@@ -360,6 +360,28 @@ body.night .ring .rv,body.night .med .rv{stroke:#f1e4d4}body.night .anim{animati
 .spc-h{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:inherit;padding:0}.spc-r{display:flex;align-items:center;gap:6px;text-align:right}.spc-r svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;opacity:.6}.spl{margin-top:8px}.spl div{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.85)}.spl div:last-child{border:0}.spc .btn svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2}
 .spg{display:flex;justify-content:space-between;width:100%;margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 2px,rgba(255,255,255,.04) 2px 7px);color:inherit;font-size:13.5px}
 </style>
+<style id="cosmos-polish">
+/* Design layer only. Existing storage, shortcuts and navigation stay in place. */
+html[data-accent="ice"]{--ac:#a9e2ef;--ln:#b9e8f333;--gl:#102228af;--gl2:#17353fc7;--frost:linear-gradient(145deg,#b8edf21e,transparent 62%);--glass:linear-gradient(155deg,#10232bea,#0c181fe8)}
+html[data-accent="ice"] #veil{background:linear-gradient(180deg,#0310150a 0%,#06131985 43%,#050b0ff2 92%)}
+html[data-accent="ice"] .pill{background:#afe7f326}
+html[data-accent="ice"] :is(.card,.tile,.sheet,nav .in){border-color:#bde7ef38}
+html[data-accent="ice"] :is(.btn.w,.btn.p){color:#06151c}
+.top h1{font-weight:770;letter-spacing:-.053em}
+.card.hero{isolation:isolate;border-radius:23px;padding:20px 17px}
+.card.hero .mid{font-weight:750;letter-spacing:-.045em}
+.day-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 13px}
+.day-quick button{min-height:48px;display:flex;justify-content:center;align-items:center;gap:5px;background:#101116e8;border:1px solid var(--ln);border-radius:12px;font-size:13px;font-weight:680;white-space:nowrap;color:var(--tx)}
+html[data-accent="ice"] .day-quick button{background:#10242de8}
+.day-quick svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.day-quick button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.anim{animation-name:cosmos-in;animation-duration:300ms;animation-timing-function:cubic-bezier(.22,.75,.2,1)}
+@keyframes cosmos-in{from{opacity:0;transform:translate3d(calc(var(--dx,0px) * .46),8px,0)}to{opacity:1;transform:none}}
+.sheet.on.pop{animation-duration:340ms}.sheet.pop .gap>*{animation-duration:240ms}
+@media(max-width:355px){.day-quick button{padding:2px 3px;gap:3px}.day-quick svg{width:12px;height:12px}}
+@media(prefers-reduced-motion:reduce){.anim,.sheet.on.pop,.sheet.pop .gap>*{animation:none!important}.day-quick button:active{transform:none!important}}
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div>
@@ -618,6 +640,7 @@ function vDay(){const k=sel,isT=k===TODAY,d=parse(k),T=dayType(k),L=timeline(k),
  if(isT){h+=card('<div class="row sp"><div class="sm mu">Сейчас</div>'+(S()[k]!=null&&nm<tmin(ST(k).s)?'<span class="tag num">смена через '+inMin(tmin(ST(k).s)-nm)+'</span>':'')+'</div><div class="mid" style="margin:4px 0 10px">'+esc(cur?cur.x:'Сон')+'</div>'+(cur&&nx?'<div class="live"><i style="width:'+Math.min(100,Math.max(2,(nm-cur.t)/Math.max(1,nx.t-cur.t)*100)).toFixed(1)+'%"></i></div><div class="sm mu" style="margin:6px 0 12px">прошло '+inMin(nm-cur.t)+' · осталось '+inMin(nx.t-nm)+'</div>':'<div style="height:4px"></div>')
   +(nx?'<div class="row sp"><div><div class="sm mu">Дальше в '+hm(nx.t)+'</div><div class="b">'+esc(nx.x)+'</div></div><span class="tag num">через '+inMin(nx.t-nm)+'</span></div>':'<div class="mu">На сегодня всё</div>')
 +'','hero')}
+ if(isT)h+='<div class="day-quick" role="group" aria-label="Быстрый ввод">'+[['qspend','Трата'],['qsleep','Сон'],['qweight','Вес']].map(([a,t])=>'<button type="button" data-a="'+a+'">'+svg('plus')+t+'</button>').join('')+'</div>';
  const dd=day(k),pr=protein(k),w=st.weights[k],spT=st.spend.filter(s=>s.d===k&&s.cat!=='Обязательные').reduce((a,s)=>a+s.amt,0);
  const wt=dd.water||0,sl=dd.sleep,per=C.per||0;
  h+='<div class="rings anim">'+ring('Белок',pr,PROT,pr+'<small>г</small>','go','data-go="food"')+ring('Вода',wt,8,wt+'<small>/8</small>','water','data-k="'+k+'"')+ring('Сон',sl||0,8,sl!=null?String(sl).replace('.',',')+'<small>ч</small>':'—','qsleep','')
@@ -1119,7 +1142,7 @@ function settings(){const where=window.claude?'В Claude данные синхр
  +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: 5 вариантов, выбор в настройках ===== */
-const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение']];
+const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['silver','Серебряная орбита'],['ice','Ледяной горизонт']];
 let bgMode='hole';try{bgMode=localStorage.getItem('rutina-bg')||'hole'}catch(e){}if(!BGS.some(b=>b[0]===bgMode))bgMode='hole';
 const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(prefers-reduced-motion: reduce)');let tw=[],W,H,dpr,stars,t0=performance.now(),last=0,sy=0;const tex={};
  const R=(a,b)=>a+Math.random()*(b-a);
@@ -1141,7 +1164,30 @@ const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(
  let img=null;
  function mkStars(){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');for(let i=0;i<(W*H)/2200;i++){const a=Math.pow(Math.random(),3);g.fillStyle='rgba(255,255,255,'+(a*.9+.05).toFixed(2)+')';g.beginPath();g.arc(R(0,W),R(0,H),(Math.random()<.04?1.3:.6)*dpr,0,7);g.fill()}return c}
  function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*dpr);H=cv.height=Math.round(innerHeight*dpr);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';stars=mkStars();tw=Array.from({length:46},()=>({x:R(0,W),y:R(0,H),p:R(0,6.28),s:R(.6,1)*dpr*(Math.random()<.18?2.2:1),v:R(.6,1.6)}));draw(performance.now())}
+ // Original procedural artwork. Reuses one cached ring texture, no external requests.
+ function horizon(t,ice){
+   const m=Math.min(W,H),x=W*.67,y=H*.22-sy*.06,rad=m*.51,ry=rad*.69,turn=-.22,dk=get('disk');
+   const blue=ice?'142,223,244':'241,245,255',gold=ice?'189,237,251':'255,255,255';
+   const air=cx.createRadialGradient(x,y,rad*.62,x,y,rad*1.55);
+   air.addColorStop(0,'rgba('+blue+',0)');air.addColorStop(.43,'rgba('+blue+','+(ice?.38:.25)+')');air.addColorStop(1,'rgba('+blue+',0)');
+   cx.fillStyle=air;cx.fillRect(0,0,W,H);
+   const ring=(near)=>{cx.save();cx.beginPath();cx.rect(0,near?y:0,W,near?H-y:y);cx.clip();cx.translate(x,y);cx.rotate(turn);cx.scale(1,.32);cx.rotate(t*.027);
+    cx.globalAlpha=near?.66:.43;const w=rad*2.54;cx.drawImage(dk,-w,-w,w*2,w*2);cx.restore()};
+   if(!ice)ring(false);
+   cx.save();cx.translate(x,y);cx.rotate(turn);cx.scale(1,.94);
+   const p=cx.createRadialGradient(-rad*.37,-ry*.62,0,0,0,rad);
+   p.addColorStop(0,ice?'#779aa8':'#646973');p.addColorStop(.5,ice?'#244257':'#24262d');p.addColorStop(.87,'#04080d');p.addColorStop(1,'#010306');
+   cx.beginPath();cx.arc(0,0,rad,0,Math.PI*2);cx.fillStyle=p;cx.fill();cx.clip();
+   for(let j=0;j<23;j++){const off=(j/22-.5)*rad*1.73;cx.beginPath();cx.strokeStyle='rgba('+gold+','+(ice?.087:.063)+')';cx.lineWidth=(j%4===0?2.6:1.25)*dpr;cx.ellipse(0,off,rad*1.03,rad*(.18+.025*Math.cos(j)),0,Math.PI*.11,Math.PI*.94);cx.stroke()}
+   cx.restore();
+   cx.save();cx.translate(x,y);cx.rotate(turn);cx.scale(1,.94);
+   const rim=cx.createLinearGradient(-rad,-rad,rad,rad);rim.addColorStop(0,'rgba('+gold+',.85)');rim.addColorStop(.56,'rgba('+blue+',.15)');rim.addColorStop(1,'rgba('+blue+',0)');
+   cx.strokeStyle=rim;cx.lineWidth=(ice?2.3:1.6)*dpr;cx.beginPath();cx.arc(0,0,rad,Math.PI*.92,Math.PI*2.14);cx.stroke();cx.restore();
+   if(!ice)ring(true);
+ }
  const D={
+  silver(t){horizon(t,false)},
+  ice(t){horizon(t,true)},
   hole(t){const m=Math.min(W,H),x=W*.6,y=H*.17-sy*.15,rh=m*.25,dr=m*1.2,a=t*.045,sk=-.18,dk=get('disk');
    const half=top=>{cx.save();cx.beginPath();top?cx.rect(0,0,W,y):cx.rect(0,y,W,H);cx.clip();cx.translate(x,y);cx.rotate(sk);cx.scale(1,.3);cx.rotate(a);cx.drawImage(dk,-dr,-dr,dr*2,dr*2);cx.restore()};
    cx.save();cx.translate(x,y);cx.rotate(sk);cx.scale(1,.3);const gg=cx.createRadialGradient(0,0,rh,0,0,dr*.75);gg.addColorStop(0,'rgba(255,255,255,.35)');gg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gg;cx.beginPath();cx.arc(0,0,dr*.75,0,7);cx.fill();cx.restore();half(true);cx.save();cx.translate(x,y);cx.rotate(sk-a*.6);cx.globalAlpha=.9;cx.drawImage(dk,-rh*2.1,-rh*2.1,rh*4.2,rh*4.2);cx.restore();
@@ -1160,13 +1206,13 @@ const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(
    const h=cx.createRadialGradient(x,y,r*.96,x,y,r*1.5);h.addColorStop(0,'rgba(255,255,255,1)');h.addColorStop(.06,'rgba(255,255,255,.55)');h.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=h;cx.beginPath();cx.arc(x,y,r*1.5,0,7);cx.fill();
    cx.fillStyle='#000';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
    const p=(Math.sin(t*.2)+1)/2,a=-2.3+p*.3;cx.fillStyle='rgba(255,255,255,'+(.5+p*.5)+')';cx.beginPath();cx.arc(x+Math.cos(a)*r*1.005,y+Math.sin(a)*r*1.005,r*.035,0,7);cx.fill()}};
- function draw(now){const t=(now-t0)/1000;document.documentElement.style.setProperty('--ac','#c9d2e4');cx.fillStyle='#000';cx.fillRect(0,0,W,H);if(bgMode!=='photo'){cx.globalAlpha=.9;cx.drawImage(stars,0,(-sy*.05)%H);cx.globalAlpha=1}(D[bgMode]||D.hole)(RMq.matches?0:t);
+ function draw(now){const t=(now-t0)/1000;cx.fillStyle='#000';cx.fillRect(0,0,W,H);if(bgMode!=='photo'){cx.globalAlpha=.9;cx.drawImage(stars,0,(-sy*.05)%H);cx.globalAlpha=1}(D[bgMode]||D.hole)(RMq.matches?0:t);
  if(!RMq.matches)tw.forEach(s=>{const al=Math.max(0,Math.sin(t*s.v+s.p))*.85;if(al<.05)return;cx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';cx.beginPath();cx.arc(s.x,s.y,s.s,0,7);cx.fill();if(s.s>2*dpr){cx.strokeStyle='rgba(255,255,255,'+(al*.45).toFixed(2)+')';cx.lineWidth=.6*dpr;const L=s.s*5*al;cx.beginPath();cx.moveTo(s.x-L,s.y);cx.lineTo(s.x+L,s.y);cx.moveTo(s.x,s.y-L);cx.lineTo(s.x,s.y+L);cx.stroke()}})}
- function loop(now){if(!document.hidden&&now-last>=33){draw(now);last=now}requestAnimationFrame(loop)}
+ function loop(now){if(!document.hidden&&now-last>=(bgMode==='ice'||bgMode==='silver'?42:33)){draw(now);last=now}requestAnimationFrame(loop)}
  addEventListener('resize',()=>{clearTimeout(size._t);size._t=setTimeout(size,150)});
  addEventListener('scroll',()=>{sy=scrollY*dpr;if(RMq.matches)draw(performance.now())},{passive:true});
- size();if(!RMq.matches)requestAnimationFrame(loop);
- return {jump(){},set(m){bgMode=m;try{localStorage.setItem('rutina-bg',m)}catch(e){}draw(performance.now())}}})();
+ const accent=()=>{document.documentElement.dataset.accent=bgMode==='ice'?'ice':'mono'};accent();size();if(!RMq.matches)requestAnimationFrame(loop);
+ return {jump(){},set(m){if(!Object.hasOwn(D,m))return;bgMode=m;accent();try{localStorage.setItem('rutina-bg',m)}catch(e){}draw(performance.now())}}})();
 
 
 /* ===== волна от пальца и наклон плиток ===== */
