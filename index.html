@@ -582,6 +582,13 @@ function moneySync(){let ch=false;
   want.forEach(d=>{if(d<B)return;const same=f=>(f.rk===r.id||(!f.rk&&r.re&&String(f.n).indexOf(r.re)===0))&&(r.ev==='m'?f.d.slice(0,7)===d.slice(0,7):f.d.slice(0,4)===d.slice(0,4));if(!C.fix.some(same)){C.fix.push({id:r.id+'-'+d,rk:r.id,n:r.n,amt:r.amt,d,paid:false,auto:!!r.auto});ch=true}})});
  C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY&&f.d>=CASH0){f.paid=true;st.spend.push({id:Date.now()+Math.floor(Math.random()*999),d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
  C.fix=C.fix.filter(f=>!f.paid||f.d>=addD(TODAY,-40));
+ /* выписка Kaspi Gold за 20.12.26: с поступления зарплаты (320 200), траты после неё */
+ if(!st.mig.includes('kaspi-2012')){const t0=new Date('2026-12-20T12:00:00+05:00').getTime(),sal=C.inc.find(x=>x.salary&&x.d.slice(0,7)==='2026-12');
+  if(sal&&!sal.got){sal.amt=320200;sal.got=true;sal.gotAt=t0}else if(!sal)C.inc.push({id:'sal-2026-12',d:'2026-12-15',amt:320200,n:'Зарплата за ноябрь',got:true,gotAt:t0,salary:1});
+  if(!st.cats.includes('Переводы'))st.cats.push('Переводы');
+  [[160000,'Переводы','Перевод: Шаттық Е.'],[45000,'Другое','PG - group'],[60000,'Переводы','Перевод: Таңат А.'],[10000,'Переводы','Перевод: Альбина А.'],[10000,'Переводы','Перевод: Айдана А.'],[1050,'Другое','IP KASHKAROV'],[1000,'Переводы','Перевод: Ержан Б.'],[1000,'Переводы','Перевод: Ғибрат Б.'],[2000,'Переводы','Перевод: Еркебұлан Б.']]
+  .forEach((x,i)=>{if(!st.spend.some(s=>s.d==='2026-12-20'&&s.amt===x[0]&&!s.demo&&(s.note||'').indexOf(x[2].replace('Перевод: ',''))>=0))st.spend.push({id:t0+60000*(i+1),d:'2026-12-20',cat:x[1],amt:x[0],note:x[2]})});
+  st.mig.push('kaspi-2012');ch=true}
  if(ch)save()}
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
 function cash(){const C=st.cash,spent=st.spend.filter(s=>s.id>C.at&&!s.demo).reduce((a,s)=>a+s.amt,0),got=C.inc.filter(i=>i.got&&(i.gotAt||0)>C.at).reduce((a,i)=>a+i.amt,0),bal=C.start+got-spent;
