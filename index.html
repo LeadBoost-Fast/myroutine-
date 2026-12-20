@@ -402,8 +402,9 @@ html[data-routine-scene="edit"] .sheet.pop .gap>*{animation-name:novaPanel}
 @media(prefers-reduced-motion:reduce){html[data-routine-scene="edit"] :is(.anim,.sheet.on.pop,.sheet.pop .gap>*,nav button svg){animation:none!important}html[data-routine-scene="edit"] :is(.btn,.chip,.ib,.day-quick button){transition:none!important;transform:none!important}}
 </style>
 <style>
-#edit-stage{display:none;position:fixed;inset:0;z-index:0;background:#060c13 url(media/cosmo-edit.webp) center 34%/cover no-repeat;pointer-events:none}
-#space-edit{display:block;object-fit:cover;object-position:center 34%;width:100%;height:100%;opacity:0;transition:opacity .27s}
+#edit-stage{display:none;position:fixed;inset:0;z-index:0;background:#060c13;pointer-events:none;overflow:hidden}
+#edit-stage::before{content:'';position:absolute;inset:0;background:url(media/cosmo-edit.webp) center 34%/cover no-repeat;transform:scale(1.16)}
+#space-edit{display:block;object-fit:cover;object-position:center 34%;width:100%;height:100%;position:relative;transform:scale(1.16);opacity:0;transition:opacity .27s}
 html[data-routine-scene="edit"] #sky{display:none}
 html[data-routine-scene="edit"] #edit-stage{display:block}
 html[data-routine-scene="edit"][data-edit-ready="yes"] #space-edit{opacity:1}
