@@ -821,7 +821,7 @@ function vWork(){const ym=wym,m=wmonth(ym),d0=parse(ym+'-01'),off=(d0.getDay()+6
 
 /* ---------- ДЕНЬГИ ---------- */
 /* ===== Деньги → Купить: список покупок, «Купил» с суммой пишет трату ===== */
-function BUY(){if(!st.buy||!Array.isArray(st.buy.items))st.buy={items:[]};if(!st.mig.includes('buy-2012')){const t=Date.now();[['Продукты',1],['Зарядка',0],['Футболка',0],['Штаны',0],['Антиперспирант',0]].forEach((x,i)=>st.buy.items.push({id:'b'+(t+i),n:x[0],wk:!!x[1],hist:[]}));st.mig.push('buy-2012');save()}return st.buy}
+function BUY(){if(!st.buy||!Array.isArray(st.buy.items))st.buy={items:[]};if(!st.mig.includes('buy-2012')){const t=Date.now();[['Продукты',1],['Зарядка',0],['Футболка',0],['Штаны',0],['Антиперспирант',0]].forEach((x,i)=>st.buy.items.push({id:'b'+(t+i),n:x[0],wk:!!x[1],hist:[]}));st.mig.push('buy-2012');save()}if(!st.mig.includes('buy-2012b')){const z=st.buy.items.find(x=>x.n==='Зарядка');if(z&&!buyDone(z))(z.hist=z.hist||[]).push({d:'2026-12-20',amt:0});if(!st.buy.items.some(x=>x.n==='Сумка'))st.buy.items.push({id:'b'+Date.now(),n:'Сумка',wk:false,hist:[]});st.mig.push('buy-2012b');save()}return st.buy}
 const buyWk=()=>addD(TODAY,-((parse(TODAY).getDay()+6)%7));
 const buyDone=x=>{const H=x.hist||[];if(!H.length)return null;const h=H[H.length-1];return x.wk?(h.d>=buyWk()?h:null):h};
 const buyCat=n=>{const c=st.cats||[];return /продукт|еда|magnum|магнум/i.test(n)&&c.includes('Еда')?'Еда':c.includes('Другое')?'Другое':(c.filter(x=>x!=='Обязательные')[0]||'Другое')};
