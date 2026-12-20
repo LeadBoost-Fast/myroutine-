@@ -379,13 +379,18 @@ html[data-accent="ice"]{--ac:#a9e2ef;--ln:#b9e8f333;--gl:#102228af;--gl2:#17353f
 @media(prefers-reduced-motion:reduce){.anim,.sheet.on.pop,.sheet.pop .gap>*{animation:none!important}.day-quick button:active{transform:none!important}}
 </style>
 <style id="nova-polish">
-html[data-routine-scene="edit"]{--ac:#b3dfec;--ln:#c3e8f13b;--mu:#c3d1d9;--mu2:#a6b6c2;--frost:linear-gradient(146deg,#d2ebf11b,transparent 52%);--glass:linear-gradient(160deg,#141f29de,#0b1219ed)}
-html[data-routine-scene="edit"] #veil{background:linear-gradient(180deg,#02060a05,#02060a33 27%,#03070a80 73%,#03070ac0)}
-html[data-routine-scene="edit"] :is(.card,.tile,.sheet,nav .in){border-color:#c8e4f341;box-shadow:inset 0 1px 0 #e7f5fc20,0 12px 32px #0006}
+html[data-routine-scene="edit"]{--ac:#cbb6e9;--ln:#c4abe73b;--mu:#d8d0e1;--mu2:#b7adca;--frost:linear-gradient(146deg,#e0ccfa1b,transparent 52%);--glass:linear-gradient(160deg,#1b15214f,#0b090e78)}
+html[data-routine-scene="edit"] #veil{background:linear-gradient(180deg,#08050c0a,#08050c26 27%,#09060e65 73%,#08050ca3)}
+html[data-routine-scene="edit"] :is(.card,.tile,.sheet,nav .in){border-color:#d5bee741;box-shadow:inset 0 1px 0 #f1e8fe20,0 12px 32px #0006}
 html[data-routine-scene="edit"] .top{margin-top:12px}
-html[data-routine-scene="edit"] .card.hero{background:linear-gradient(155deg,#152733d9,#0c141bea);border-top-color:#e9f6fc66}
-html[data-routine-scene="edit"] .day-quick button{background:linear-gradient(145deg,#1b2c37f0,#0d171ff5);border-color:#b3dfec42}
-html[data-routine-scene="edit"] .pill{background:#c8ebf22e}
+html[data-routine-scene="edit"] .card.hero{background:linear-gradient(155deg,#21162960,#110c186e);border-top-color:#eee2fa66}
+html[data-routine-scene="edit"] .day-quick button{background:linear-gradient(145deg,#241a306b,#120e1980);border-color:#cbb6e942}
+html[data-routine-scene="edit"] .pill{background:#d5bbe82e}
+html[data-routine-scene="edit"] :is(.card,.tile,.sheet,nav .in,.day-quick button){backdrop-filter:blur(5px) saturate(115%);-webkit-backdrop-filter:blur(5px) saturate(115%)}
+html[data-routine-scene="edit"] .card.hero{backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%)}
+html[data-routine-scene="edit"] .sheet{background:linear-gradient(160deg,#1a142579,#09070d9e);backdrop-filter:blur(11px) saturate(115%);-webkit-backdrop-filter:blur(11px) saturate(115%)}
+html[data-routine-scene="edit"] nav .in{background:linear-gradient(155deg,#21192d65,#0d09157a)}
+html[data-routine-scene="edit"] :is(.card,.tile,.sheet,.day-quick button){text-shadow:0 1px 5px #000b}
 html[data-routine-scene="edit"] nav button{position:relative;isolation:isolate}
 html[data-routine-scene="edit"] nav button[aria-current="page"] svg{animation:novaDock 350ms cubic-bezier(.2,.85,.28,1) both}
 html[data-routine-scene="edit"] .anim{animation-name:novaEnter;animation-duration:390ms}
@@ -393,7 +398,7 @@ html[data-routine-scene="edit"] main .anim:nth-child(2){animation-delay:26ms}
 html[data-routine-scene="edit"] main .anim:nth-child(3){animation-delay:52ms}
 html[data-routine-scene="edit"] main .anim:nth-child(4){animation-delay:75ms}
 html[data-routine-scene="edit"] :is(.btn,.chip,.ib,.day-quick button){transition:transform 190ms cubic-bezier(.2,.8,.25,1),background 220ms,border-color 220ms}
-html[data-routine-scene="edit"] :is(.btn,.chip,.ib,.day-quick button):active{transform:scale(.96);box-shadow:inset 0 0 0 1px #d8f8ff35}
+html[data-routine-scene="edit"] :is(.btn,.chip,.ib,.day-quick button):active{transform:scale(.96);box-shadow:inset 0 0 0 1px #e5cdfb35}
 html[data-routine-scene="edit"] .sheet.on.pop{animation-name:novaSheet;animation-duration:380ms;animation-timing-function:cubic-bezier(.19,.82,.23,1)}
 html[data-routine-scene="edit"] .sheet.pop .gap>*{animation-name:novaPanel}
 @keyframes novaEnter{from{opacity:0;transform:translate3d(calc(var(--dx,0px)*.5),11px,0) scale(.992)}to{opacity:1;transform:none}}
@@ -403,9 +408,9 @@ html[data-routine-scene="edit"] .sheet.pop .gap>*{animation-name:novaPanel}
 @media(prefers-reduced-motion:reduce){html[data-routine-scene="edit"] :is(.anim,.sheet.on.pop,.sheet.pop .gap>*,nav button svg){animation:none!important}html[data-routine-scene="edit"] :is(.btn,.chip,.ib,.day-quick button){transition:none!important;transform:none!important}}
 </style>
 <style>
-#edit-stage{display:none;position:fixed;inset:0;z-index:0;background:#060c13;pointer-events:none;overflow:hidden}
-#edit-stage::before{content:'';position:absolute;inset:0;background:url(media/cosmo-edit.webp) center 34%/cover no-repeat;transform:scale(1.16)}
-#space-edit{display:block;object-fit:cover;object-position:center 34%;width:100%;height:100%;position:relative;transform:scale(1.16);opacity:0;transition:opacity .27s}
+#edit-stage{display:none;position:fixed;inset:0;z-index:0;background:#08050d;pointer-events:none;overflow:hidden}
+#edit-stage::before{content:'';position:absolute;inset:0;background:url(media/cosmos-noir.webp) center center/cover no-repeat}
+#space-edit{display:block;object-fit:cover;object-position:center center;width:100%;height:100%;position:relative;opacity:0;transition:opacity .27s}
 html[data-routine-scene="edit"] #sky{display:none}
 html[data-routine-scene="edit"] #edit-stage{display:block}
 html[data-routine-scene="edit"][data-edit-ready="yes"] #space-edit{opacity:1}
@@ -1234,27 +1239,45 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
 document.addEventListener('input',e=>{if(e.target.id==='spq'){spQ=e.target.value;const l=document.getElementById('splist');if(l)l.innerHTML=spRows();return}if(e.target.id==='evq'){evDraft=e.target.value;const p=document.getElementById('evprev');if(p)p.innerHTML=evPrevTxt(evDraft)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
- sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: три сцены. Звук по желанию.</div><div class="chips">'+[['mobile','Лёгкий'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'<button type="button" class="chip" data-a="editsound" aria-pressed="'+EDIT.sound()+'">'+(EDIT.sound()?'Звук включён':'Звук выключен')+'</button></div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
+ sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: 7 сцен, чёрный и фиолетовый. Звук по желанию.</div><div class="sm mu" id="edit-quality-status" aria-live="polite">'+EDIT.status()+'</div><div class="chips">'+[['mobile','Full HD'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'<button type="button" class="chip" data-a="editsound" aria-pressed="'+EDIT.sound()+'">'+(EDIT.sound()?'Звук включён':'Звук выключен')+'</button></div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
  +'<label>Ночной режим</label><div class="chips">'+[['auto','Сам с 22 до 7'],['on','Всегда'],['off','Выключен']].map(x=>'<button class="chip" data-a="night" data-v="'+x[0]+'" aria-pressed="'+(UI().night===x[0])+'">'+x[1]+'</button>').join('')+'</div><button class="btn w gh" data-a="medals">Медали и серии</button>'+(!window.claude&&'Notification' in window&&Notification.permission!=='granted'?'<button class="btn w gh" data-a="notif">Разрешить уведомления</button>':'')+'<button class="btn w gh" data-a="weeksum" data-o="0">Итог этой недели</button><button class="btn w gh" data-a="weeksum" data-o="1">Итог прошлой недели</button>'+(CLOUD_OK&&!cloudKey?'<button class="btn w" data-a="ckcreate">Включить облако</button>':'')+(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
  +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: 5 вариантов, выбор в настройках ===== */
-const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['edit','Космоэдит · три сцены']];
+const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['edit','Космоэдит · Noir']];
 let bgMode='hole';try{bgMode=localStorage.getItem('rutina-bg')||'hole'}catch(e){}if(!BGS.some(b=>b[0]===bgMode))bgMode='hole';
 const EDIT=(()=>{
  const el=document.getElementById('space-edit'),root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)');
- let q='mobile',sound=false,loaded='';
+ let q='mobile',sound=false,loaded='',controller=null,blobUrl='',pending=false;
  try{if(localStorage.getItem('rutina-edit-quality')==='4k')q='4k'}catch(_){}
- const files={mobile:'media/cosmo-edit-mobile.mp4','4k':'media/cosmo-edit-4k.mp4'};
  const active=()=>bgMode==='edit'&&!document.hidden&&!mq.matches;
- function sync(){
-  if(!active()){el.pause();root.dataset.editReady='no';return}
-  if(loaded!==q){loaded=q;root.dataset.editReady='no';el.src=files[q];el.load()}
-  el.muted=!sound;const started=el.play();if(started&&typeof started.catch==='function')started.catch(()=>{root.dataset.editReady='no'});
+ const mobile='media/cosmos-noir-mobile.mp4';
+ const status=()=>q==='mobile'?'Full HD · 1080 × 1920':root.dataset.editUhd==='ready'?'4K · 2160 × 3840':root.dataset.editUhd==='fallback'?'4K недоступно, показ Full HD':'4K загружается, пока показ Full HD';
+ function mark(v){root.dataset.editUhd=v;const info=document.getElementById('edit-quality-status');if(info)info.textContent=status();}
+ function play(){if(!active())return;el.muted=!sound;const started=el.play();if(started&&typeof started.catch==='function')started.catch(()=>{root.dataset.editReady='no'});}
+ function select(src,mode){if(loaded===mode)return;root.dataset.editReady='no';el.src=src;loaded=mode;el.load();play();}
+ function stopFetch(){if(controller)controller.abort();controller=null;pending=false;}
+ async function loadUHD(){
+  if(pending)return;pending=true;mark('loading');
+  const c=new AbortController();controller=c;
+  try{
+   const parts=await Promise.all([0,1,2].map(async i=>{const r=await fetch('media/cosmos-noir-4k.part'+i,{signal:c.signal});if(!r.ok)throw Error('UHD unavailable');return r.arrayBuffer()}));
+   if(c.signal.aborted||q!=='4k'||!active())return;
+   if(parts.reduce((n,x)=>n+x.byteLength,0)!==30388036)throw Error('UHD incomplete');
+   blobUrl=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));select(blobUrl,'4k');
+  }catch(e){if(!c.signal.aborted)mark('fallback');}
+  finally{if(controller===c){controller=null;pending=false}}
  }
- el.addEventListener('playing',()=>{if(active())root.dataset.editReady='yes'});
- el.addEventListener('error',()=>{root.dataset.editReady='no'});
- return {sync,quality:()=>q,sound:()=>sound,toggleSound(){sound=!sound;el.muted=!sound;sync()},setQuality(v){if(v!=='mobile'&&v!=='4k')return;q=v;try{localStorage.setItem('rutina-edit-quality',q)}catch(_){}sync()}};
+ function sync(){
+  if(!active()){el.pause();root.dataset.editReady='no';stopFetch();return}
+  if(q==='mobile'){stopFetch();select(mobile,'mobile');if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=''};}
+  else if(blobUrl)select(blobUrl,'4k');
+  else{select(mobile,'mobile');loadUHD();}
+  play();
+ }
+ el.addEventListener('playing',()=>{if(active())root.dataset.editReady='yes';mark(loaded==='4k'?'ready':pending?'loading':root.dataset.editUhd==='fallback'&&q==='4k'?'fallback':'mobile')});
+ el.addEventListener('error',()=>{root.dataset.editReady='no';if(loaded==='4k'){if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';select(mobile,'mobile');mark('fallback')}});
+ return {sync,status,quality:()=>q,sound:()=>sound,toggleSound(){sound=!sound;el.muted=!sound;sync()},setQuality(v){if(v!=='mobile'&&v!=='4k')return;q=v;try{localStorage.setItem('rutina-edit-quality',q)}catch(_){}sync()}};
 })();
 const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(prefers-reduced-motion: reduce)');let tw=[],W,H,dpr,stars,t0=performance.now(),last=0,sy=0;const tex={};
  const R=(a,b)=>a+Math.random()*(b-a);

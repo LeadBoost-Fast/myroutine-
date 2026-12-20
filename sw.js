@@ -1,6 +1,6 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v81';
-const CORE = ['./media/cosmo-edit.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'rutina-v82-noir';
+const CORE = ['./media/cosmos-noir.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
