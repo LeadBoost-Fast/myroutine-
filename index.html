@@ -417,19 +417,13 @@ html[data-routine-scene="edit"][data-edit-ready="yes"] #space-edit{opacity:1}
 @media(prefers-reduced-motion:reduce){#space-edit{display:none!important}}
 </style>
 
+
 <style>
-#music-dock{position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + var(--safe) + 5px);z-index:6;max-width:540px;margin:auto;border:1px solid #ffffff2a;border-radius:20px;padding:7px;background:#141318c9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 34px #0009}
-#music-dock[hidden]{display:none}
-#music-bar{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 5px 3px}
-#music-bar .music-caption{flex:1;min-width:0;font-size:12px;color:#d6d2dc;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#music-bar button{font-size:12px;font-weight:650;min-height:44px;min-width:44px;padding:0 8px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20}
-#music-slot{min-height:80px}
-#music-slot iframe{width:100%;height:80px;display:block;border:0;border-radius:12px}
-html[data-music-open="yes"] main#app{padding-bottom:calc(var(--nav) + var(--safe) + 166px)}
-html[data-music-open="no"] main#app{padding-bottom:calc(var(--nav) + var(--safe) + 78px)}
-#music-open-mini{position:fixed;z-index:6;bottom:calc(var(--nav) + var(--safe) + 9px);right:max(15px,calc((100vw - 540px)/2 + 10px));background:#19171de6;border:1px solid #ffffff33;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;color:#fff;padding:0 13px;min-height:44px;font-size:13px;font-weight:650;box-shadow:0 5px 25px #0008}
-#music-open-mini[hidden]{display:none}
-@media(max-width:330px){#music-dock{left:3px;right:3px;padding:3px}#music-bar button{padding:0 4px}}
+#music-progress{-webkit-appearance:none;appearance:none;background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important}
+#music-progress::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:#ffffff38}
+#music-progress::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#f1eef5;box-shadow:0 1px 8px #0006}
+#music-progress::-moz-range-track{height:4px;border-radius:999px;background:#ffffff38}
+#music-progress::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#f1eef5}
 </style>
 </head>
 <body>
@@ -438,10 +432,8 @@ html[data-music-open="no"] main#app{padding-bottom:calc(var(--nav) + var(--safe)
 <nav aria-label="Разделы"><div class="in" id="nav"></div></nav>
 <div class="shd" id="shd"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 
-<aside id="music-dock" aria-label="Музыкальный плеер Spotify" hidden>
- <div id="music-bar"><a class="music-caption" id="music-caption" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" title="Открыть трек в Spotify, если плеер не загрузился">Spotify ↗</a><button type="button" id="music-next" aria-label="Случайный другой трек">Другой трек</button><button type="button" id="music-close" aria-label="Остановить музыку и закрыть">✕</button></div>
- <div id="music-slot"></div>
-</aside><button type="button" id="music-open-mini" aria-label="Открыть музыкальный плеер" hidden>♫ Музыка</button>
+<audio id="routine-music" preload="none" aria-hidden="true"></audio>
+
 <div class="toast" id="toast" role="status"></div>
 <script>
 const WPRE={'2026-11-01':16600,'2026-11-03':19600,'2026-11-04':17200,'2026-11-07':16000,'2026-11-08':16000,'2026-11-10':14200,'2026-11-11':16000,'2026-11-12':25000,'2026-11-15':17200,'2026-11-16':18100,'2026-11-19':17500,'2026-11-20':19900,'2026-11-21':13900,'2026-11-23':0,'2026-11-24':0,'2026-11-27':0,'2026-11-28':0};
@@ -1250,8 +1242,12 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'settings':settings();return;
  case 'bg':BG.set(D.v);settings();buzz(5);return;
  case 'editquality':{EDIT.setQuality(D.v);settings();return}
- case 'musicopen':{closeSheet();MUSIC.show();return}
- case 'musicauto':{MUSIC.setAuto(!MUSIC.auto());settings();return}
+ case 'musicplay':MUSIC.toggle();return;
+ case 'musicnext':MUSIC.next();return;
+ case 'musicauto':MUSIC.setAuto(!MUSIC.auto());settings();return;
+ case 'musicsource':MUSIC.setSource(D.v);settings();return;
+ case 'musicadd':document.getElementById('music-files').click();return;
+ case 'musicclear':MUSIC.clear().then(()=>settings());return;
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
  case 'export':{const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='rutina-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();return}
  case 'ckjoin':{const k=(val('f-key')||'').replace(/\s/g,'').toLowerCase();if(k.length<18)return;cloudKey=k;try{localStorage.setItem('rutina-key',k)}catch(_){}closeSheet();toast('Подключаю…');st._upd=0;await cloudStart();toast(cloudState==='on'?'Синхронизация включена':'Не получилось подключиться');break}
@@ -1261,7 +1257,7 @@ document.addEventListener('input',e=>{if(e.target.id==='spq'){spQ=e.target.value
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
  sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: 7 сцен, серебро, чёрный, фиолетовый и тёплые акценты.</div><div class="sm mu" id="edit-quality-status" aria-live="polite">'+EDIT.status()+'</div><div class="chips">'+[['mobile','Full HD'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
- +'<label>Музыка</label><div class="chips"><button class="chip" data-a="musicopen">Открыть Spotify</button><button class="chip" data-a="musicauto" aria-pressed="'+MUSIC.auto()+'">'+(MUSIC.auto()?'Плеер при входе: вкл':'Плеер при входе: выкл')+'</button></div><div class="sm mu2">Новый трек при каждом входе. Play включает доступный отрывок Spotify.</div>'
+ +MUSIC.html()
  +'<label>Ночной режим</label><div class="chips">'+[['auto','Сам с 22 до 7'],['on','Всегда'],['off','Выключен']].map(x=>'<button class="chip" data-a="night" data-v="'+x[0]+'" aria-pressed="'+(UI().night===x[0])+'">'+x[1]+'</button>').join('')+'</div><button class="btn w gh" data-a="medals">Медали и серии</button>'+(!window.claude&&'Notification' in window&&Notification.permission!=='granted'?'<button class="btn w gh" data-a="notif">Разрешить уведомления</button>':'')+'<button class="btn w gh" data-a="weeksum" data-o="0">Итог этой недели</button><button class="btn w gh" data-a="weeksum" data-o="1">Итог прошлой недели</button>'+(CLOUD_OK&&!cloudKey?'<button class="btn w" data-a="ckcreate">Включить облако</button>':'')+(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
  +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
@@ -1270,41 +1266,103 @@ const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['t
 let bgMode='hole';try{bgMode=localStorage.getItem('rutina-bg')||'hole'}catch(e){}if(!BGS.some(b=>b[0]===bgMode))bgMode='hole';
 
 const MUSIC=(()=>{
- const tracks=[
- ['7MXVkk9YMctZqd1Srtv4MB','Starboy','The Weeknd'],
- ['6qYkmqFsXbj8CQjAdbYz07','Blinding Lights','The Weeknd'],
- ['6gBFPUFcJLzWGx4lenP6h2','goosebumps','Travis Scott'],
- ['42VsgItocQwOQC3XWZ8JNA','FE!N','Travis Scott'],
- ['5TRPicyLGbAF2LGBFbHGvO','Flashing Lights','Kanye West'],
- ['4ZMJshw6UOvaTWWThYtEoW','Heartless','Kanye West'],
- ['4sQ7VnHUqC3rUn29WQrKCH','I Wonder','Kanye West'],
- ['5mCPDVBb16L4XQwDdbRUpz','Passionfruit','Drake'],
- ['2XW4DbS6NddZxRPm5rMCeY',"God's Plan",'Drake'],
- ['5uEYRdEIh9Bo4fpjDd4Na9','goosebumps (Remix)','Travis Scott · HVME']
+ const built=[
+ {id:'sb-neon',title:'Neon',artist:'Scott Buckley',src:'media/music/neon.m4a',credit:'https://www.scottbuckley.com.au/library/neon/'},
+ {id:'sb-electric',title:'Electric Dreams',artist:'Scott Buckley',src:'media/music/electric-dreams.m4a',credit:'https://www.scottbuckley.com.au/library/electric-dreams/'},
+ {id:'sb-twilight',title:'Twilight Echo',artist:'Scott Buckley',src:'media/music/twilight-echo.m4a',credit:'https://www.scottbuckley.com.au/library/twilight-echo/'},
+ {id:'sb-red',title:'Red',artist:'Scott Buckley',src:'media/music/red.m4a',credit:'https://www.scottbuckley.com.au/library/red/'},
+ {id:'sb-resonance',title:'Resonance',artist:'Scott Buckley',src:'media/music/resonance.m4a',credit:'https://www.scottbuckley.com.au/library/resonance/'}
  ];
- let curr,auto=true,openNow=false,last='';
- try{last=localStorage.getItem('routine-music-last')||'';auto=localStorage.getItem('routine-music-auto')!=='off'}catch(_){}
- const dock=document.getElementById('music-dock'),slot=document.getElementById('music-slot'),mini=document.getElementById('music-open-mini');
- function choose(exclude){const options=tracks.filter(t=>t[0]!==exclude);curr=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('routine-music-last',curr[0])}catch(_){}return curr;}
- choose(last);
- function player(){
-   const iframe=document.createElement('iframe');
-   iframe.title=curr[2]+' — '+curr[1]+' (Spotify)';
-   iframe.src='https://open.spotify.com/embed/track/'+curr[0]+'?theme=0';
-   iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-   iframe.referrerPolicy='no-referrer';iframe.allowFullscreen=true;
-   slot.replaceChildren(iframe);const caption=document.getElementById('music-caption');caption.textContent=curr[1]+' · '+curr[2]+' ↗';caption.href='https://open.spotify.com/track/'+curr[0];
+ const audio=document.getElementById('routine-music');
+ const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(_){return d}};
+ const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+ let auto=get('routine-native-music-auto','on')==='on',source=get('routine-native-music-source','builtin'),last=get('routine-native-music-last','');
+ let local=[],current=null,bag=[],url='',message='Готово к воспроизведению',playing=false,loading=false,tries=0,generation=0;
+ const pool=()=>source==='local'&&local.length?local:built;
+ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function rebuild(){bag=shuffle(pool().map(t=>t.id));const avoid=current?.id||last;if(bag.length>1&&bag[0]===avoid)[bag[0],bag[1]]=[bag[1],bag[0]]}
+ function release(){if(url){URL.revokeObjectURL(url);url=''}}
+ const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
+ function metadata(){
+  if(!current||!('mediaSession'in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:current.artist||'Мои файлы',album:'Моя рутина'});
+  navigator.mediaSession.setActionHandler('play',()=>play());
+  navigator.mediaSession.setActionHandler('pause',()=>pause());
+  navigator.mediaSession.setActionHandler('nexttrack',()=>next(true));}catch(_){}
  }
- function show(){if(!openNow){openNow=true;dock.hidden=false;mini.hidden=true;document.documentElement.dataset.musicOpen='yes';player()}}
- function hide(){openNow=false;slot.replaceChildren();dock.hidden=true;mini.hidden=false;document.documentElement.dataset.musicOpen='no'}
- function next(){choose(curr[0]);if(openNow)player();else show()}
- function setAuto(v){auto=v;try{localStorage.setItem('routine-music-auto',v?'on':'off')}catch(_){}if(v)show();else hide()}
- document.getElementById('music-next').addEventListener('click',next);
- document.getElementById('music-close').addEventListener('click',hide);
- mini.addEventListener('click',show);
- window.addEventListener('pageshow',e=>{if(e.persisted){choose(curr[0]);if(openNow)player();else if(auto)show()}});
- if(auto)show();else hide();
- return {show,hide,next,setAuto,auto:()=>auto,current:()=>curr};
+ function ui(){
+  const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
+  set('music-title',current?.title||'Подборка загружается');set('music-artist',current?.artist||'');
+  set('music-status',message);set('music-toggle',playing?'Пауза':'Включить музыку');
+  set('music-time',format(audio.currentTime)+' / '+format(audio.duration));
+  const prog=document.getElementById('music-progress');if(prog){prog.max=Number.isFinite(audio.duration)?String(audio.duration):'1';if(!prog.matches(':active'))prog.value=String(audio.currentTime||0);prog.disabled=!Number.isFinite(audio.duration)}
+  const credit=document.getElementById('music-credit');if(credit){credit.hidden=!current?.credit;if(current?.credit)credit.href=current.credit}
+  set('music-library-status',local.length?'Мои файлы: '+local.length+' тр.':'Добавь свои MP3 или M4A из приложения «Файлы».');
+  document.querySelectorAll('[data-a="musicsource"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===source)));
+  const clearBtn=document.querySelector('[data-a="musicclear"]');if(clearBtn)clearBtn.disabled=!local.length;
+ }
+ function choose(){
+  if(!bag.length)rebuild();const id=bag.shift();const p=pool();return p.find(t=>t.id===id)||p[0];
+ }
+ function select(t){
+  generation++;audio.pause();audio.removeAttribute('src');audio.load();release();current=t;playing=false;loading=false;
+  if(!t){message='Нет доступных треков';ui();return}
+  last=t.id;put('routine-native-music-last',last);url=t.blob?URL.createObjectURL(t.blob):'';
+  audio.src=url||t.src;audio.preload='none';message='Готово к воспроизведению';metadata();ui();
+ }
+ async function play(){
+  if(!current)select(choose());
+  if(!current)return;
+  const g=generation;loading=true;message='Загрузка музыки…';ui();
+  try{await audio.play();if(g!==generation)return;playing=true;tries=0;message='Играет · следующий трек автоматически';}
+  catch(e){if(g!==generation)return;playing=false;message=e?.name==='NotAllowedError'?'Для запуска звука нажми «Включить музыку»':'Не удалось воспроизвести. Попробуй другой трек.'}
+  finally{if(g===generation){loading=false;ui()}}
+ }
+ function pause(){generation++;audio.pause();playing=false;loading=false;message='На паузе';ui()}
+ function next(start=true){select(choose());if(start)play()}
+ function setSource(v,start=playing||loading){
+  if(v==='local'&&!local.length){message='Сначала добавь свои аудиофайлы';ui();return false}
+  source=v;put('routine-native-music-source',source);bag=[];tries=0;next(start);return true;
+ }
+ function setAuto(v){auto=v;put('routine-native-music-auto',v?'on':'off');if(v&&!playing&&!loading)play();ui()}
+ function db(){
+  return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('Хранилище недоступно'));
+   const r=indexedDB.open('routine-music-local-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('tracks'))r.result.createObjectStore('tracks',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  });
+ }
+ async function all(){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('tracks','readonly'),r=tx.objectStore('tracks').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);tx.oncomplete=()=>d.close()})}
+ async function write(records,clear=false){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('tracks','readwrite'),s=tx.objectStore('tracks');if(clear)s.clear();for(const r of records)s.put(r);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)};tx.onabort=()=>{d.close();reject(tx.error)}})}
+ async function add(files){
+  const valid=Array.from(files).filter(f=>(f.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name))&&f.size>0&&f.size<=35*1024*1024);
+  if(!valid.length){message='Выбери MP3, M4A или другой аудиофайл до 35 МБ';ui();return}
+  const previous=playing||loading;
+  let total=local.reduce((n,t)=>n+t.blob.size,0),added=[];
+  for(const f of valid){if(total+f.size>100*1024*1024||local.length+added.length>=25)break;const title=f.name.replace(/\.[^.]+$/,'');if(local.some(t=>t.title===title&&t.blob.size===f.size)||added.some(t=>t.title===title&&t.blob.size===f.size))continue;total+=f.size;added.push({id:'local-'+(crypto.randomUUID?.()||Date.now()+'-'+Math.random()),title,artist:'Мои аудиофайлы',blob:f})}
+  if(!added.length){message='Файлы уже добавлены или достигнут лимит хранилища';ui();return}
+  try{await write(added);local.push(...added);setSource('local',previous);if(!previous)message='Добавлено: '+added.length+'. Нажми «Включить музыку»';ui();}
+  catch(e){message='Не удалось сохранить музыку на этом устройстве';ui()}
+ }
+ async function clear(){
+  if(!local.length||!confirm('Удалить все добавленные аудиофайлы с этого устройства?'))return;
+  try{await write([],true);local=[];setSource('builtin',playing);message='Свои файлы удалены. Встроенная подборка сохранена.';ui()}
+  catch(_){message='Не удалось удалить файлы';ui()}
+ }
+ audio.addEventListener('ended',()=>{tries=0;next(true)});
+ audio.addEventListener('playing',()=>{playing=true;loading=false;message='Играет · следующий трек автоматически';ui()});
+ audio.addEventListener('pause',()=>{playing=false;ui()});
+ audio.addEventListener('timeupdate',ui);audio.addEventListener('loadedmetadata',ui);
+ audio.addEventListener('error',()=>{if(!audio.src||!current)return;playing=false;loading=false;message='Аудиофайл недоступен';if(++tries<pool().length){next(true)}else{message='Не удалось запустить музыку. Выбери другую подборку или попробуй позже';ui()}});
+ document.addEventListener('change',e=>{if(e.target.id==='music-files'){const f=Array.from(e.target.files);e.target.value='';add(f)}});
+ document.addEventListener('input',e=>{if(e.target.id==='music-progress'&&Number.isFinite(audio.duration))audio.currentTime=Number(e.target.value)});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&auto)next(true)});
+ // Load user-owned music only from this browser; nothing is uploaded or synced.
+ // Choose randomly before trying autoplay. Safari can require an explicit tap.
+ const init=async()=>{try{local=await all()}catch(_){}if(source==='local'&&!local.length)source='builtin';if(!current)next(auto);ui()};
+ init();
+ function html(){
+  return '<label>Музыка</label><div class="card" style="margin:0 0 10px;padding:15px"><div class="sm mu">NONSTOP · случайный порядок</div><div class="b" id="music-title" style="font-size:20px;margin:7px 0 3px">'+esc(current?.title||'Подборка загружается')+'</div><div class="sm mu" id="music-artist">'+esc(current?.artist||'')+'</div><div class="sm mu" id="music-status" aria-live="polite" style="margin:9px 0">'+esc(message)+'</div><input id="music-progress" type="range" min="0" max="'+(Number.isFinite(audio.duration)?audio.duration:1)+'" value="'+(audio.currentTime||0)+'" step="0.1" aria-label="Позиция в композиции" '+(!Number.isFinite(audio.duration)?'disabled':'')+' style="height:40px;padding:0;width:100%;accent-color:#e8e4ee"><div class="sm mu" id="music-time">'+format(audio.currentTime)+' / '+format(audio.duration)+'</div><div class="row" style="margin-top:12px"><button class="btn" id="music-toggle" data-a="musicplay" style="flex:1">'+(playing?'Пауза':'Включить музыку')+'</button><button class="btn gh" data-a="musicnext" style="flex:1">Следующий</button></div><button class="chip" data-a="musicauto" aria-pressed="'+auto+'" style="margin:12px 0 0">'+(auto?'Автозапуск при входе: вкл':'Автозапуск при входе: выкл')+'</button><div class="sm mu2" style="margin-top:7px">Полные треки, автоматическая смена. На iPhone первый запуск звука может потребовать нажатия.</div></div><div class="chips"><button class="chip" data-a="musicsource" data-v="builtin" aria-pressed="'+(source==='builtin')+'">Космическая подборка</button><button class="chip" data-a="musicsource" data-v="local" aria-pressed="'+(source==='local')+'">Мои файлы</button></div><input type="file" id="music-files" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" style="display:none"><button class="btn w gh" data-a="musicadd">Добавить свои песни</button><div class="sm mu2" id="music-library-status">'+(local.length?'Мои файлы: '+local.length+' тр.':'Добавь свои MP3 или M4A из приложения «Файлы».')+'</div><div class="sm mu2">Файлы хранятся только на этом устройстве, в GitHub не отправляются.</div><button class="btn w gh" data-a="musicclear" '+(!local.length?'disabled':'')+' style="margin-top:7px">Очистить мои файлы</button><div class="sm mu2" style="margin-top:6px"><a id="music-credit" href="'+(current?.credit||'#')+'" target="_blank" rel="noopener noreferrer" '+(!current?.credit?'hidden':'')+' style="color:inherit">Автор трека · CC BY 4.0</a> · <a href="media/music/credits.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Все источники</a></div>';
+ }
+ return {html,toggle(){if(playing||loading)pause();else play()},next:()=>next(true),setAuto,auto:()=>auto,setSource,add,clear,update:ui,current:()=>current,source:()=>source};
 })();
 
 const EDIT=(()=>{
