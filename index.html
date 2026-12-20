@@ -379,17 +379,17 @@ html[data-accent="ice"]{--ac:#a9e2ef;--ln:#b9e8f333;--gl:#102228af;--gl2:#17353f
 @media(prefers-reduced-motion:reduce){.anim,.sheet.on.pop,.sheet.pop .gap>*{animation:none!important}.day-quick button:active{transform:none!important}}
 </style>
 <style id="nova-polish">
-html[data-routine-scene="edit"]{--ac:#cbb6e9;--ln:#c4abe73b;--mu:#d8d0e1;--mu2:#b7adca;--frost:linear-gradient(146deg,#e0ccfa1b,transparent 52%);--glass:linear-gradient(160deg,#1b15214f,#0b090e78)}
+html[data-routine-scene="edit"]{--ac:#d7d1df;--ln:#d4cedc40;--mu:#dad7e0;--mu2:#bcb8c3;--frost:linear-gradient(146deg,#e0ccfa1b,transparent 52%);--glass:linear-gradient(160deg,#19171d4f,#0a090d78)}
 html[data-routine-scene="edit"] #veil{background:linear-gradient(180deg,#08050c0a,#08050c26 27%,#09060e65 73%,#08050ca3)}
 html[data-routine-scene="edit"] :is(.card,.tile,.sheet,nav .in){border-color:#d5bee741;box-shadow:inset 0 1px 0 #f1e8fe20,0 12px 32px #0006}
 html[data-routine-scene="edit"] .top{margin-top:12px}
-html[data-routine-scene="edit"] .card.hero{background:linear-gradient(155deg,#21162960,#110c186e);border-top-color:#eee2fa66}
-html[data-routine-scene="edit"] .day-quick button{background:linear-gradient(145deg,#241a306b,#120e1980);border-color:#cbb6e942}
+html[data-routine-scene="edit"] .card.hero{background:linear-gradient(155deg,#221e2760,#100e146e);border-top-color:#eee2fa66}
+html[data-routine-scene="edit"] .day-quick button{background:linear-gradient(145deg,#201c276b,#12101680);border-color:#cbb6e942}
 html[data-routine-scene="edit"] .pill{background:#d5bbe82e}
 html[data-routine-scene="edit"] :is(.card,.tile,.sheet,nav .in,.day-quick button){backdrop-filter:blur(5px) saturate(115%);-webkit-backdrop-filter:blur(5px) saturate(115%)}
 html[data-routine-scene="edit"] .card.hero{backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%)}
-html[data-routine-scene="edit"] .sheet{background:linear-gradient(160deg,#1a142579,#09070d9e);backdrop-filter:blur(11px) saturate(115%);-webkit-backdrop-filter:blur(11px) saturate(115%)}
-html[data-routine-scene="edit"] nav .in{background:linear-gradient(155deg,#21192d65,#0d09157a)}
+html[data-routine-scene="edit"] .sheet{background:linear-gradient(160deg,#1c192178,#09080d9e);backdrop-filter:blur(11px) saturate(115%);-webkit-backdrop-filter:blur(11px) saturate(115%)}
+html[data-routine-scene="edit"] nav .in{background:linear-gradient(155deg,#221e2865,#0d0c127a)}
 html[data-routine-scene="edit"] :is(.card,.tile,.sheet,.day-quick button){text-shadow:0 1px 5px #000b}
 html[data-routine-scene="edit"] nav button{position:relative;isolation:isolate}
 html[data-routine-scene="edit"] nav button[aria-current="page"] svg{animation:novaDock 350ms cubic-bezier(.2,.85,.28,1) both}
@@ -409,12 +409,27 @@ html[data-routine-scene="edit"] .sheet.pop .gap>*{animation-name:novaPanel}
 </style>
 <style>
 #edit-stage{display:none;position:fixed;inset:0;z-index:0;background:#08050d;pointer-events:none;overflow:hidden}
-#edit-stage::before{content:'';position:absolute;inset:0;background:url(media/cosmos-noir.webp) center center/cover no-repeat}
+#edit-stage::before{content:'';position:absolute;inset:0;background:url(media/cosmos-spectrum.webp) center center/cover no-repeat}
 #space-edit{display:block;object-fit:cover;object-position:center center;width:100%;height:100%;position:relative;opacity:0;transition:opacity .27s}
 html[data-routine-scene="edit"] #sky{display:none}
 html[data-routine-scene="edit"] #edit-stage{display:block}
 html[data-routine-scene="edit"][data-edit-ready="yes"] #space-edit{opacity:1}
 @media(prefers-reduced-motion:reduce){#space-edit{display:none!important}}
+</style>
+
+<style>
+#music-dock{position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + var(--safe) + 5px);z-index:6;max-width:540px;margin:auto;border:1px solid #ffffff2a;border-radius:20px;padding:7px;background:#141318c9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 34px #0009}
+#music-dock[hidden]{display:none}
+#music-bar{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 5px 3px}
+#music-bar .music-caption{flex:1;min-width:0;font-size:12px;color:#d6d2dc;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#music-bar button{font-size:12px;font-weight:650;min-height:44px;min-width:44px;padding:0 8px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20}
+#music-slot{min-height:80px}
+#music-slot iframe{width:100%;height:80px;display:block;border:0;border-radius:12px}
+html[data-music-open="yes"] main#app{padding-bottom:calc(var(--nav) + var(--safe) + 166px)}
+html[data-music-open="no"] main#app{padding-bottom:calc(var(--nav) + var(--safe) + 78px)}
+#music-open-mini{position:fixed;z-index:6;bottom:calc(var(--nav) + var(--safe) + 9px);right:max(15px,calc((100vw - 540px)/2 + 10px));background:#19171de6;border:1px solid #ffffff33;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;color:#fff;padding:0 13px;min-height:44px;font-size:13px;font-weight:650;box-shadow:0 5px 25px #0008}
+#music-open-mini[hidden]{display:none}
+@media(max-width:330px){#music-dock{left:3px;right:3px;padding:3px}#music-bar button{padding:0 4px}}
 </style>
 </head>
 <body>
@@ -422,6 +437,11 @@ html[data-routine-scene="edit"][data-edit-ready="yes"] #space-edit{opacity:1}
 <main id="app" aria-live="polite"></main>
 <nav aria-label="Разделы"><div class="in" id="nav"></div></nav>
 <div class="shd" id="shd"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+
+<aside id="music-dock" aria-label="Музыкальный плеер Spotify" hidden>
+ <div id="music-bar"><a class="music-caption" id="music-caption" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" title="Открыть трек в Spotify, если плеер не загрузился">Spotify ↗</a><button type="button" id="music-next" aria-label="Случайный другой трек">Другой трек</button><button type="button" id="music-close" aria-label="Остановить музыку и закрыть">✕</button></div>
+ <div id="music-slot"></div>
+</aside><button type="button" id="music-open-mini" aria-label="Открыть музыкальный плеер" hidden>♫ Музыка</button>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const WPRE={'2026-11-01':16600,'2026-11-03':19600,'2026-11-04':17200,'2026-11-07':16000,'2026-11-08':16000,'2026-11-10':14200,'2026-11-11':16000,'2026-11-12':25000,'2026-11-15':17200,'2026-11-16':18100,'2026-11-19':17500,'2026-11-20':19900,'2026-11-21':13900,'2026-11-23':0,'2026-11-24':0,'2026-11-27':0,'2026-11-28':0};
@@ -1230,7 +1250,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'settings':settings();return;
  case 'bg':BG.set(D.v);settings();buzz(5);return;
  case 'editquality':{EDIT.setQuality(D.v);settings();return}
- case 'editsound':{EDIT.toggleSound();a.setAttribute('aria-pressed',EDIT.sound());a.textContent=EDIT.sound()?'Звук включён':'Звук выключен';return}
+ case 'musicopen':{closeSheet();MUSIC.show();return}
+ case 'musicauto':{MUSIC.setAuto(!MUSIC.auto());settings();return}
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
  case 'export':{const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='rutina-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();return}
  case 'ckjoin':{const k=(val('f-key')||'').replace(/\s/g,'').toLowerCase();if(k.length<18)return;cloudKey=k;try{localStorage.setItem('rutina-key',k)}catch(_){}closeSheet();toast('Подключаю…');st._upd=0;await cloudStart();toast(cloudState==='on'?'Синхронизация включена':'Не получилось подключиться');break}
@@ -1239,31 +1260,71 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
 document.addEventListener('input',e=>{if(e.target.id==='spq'){spQ=e.target.value;const l=document.getElementById('splist');if(l)l.innerHTML=spRows();return}if(e.target.id==='evq'){evDraft=e.target.value;const p=document.getElementById('evprev');if(p)p.innerHTML=evPrevTxt(evDraft)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
- sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: 7 сцен, чёрный и фиолетовый. Звук по желанию.</div><div class="sm mu" id="edit-quality-status" aria-live="polite">'+EDIT.status()+'</div><div class="chips">'+[['mobile','Full HD'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'<button type="button" class="chip" data-a="editsound" aria-pressed="'+EDIT.sound()+'">'+(EDIT.sound()?'Звук включён':'Звук выключен')+'</button></div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
+ sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: 7 сцен, серебро, чёрный, фиолетовый и тёплые акценты.</div><div class="sm mu" id="edit-quality-status" aria-live="polite">'+EDIT.status()+'</div><div class="chips">'+[['mobile','Full HD'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
+ +'<label>Музыка</label><div class="chips"><button class="chip" data-a="musicopen">Открыть Spotify</button><button class="chip" data-a="musicauto" aria-pressed="'+MUSIC.auto()+'">'+(MUSIC.auto()?'Плеер при входе: вкл':'Плеер при входе: выкл')+'</button></div><div class="sm mu2">Новый трек при каждом входе. Play включает доступный отрывок Spotify.</div>'
  +'<label>Ночной режим</label><div class="chips">'+[['auto','Сам с 22 до 7'],['on','Всегда'],['off','Выключен']].map(x=>'<button class="chip" data-a="night" data-v="'+x[0]+'" aria-pressed="'+(UI().night===x[0])+'">'+x[1]+'</button>').join('')+'</div><button class="btn w gh" data-a="medals">Медали и серии</button>'+(!window.claude&&'Notification' in window&&Notification.permission!=='granted'?'<button class="btn w gh" data-a="notif">Разрешить уведомления</button>':'')+'<button class="btn w gh" data-a="weeksum" data-o="0">Итог этой недели</button><button class="btn w gh" data-a="weeksum" data-o="1">Итог прошлой недели</button>'+(CLOUD_OK&&!cloudKey?'<button class="btn w" data-a="ckcreate">Включить облако</button>':'')+(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
  +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: 5 вариантов, выбор в настройках ===== */
-const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['edit','Космоэдит · Noir']];
+const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['edit','Космоэдит · Spectrum']];
 let bgMode='hole';try{bgMode=localStorage.getItem('rutina-bg')||'hole'}catch(e){}if(!BGS.some(b=>b[0]===bgMode))bgMode='hole';
+
+const MUSIC=(()=>{
+ const tracks=[
+ ['7MXVkk9YMctZqd1Srtv4MB','Starboy','The Weeknd'],
+ ['6qYkmqFsXbj8CQjAdbYz07','Blinding Lights','The Weeknd'],
+ ['6gBFPUFcJLzWGx4lenP6h2','goosebumps','Travis Scott'],
+ ['42VsgItocQwOQC3XWZ8JNA','FE!N','Travis Scott'],
+ ['5TRPicyLGbAF2LGBFbHGvO','Flashing Lights','Kanye West'],
+ ['4ZMJshw6UOvaTWWThYtEoW','Heartless','Kanye West'],
+ ['4sQ7VnHUqC3rUn29WQrKCH','I Wonder','Kanye West'],
+ ['5mCPDVBb16L4XQwDdbRUpz','Passionfruit','Drake'],
+ ['2XW4DbS6NddZxRPm5rMCeY',"God's Plan",'Drake'],
+ ['5uEYRdEIh9Bo4fpjDd4Na9','goosebumps (Remix)','Travis Scott · HVME']
+ ];
+ let curr,auto=true,openNow=false,last='';
+ try{last=localStorage.getItem('routine-music-last')||'';auto=localStorage.getItem('routine-music-auto')!=='off'}catch(_){}
+ const dock=document.getElementById('music-dock'),slot=document.getElementById('music-slot'),mini=document.getElementById('music-open-mini');
+ function choose(exclude){const options=tracks.filter(t=>t[0]!==exclude);curr=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('routine-music-last',curr[0])}catch(_){}return curr;}
+ choose(last);
+ function player(){
+   const iframe=document.createElement('iframe');
+   iframe.title=curr[2]+' — '+curr[1]+' (Spotify)';
+   iframe.src='https://open.spotify.com/embed/track/'+curr[0]+'?theme=0';
+   iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+   iframe.referrerPolicy='no-referrer';iframe.allowFullscreen=true;
+   slot.replaceChildren(iframe);const caption=document.getElementById('music-caption');caption.textContent=curr[1]+' · '+curr[2]+' ↗';caption.href='https://open.spotify.com/track/'+curr[0];
+ }
+ function show(){if(!openNow){openNow=true;dock.hidden=false;mini.hidden=true;document.documentElement.dataset.musicOpen='yes';player()}}
+ function hide(){openNow=false;slot.replaceChildren();dock.hidden=true;mini.hidden=false;document.documentElement.dataset.musicOpen='no'}
+ function next(){choose(curr[0]);if(openNow)player();else show()}
+ function setAuto(v){auto=v;try{localStorage.setItem('routine-music-auto',v?'on':'off')}catch(_){}if(v)show();else hide()}
+ document.getElementById('music-next').addEventListener('click',next);
+ document.getElementById('music-close').addEventListener('click',hide);
+ mini.addEventListener('click',show);
+ window.addEventListener('pageshow',e=>{if(e.persisted){choose(curr[0]);if(openNow)player();else if(auto)show()}});
+ if(auto)show();else hide();
+ return {show,hide,next,setAuto,auto:()=>auto,current:()=>curr};
+})();
+
 const EDIT=(()=>{
  const el=document.getElementById('space-edit'),root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)');
- let q='mobile',sound=false,loaded='',controller=null,blobUrl='',pending=false;
+ let q='mobile',loaded='',controller=null,blobUrl='',pending=false;
  try{if(localStorage.getItem('rutina-edit-quality')==='4k')q='4k'}catch(_){}
  const active=()=>bgMode==='edit'&&!document.hidden&&!mq.matches;
- const mobile='media/cosmos-noir-mobile.mp4';
+ const mobile='media/cosmos-spectrum-mobile.mp4';
  const status=()=>q==='mobile'?'Full HD · 1080 × 1920':root.dataset.editUhd==='ready'?'4K · 2160 × 3840':root.dataset.editUhd==='fallback'?'4K недоступно, показ Full HD':'4K загружается, пока показ Full HD';
  function mark(v){root.dataset.editUhd=v;const info=document.getElementById('edit-quality-status');if(info)info.textContent=status();}
- function play(){if(!active())return;el.muted=!sound;const started=el.play();if(started&&typeof started.catch==='function')started.catch(()=>{root.dataset.editReady='no'});}
+ function play(){if(!active())return;el.muted=true;const started=el.play();if(started&&typeof started.catch==='function')started.catch(()=>{root.dataset.editReady='no'});}
  function select(src,mode){if(loaded===mode)return;root.dataset.editReady='no';el.src=src;loaded=mode;el.load();play();}
  function stopFetch(){if(controller)controller.abort();controller=null;pending=false;}
  async function loadUHD(){
   if(pending)return;pending=true;mark('loading');
   const c=new AbortController();controller=c;
   try{
-   const parts=await Promise.all([0,1,2].map(async i=>{const r=await fetch('media/cosmos-noir-4k.part'+i,{signal:c.signal});if(!r.ok)throw Error('UHD unavailable');return r.arrayBuffer()}));
+   const parts=await Promise.all([0,1,2].map(async i=>{const r=await fetch('media/cosmos-spectrum-4k.part'+i,{signal:c.signal});if(!r.ok)throw Error('UHD unavailable');return r.arrayBuffer()}));
    if(c.signal.aborted||q!=='4k'||!active())return;
-   if(parts.reduce((n,x)=>n+x.byteLength,0)!==30388036)throw Error('UHD incomplete');
+   if(parts.reduce((n,x)=>n+x.byteLength,0)!==30738321)throw Error('UHD incomplete');
    blobUrl=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));select(blobUrl,'4k');
   }catch(e){if(!c.signal.aborted)mark('fallback');}
   finally{if(controller===c){controller=null;pending=false}}
@@ -1277,7 +1338,7 @@ const EDIT=(()=>{
  }
  el.addEventListener('playing',()=>{if(active())root.dataset.editReady='yes';mark(loaded==='4k'?'ready':pending?'loading':root.dataset.editUhd==='fallback'&&q==='4k'?'fallback':'mobile')});
  el.addEventListener('error',()=>{root.dataset.editReady='no';if(loaded==='4k'){if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';select(mobile,'mobile');mark('fallback')}});
- return {sync,status,quality:()=>q,sound:()=>sound,toggleSound(){sound=!sound;el.muted=!sound;sync()},setQuality(v){if(v!=='mobile'&&v!=='4k')return;q=v;try{localStorage.setItem('rutina-edit-quality',q)}catch(_){}sync()}};
+ return {sync,status,quality:()=>q,setQuality(v){if(v!=='mobile'&&v!=='4k')return;q=v;try{localStorage.setItem('rutina-edit-quality',q)}catch(_){}sync()}};
 })();
 const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(prefers-reduced-motion: reduce)');let tw=[],W,H,dpr,stars,t0=performance.now(),last=0,sy=0;const tex={};
  const R=(a,b)=>a+Math.random()*(b-a);
