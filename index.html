@@ -607,6 +607,7 @@ function moneySync(){let ch=false;
  if(!st.mig.includes('kaspi-2012e')){st.spend.forEach(s=>{if(s.d==='2026-12-20'&&!s.demo&&/^Перевод: (Альбина|Айдана|Ержан|Ғибрат|Еркебұлан)/.test(s.note||'')){s.cat='Долги';s.note='Вернул долг: '+s.note.replace('Перевод: ','')}});st.mig.push('kaspi-2012e');ch=true}
  if(!st.mig.includes('rent-45k')){if(Array.isArray(C.reg))C.reg.forEach(r=>{if(r.id==='rent'||/^Аренда/.test(r.n))r.amt=45000});C.fix.forEach(f=>{if((f.rk==='rent'||/^Аренда/.test(f.n))&&!f.paid)f.amt=45000});st.mig.push('rent-45k');ch=true}
  if(!st.mig.includes('kaspi-2012f')){const x=st.spend.find(s=>s.d==='2026-12-20'&&s.amt===1050&&!s.demo&&/KASHKAROV/i.test(s.note||''));if(x){x.cat='Еда';x.note='Перекус в магазине (IP KASHKAROV)'}st.mig.push('kaspi-2012f');ch=true}
+ if(!st.mig.includes('bal-35732')){C.start=35732;C.at=new Date('2026-12-20T19:43:00+05:00').getTime();st.mig.push('bal-35732');ch=true}
  if(ch)save()}
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
 function cash(){const C=st.cash,spent=st.spend.filter(s=>s.id>C.at&&!s.demo).reduce((a,s)=>a+s.amt,0),got=C.inc.filter(i=>i.got&&(i.gotAt||0)>C.at).reduce((a,i)=>a+i.amt,0),bal=C.start+got-spent;
