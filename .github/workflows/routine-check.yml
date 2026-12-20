@@ -1,0 +1,25 @@
+name: Routine browser checks
+on:
+  push:
+    branches: ['feature/routine-flight']
+    paths: ['index.html', 'tests/**', 'sw.js', '.github/workflows/routine-check.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium webkit
+      - run: python tests/check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface
+          path: test-output/
+          retention-days: 2
