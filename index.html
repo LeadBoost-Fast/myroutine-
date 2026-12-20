@@ -604,6 +604,7 @@ function moneySync(){let ch=false;
   if(x){x.amt=45000;x.cat='Обязательные';x.note='Аренда дома за январь';if(!st.spend.some(s=>s.id===x.id+1))st.spend.push({id:x.id+1,d:'2026-12-20',cat:'Обязательные',amt:15000,note:'Квартплата за прошлые месяцы'})}
   C.fix.forEach(f=>{if((f.rk==='rent'||/^Аренда/.test(f.n))&&f.d.slice(0,7)==='2027-01')f.amt=45000});
   st.mig.push('kaspi-2012d');ch=true}
+ if(!st.mig.includes('kaspi-2012e')){st.spend.forEach(s=>{if(s.d==='2026-12-20'&&!s.demo&&/^Перевод: (Альбина|Айдана|Ержан|Ғибрат|Еркебұлан)/.test(s.note||'')){s.cat='Долги';s.note='Вернул долг: '+s.note.replace('Перевод: ','')}});st.mig.push('kaspi-2012e');ch=true}
  if(ch)save()}
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
 function cash(){const C=st.cash,spent=st.spend.filter(s=>s.id>C.at&&!s.demo).reduce((a,s)=>a+s.amt,0),got=C.inc.filter(i=>i.got&&(i.gotAt||0)>C.at).reduce((a,i)=>a+i.amt,0),bal=C.start+got-spent;
