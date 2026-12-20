@@ -1244,6 +1244,9 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'editquality':{EDIT.setQuality(D.v);settings();return}
  case 'musicplay':MUSIC.toggle();return;
  case 'musicnext':MUSIC.next();return;
+ case 'musicmode':MUSIC.setMode(D.v);return;
+ case 'musicstart':MUSIC.setStart(document.getElementById('music-start').value);return;
+ case 'musicautostart':MUSIC.autoStart();return;
  case 'musicauto':MUSIC.setAuto(!MUSIC.auto());settings();return;
  case 'musicsource':MUSIC.setSource(D.v);settings();return;
  case 'musicadd':document.getElementById('music-files').click();return;
@@ -1267,17 +1270,80 @@ let bgMode='hole';try{bgMode=localStorage.getItem('rutina-bg')||'hole'}catch(e){
 
 const MUSIC=(()=>{
  const built=[
- {id:'sb-neon',title:'Neon',artist:'Scott Buckley',src:'media/music/neon.m4a',credit:'https://www.scottbuckley.com.au/library/neon/'},
- {id:'sb-electric',title:'Electric Dreams',artist:'Scott Buckley',src:'media/music/electric-dreams.m4a',credit:'https://www.scottbuckley.com.au/library/electric-dreams/'},
- {id:'sb-twilight',title:'Twilight Echo',artist:'Scott Buckley',src:'media/music/twilight-echo.m4a',credit:'https://www.scottbuckley.com.au/library/twilight-echo/'},
- {id:'sb-red',title:'Red',artist:'Scott Buckley',src:'media/music/red.m4a',credit:'https://www.scottbuckley.com.au/library/red/'},
- {id:'sb-resonance',title:'Resonance',artist:'Scott Buckley',src:'media/music/resonance.m4a',credit:'https://www.scottbuckley.com.au/library/resonance/'}
+ {id:'sb-neon',highlight:180,title:'Neon',artist:'Scott Buckley',src:'media/music/neon.m4a',credit:'https://www.scottbuckley.com.au/library/neon/'},
+ {id:'sb-electric',highlight:210,title:'Electric Dreams',artist:'Scott Buckley',src:'media/music/electric-dreams.m4a',credit:'https://www.scottbuckley.com.au/library/electric-dreams/'},
+ {id:'sb-twilight',highlight:210,title:'Twilight Echo',artist:'Scott Buckley',src:'media/music/twilight-echo.m4a',credit:'https://www.scottbuckley.com.au/library/twilight-echo/'},
+ {id:'sb-red',highlight:135,title:'Red',artist:'Scott Buckley',src:'media/music/red.m4a',credit:'https://www.scottbuckley.com.au/library/red/'},
+ {id:'sb-resonance',highlight:184,title:'Resonance',artist:'Scott Buckley',src:'media/music/resonance.m4a',credit:'https://www.scottbuckley.com.au/library/resonance/'}
  ];
  const audio=document.getElementById('routine-music');
  const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(_){return d}};
  const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
  let auto=get('routine-native-music-auto','on')==='on',source=get('routine-native-music-source','builtin'),last=get('routine-native-music-last','');
  let local=[],current=null,bag=[],url='',message='Готово к воспроизведению',playing=false,loading=false,tries=0,generation=0;
+ const modes=['45','60','90','full'];
+ let mode=get('routine-music-highlight-mode','60');if(!modes.includes(mode))mode='60';
+ const readMap=k=>{try{return JSON.parse(get(k,'{}'))||{}}catch(_){return {}}};
+ const manual=readMap('routine-music-highlight-manual'),suggested=readMap('routine-music-highlight-suggested');
+ const knownDur={'sb-neon':259.1,'sb-electric':291.7,'sb-twilight':286.9,'sb-red':213.2,'sb-resonance':266};
+ let start=0,end=0,needStart=true,advancing=false,timer=null,analysisQueue=Promise.resolve();
+ const queued=new Set();
+ const length=()=>mode==='full'?Infinity:Number(mode);
+ const requestStart=t=>t?(Number.isFinite(manual[t.id])?manual[t.id]:Number.isFinite(suggested[t.id])?suggested[t.id]:(t.highlight??0)):0;
+ function range(d){
+  const dur=Number.isFinite(d)?d:0;
+  if(mode==='full'){start=0;end=dur;return}
+  const len=length();const fallback=current?.blob&&current?.id&&!Number.isFinite(manual[current.id])&&!Number.isFinite(suggested[current.id])?Math.max(0,Math.min(45,dur*.18)):requestStart(current);
+  start=dur>0?Math.min(Math.max(fallback,0),Math.max(0,dur-len)):Math.max(0,requestStart(current));
+  end=dur>0?Math.min(dur,start+len):start+len;
+ }
+ function stopTimer(){if(timer!==null)clearTimeout(timer);timer=null}
+ function checkBoundary(){
+  if(mode==='full'||!playing||audio.paused||audio.seeking||advancing||needStart)return;
+  if(end>start&&audio.currentTime>=end-.06){advancing=true;next(true);advancing=false;return}
+  stopTimer();if(end>start)timer=setTimeout(checkBoundary,Math.max(150,(end-audio.currentTime)*1000));
+ }
+ function applyWindow(seek=true){
+  range(Number.isFinite(audio.duration)?audio.duration:knownDur[current?.id]);
+  if(seek){needStart=true;try{audio.currentTime=start;if(audio.readyState>=1)needStart=false}catch(_){}}
+  ui();checkBoundary();
+ }
+ function setMode(v){if(!modes.includes(v))return;mode=v;put('routine-music-highlight-mode',v);applyWindow(true)}
+ function setStart(v){
+  if(!current)return;const raw=String(v).trim().replace(',','.');const chunks=raw.split(':');
+  const n=chunks.length===2?Number(chunks[0])*60+Number(chunks[1]):Number(raw);
+  if(!raw||chunks.length>2||!Number.isFinite(n)||n<0){message='Укажи время, например 1:25';ui();return}
+  if(mode==='full'){mode='60';put('routine-music-highlight-mode',mode)}
+  manual[current.id]=n;put('routine-music-highlight-manual',JSON.stringify(manual));applyWindow(true);
+  message='Начало отрывка сохранено: '+format(start);ui();
+ }
+ function autoStart(){if(!current)return;delete manual[current.id];put('routine-music-highlight-manual',JSON.stringify(manual));applyWindow(true);queueAnalyze(current);message='Автоподбор начала включён';ui()}
+ // On-device energy analysis for imported audio. This is a suggestion, not guaranteed chorus recognition.
+ function queueAnalyze(t){
+  if(!t?.blob||t.blob.size>15*1024*1024||Number.isFinite(suggested[t.id])||queued.has(t.id))return;
+  queued.add(t.id);analysisQueue=analysisQueue.then(async()=>{
+   try{
+    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return;
+    const ctx=new C(1,1,8000);const data=await ctx.decodeAudioData(await t.blob.arrayBuffer());const dur=data.duration;
+    if(dur<=70){suggested[t.id]=0}
+    else{
+     const sr=data.sampleRate,x=data.getChannelData(0),N=Math.floor(dur),rms=[],pulse=[];
+     for(let i=0;i<N;i++){let sum=0,diff=0,prev=0,n=0;for(let j=i*sr;j<Math.min(x.length,(i+1)*sr);j+=4){const v=x[j];sum+=v*v;diff+=Math.abs(v-prev);prev=v;n++}rms.push(Math.sqrt(sum/Math.max(n,1)));pulse.push(diff/Math.max(n,1))}
+     const peak=Math.max(...rms,.001),mp=Math.max(...pulse,.001);
+     let best=0,score=-Infinity,w=Math.min(60,N-8);
+     for(let st=Math.min(12,Math.floor((N-w)/3));st+w<=N-4;st+=2){
+      let sum=0,energy=0;for(let i=st;i<st+w;i++){sum+=rms[i]/peak;energy+=pulse[i]/mp}
+      const value=sum/w + .13*energy/w + .04*Math.min(1,(rms[st+2]||0)/peak);
+      if(value>score){score=value;best=st}
+     }
+     suggested[t.id]=best;
+    }
+    put('routine-music-highlight-suggested',JSON.stringify(suggested));
+    if(current?.id===t.id&&!playing&&!loading&&!Number.isFinite(manual[t.id])){applyWindow(true);ui()}
+   }catch(_){}finally{queued.delete(t.id)}
+  }).catch(()=>{queued.delete(t.id)})
+ }
+
  const pool=()=>source==='local'&&local.length?local:built;
  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  function rebuild(){bag=shuffle(pool().map(t=>t.id));const avoid=current?.id||last;if(bag.length>1&&bag[0]===avoid)[bag[0],bag[1]]=[bag[1],bag[0]]}
@@ -1294,8 +1360,11 @@ const MUSIC=(()=>{
   const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
   set('music-title',current?.title||'Подборка загружается');set('music-artist',current?.artist||'');
   set('music-status',message);set('music-toggle',playing?'Пауза':'Включить музыку');
-  set('music-time',format(audio.currentTime)+' / '+format(audio.duration));
-  const prog=document.getElementById('music-progress');if(prog){prog.max=Number.isFinite(audio.duration)?String(audio.duration):'1';if(!prog.matches(':active'))prog.value=String(audio.currentTime||0);prog.disabled=!Number.isFinite(audio.duration)}
+  set('music-time',format(Math.max(0,audio.currentTime-start))+' / '+format(Math.max(0,end-start)));
+  set('music-window',mode==='full'?'Полный трек':format(start)+' — '+format(end)+' · '+(current?.blob&&!Number.isFinite(manual[current.id])?'автоподбор по энергии':'ключевой момент'));
+  const prog=document.getElementById('music-progress');if(prog){prog.min=String(start);prog.max=String(Math.max(start+0.1,end));if(!prog.matches(':active'))prog.value=String(Math.max(start,Math.min(end,audio.currentTime||start)));prog.disabled=!Number.isFinite(audio.duration)}
+  const startInput=document.getElementById('music-start'),startKey=(current?.id||'')+':'+start;if(startInput&&document.activeElement!==startInput&&startInput.dataset.startKey!==startKey){startInput.value=format(start);startInput.dataset.startKey=startKey}
+  document.querySelectorAll('[data-a="musicmode"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===mode)));
   const credit=document.getElementById('music-credit');if(credit){credit.hidden=!current?.credit;if(current?.credit)credit.href=current.credit}
   set('music-library-status',local.length?'Мои файлы: '+local.length+' тр.':'Добавь свои MP3 или M4A из приложения «Файлы».');
   document.querySelectorAll('[data-a="musicsource"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===source)));
@@ -1305,20 +1374,20 @@ const MUSIC=(()=>{
   if(!bag.length)rebuild();const id=bag.shift();const p=pool();return p.find(t=>t.id===id)||p[0];
  }
  function select(t){
-  generation++;audio.pause();audio.removeAttribute('src');audio.load();release();current=t;playing=false;loading=false;
+  generation++;stopTimer();audio.pause();audio.removeAttribute('src');audio.load();release();current=t;playing=false;loading=false;needStart=true;start=0;end=0;
   if(!t){message='Нет доступных треков';ui();return}
   last=t.id;put('routine-native-music-last',last);url=t.blob?URL.createObjectURL(t.blob):'';
-  audio.src=url||t.src;audio.preload='none';message='Готово к воспроизведению';metadata();ui();
+  audio.src=url||t.src;audio.preload='none';message='Готово к воспроизведению';metadata();applyWindow(true);queueAnalyze(t);ui();
  }
  async function play(){
   if(!current)select(choose());
   if(!current)return;
   const g=generation;loading=true;message='Загрузка музыки…';ui();
-  try{await audio.play();if(g!==generation)return;playing=true;tries=0;message='Играет · следующий трек автоматически';}
+  try{await audio.play();if(g!==generation)return;playing=true;tries=0;message='Играет · следующий трек автоматически';checkBoundary();}
   catch(e){if(g!==generation)return;playing=false;message=e?.name==='NotAllowedError'?'Для запуска звука нажми «Включить музыку»':'Не удалось воспроизвести. Попробуй другой трек.'}
   finally{if(g===generation){loading=false;ui()}}
  }
- function pause(){generation++;audio.pause();playing=false;loading=false;message='На паузе';ui()}
+ function pause(){generation++;stopTimer();audio.pause();playing=false;loading=false;message='На паузе';ui()}
  function next(start=true){select(choose());if(start)play()}
  function setSource(v,start=playing||loading){
   if(v==='local'&&!local.length){message='Сначала добавь свои аудиофайлы';ui();return false}
@@ -1339,7 +1408,7 @@ const MUSIC=(()=>{
   let total=local.reduce((n,t)=>n+t.blob.size,0),added=[];
   for(const f of valid){if(total+f.size>100*1024*1024||local.length+added.length>=25)break;const title=f.name.replace(/\.[^.]+$/,'');if(local.some(t=>t.title===title&&t.blob.size===f.size)||added.some(t=>t.title===title&&t.blob.size===f.size))continue;total+=f.size;added.push({id:'local-'+(crypto.randomUUID?.()||Date.now()+'-'+Math.random()),title,artist:'Мои аудиофайлы',blob:f})}
   if(!added.length){message='Файлы уже добавлены или достигнут лимит хранилища';ui();return}
-  try{await write(added);local.push(...added);setSource('local',previous);if(!previous)message='Добавлено: '+added.length+'. Нажми «Включить музыку»';ui();}
+  try{await write(added);local.push(...added);added.forEach(queueAnalyze);setSource('local',previous);if(!previous)message='Добавлено: '+added.length+'. Нажми «Включить музыку»';ui();}
   catch(e){message='Не удалось сохранить музыку на этом устройстве';ui()}
  }
  async function clear(){
@@ -1347,22 +1416,22 @@ const MUSIC=(()=>{
   try{await write([],true);local=[];setSource('builtin',playing);message='Свои файлы удалены. Встроенная подборка сохранена.';ui()}
   catch(_){message='Не удалось удалить файлы';ui()}
  }
- audio.addEventListener('ended',()=>{tries=0;next(true)});
- audio.addEventListener('playing',()=>{playing=true;loading=false;message='Играет · следующий трек автоматически';ui()});
- audio.addEventListener('pause',()=>{playing=false;ui()});
- audio.addEventListener('timeupdate',ui);audio.addEventListener('loadedmetadata',ui);
+ audio.addEventListener('ended',()=>{if(audio.ended&&!advancing){tries=0;next(true)}});
+ audio.addEventListener('playing',()=>{playing=true;loading=false;message='Играет · следующий трек автоматически';ui();checkBoundary()});
+ audio.addEventListener('pause',()=>{playing=false;stopTimer();ui()});
+ audio.addEventListener('timeupdate',()=>{ui();checkBoundary()});audio.addEventListener('seeked',()=>{needStart=false;ui();checkBoundary()});audio.addEventListener('loadedmetadata',()=>{applyWindow(needStart);needStart=false;ui();checkBoundary()});
  audio.addEventListener('error',()=>{if(!audio.src||!current)return;playing=false;loading=false;message='Аудиофайл недоступен';if(++tries<pool().length){next(true)}else{message='Не удалось запустить музыку. Выбери другую подборку или попробуй позже';ui()}});
  document.addEventListener('change',e=>{if(e.target.id==='music-files'){const f=Array.from(e.target.files);e.target.value='';add(f)}});
- document.addEventListener('input',e=>{if(e.target.id==='music-progress'&&Number.isFinite(audio.duration))audio.currentTime=Number(e.target.value)});
+ document.addEventListener('input',e=>{if(e.target.id==='music-progress'&&Number.isFinite(audio.duration))audio.currentTime=Math.max(start,Math.min(end-.12,Number(e.target.value)))});
  window.addEventListener('pageshow',e=>{if(e.persisted&&auto)next(true)});
  // Load user-owned music only from this browser; nothing is uploaded or synced.
  // Choose randomly before trying autoplay. Safari can require an explicit tap.
- const init=async()=>{try{local=await all()}catch(_){}if(source==='local'&&!local.length)source='builtin';if(!current)next(auto);ui()};
+ const init=async()=>{try{local=await all();local.forEach(queueAnalyze)}catch(_){}if(source==='local'&&!local.length)source='builtin';if(!current)next(auto);ui()};
  init();
  function html(){
-  return '<label>Музыка</label><div class="card" style="margin:0 0 10px;padding:15px"><div class="sm mu">NONSTOP · случайный порядок</div><div class="b" id="music-title" style="font-size:20px;margin:7px 0 3px">'+esc(current?.title||'Подборка загружается')+'</div><div class="sm mu" id="music-artist">'+esc(current?.artist||'')+'</div><div class="sm mu" id="music-status" aria-live="polite" style="margin:9px 0">'+esc(message)+'</div><input id="music-progress" type="range" min="0" max="'+(Number.isFinite(audio.duration)?audio.duration:1)+'" value="'+(audio.currentTime||0)+'" step="0.1" aria-label="Позиция в композиции" '+(!Number.isFinite(audio.duration)?'disabled':'')+' style="height:40px;padding:0;width:100%;accent-color:#e8e4ee"><div class="sm mu" id="music-time">'+format(audio.currentTime)+' / '+format(audio.duration)+'</div><div class="row" style="margin-top:12px"><button class="btn" id="music-toggle" data-a="musicplay" style="flex:1">'+(playing?'Пауза':'Включить музыку')+'</button><button class="btn gh" data-a="musicnext" style="flex:1">Следующий</button></div><button class="chip" data-a="musicauto" aria-pressed="'+auto+'" style="margin:12px 0 0">'+(auto?'Автозапуск при входе: вкл':'Автозапуск при входе: выкл')+'</button><div class="sm mu2" style="margin-top:7px">Полные треки, автоматическая смена. На iPhone первый запуск звука может потребовать нажатия.</div></div><div class="chips"><button class="chip" data-a="musicsource" data-v="builtin" aria-pressed="'+(source==='builtin')+'">Космическая подборка</button><button class="chip" data-a="musicsource" data-v="local" aria-pressed="'+(source==='local')+'">Мои файлы</button></div><input type="file" id="music-files" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" style="display:none"><button class="btn w gh" data-a="musicadd">Добавить свои песни</button><div class="sm mu2" id="music-library-status">'+(local.length?'Мои файлы: '+local.length+' тр.':'Добавь свои MP3 или M4A из приложения «Файлы».')+'</div><div class="sm mu2">Файлы хранятся только на этом устройстве, в GitHub не отправляются.</div><button class="btn w gh" data-a="musicclear" '+(!local.length?'disabled':'')+' style="margin-top:7px">Очистить мои файлы</button><div class="sm mu2" style="margin-top:6px"><a id="music-credit" href="'+(current?.credit||'#')+'" target="_blank" rel="noopener noreferrer" '+(!current?.credit?'hidden':'')+' style="color:inherit">Автор трека · CC BY 4.0</a> · <a href="media/music/credits.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Все источники</a></div>';
+  return '<label>Музыка</label><div class="card" style="margin:0 0 10px;padding:15px"><div class="sm mu">HIGHLIGHTS · случайный порядок</div><div class="b" id="music-title" style="font-size:20px;margin:7px 0 3px">'+esc(current?.title||'Подборка загружается')+'</div><div class="sm mu" id="music-artist">'+esc(current?.artist||'')+'</div><div class="sm mu" id="music-status" aria-live="polite" style="margin:9px 0">'+esc(message)+'</div><input id="music-progress" type="range" min="'+start+'" max="'+Math.max(start+.1,end)+'" value="'+Math.max(start,Math.min(end,audio.currentTime||start))+'" step="0.1" aria-label="Позиция в композиции" '+(!Number.isFinite(audio.duration)?'disabled':'')+' style="height:40px;padding:0;width:100%;accent-color:#e8e4ee"><div class="sm mu" id="music-time">'+format(Math.max(0,audio.currentTime-start))+' / '+format(Math.max(0,end-start))+'</div><div class="sm mu" id="music-window" style="margin:4px 0">'+(mode==='full'?'Полный трек':format(start)+' — '+format(end))+'</div><div class="row" style="margin-top:12px"><button class="btn" id="music-toggle" data-a="musicplay" style="flex:1">'+(playing?'Пауза':'Включить музыку')+'</button><button class="btn gh" data-a="musicnext" style="flex:1">Следующий</button></div><button class="chip" data-a="musicauto" aria-pressed="'+auto+'" style="margin:12px 0 0">'+(auto?'Автозапуск при входе: вкл':'Автозапуск при входе: выкл')+'</button><div class="sm mu2" style="margin-top:7px">Автоматическая смена отрывков. На iPhone первый запуск может потребовать нажатия.</div><label style="margin-top:13px">Длина момента</label><div class="chips">'+modes.map(v=>'<button class="chip" data-a="musicmode" data-v="'+v+'" aria-pressed="'+(mode===v)+'">'+(v==='full'?'Весь трек':v+' сек')+'</button>').join('')+'</div><label style="margin-top:12px">Начало любимого момента</label><div class="row"><input id="music-start" type="text" inputmode="text" value="'+format(start)+'" placeholder="1:25" aria-label="Начало момента в минутах и секундах" style="width:95px"><button class="btn gh" data-a="musicstart" style="flex:1">Сохранить</button><button class="chip" data-a="musicautostart">Авто</button></div><div class="sm mu2" style="margin-top:6px">Для своих файлов автоматически подбирается энергичный участок. Можно указать точное начало припева.</div></div><div class="chips"><button class="chip" data-a="musicsource" data-v="builtin" aria-pressed="'+(source==='builtin')+'">Космическая подборка</button><button class="chip" data-a="musicsource" data-v="local" aria-pressed="'+(source==='local')+'">Мои файлы</button></div><input type="file" id="music-files" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" style="display:none"><button class="btn w gh" data-a="musicadd">Добавить свои песни</button><div class="sm mu2" id="music-library-status">'+(local.length?'Мои файлы: '+local.length+' тр.':'Добавь свои MP3 или M4A из приложения «Файлы».')+'</div><div class="sm mu2">Файлы хранятся только на этом устройстве, в GitHub не отправляются.</div><button class="btn w gh" data-a="musicclear" '+(!local.length?'disabled':'')+' style="margin-top:7px">Очистить мои файлы</button><div class="sm mu2" style="margin-top:6px"><a id="music-credit" href="'+(current?.credit||'#')+'" target="_blank" rel="noopener noreferrer" '+(!current?.credit?'hidden':'')+' style="color:inherit">Автор трека · CC BY 4.0</a> · <a href="media/music/credits.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Все источники</a></div>';
  }
- return {html,toggle(){if(playing||loading)pause();else play()},next:()=>next(true),setAuto,auto:()=>auto,setSource,add,clear,update:ui,current:()=>current,source:()=>source};
+ return {html,setMode,setStart,autoStart,bounds:()=>({mode,start,end}),toggle(){if(playing||loading)pause();else play()},next:()=>next(true),setAuto,auto:()=>auto,setSource,add,clear,update:ui,current:()=>current,source:()=>source};
 })();
 
 const EDIT=(()=>{
