@@ -1496,7 +1496,7 @@ const SCMUSIC=(()=>{
  function bounds(){
   const len=mode==='full'?current?.duration||60:Number(mode);
   const preview=current?.preview||policy==='SNIP';
-  from=preview||mode==='full'?0:Math.min(current?.start||0,Math.max(0,(current?.duration||60)-len));
+  from=preview||mode==='full'?0:Math.min(overrides[current?.id] ?? current?.start ?? 0,Math.max(0,(current?.duration||60)-len));
   to=preview?30:Math.min(current?.duration||60,from+len);
  }
  function clearTimers(){clearTimeout(loadTimer);clearTimeout(retryTimer);loadTimer=retryTimer=null}
