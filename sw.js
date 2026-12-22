@@ -1,5 +1,7 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v86-hits';
+const CACHE = 'rutina-v87-offline-shell';
+const ROOT = new URL('./', self.location.href);
+const SHELL = new URL('index.html', ROOT).href;
 const CORE = ['./media/cosmos-spectrum.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,11 +14,28 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== location.origin && (url.hostname === 'soundcloud.com' || url.hostname.endsWith('.soundcloud.com') || url.hostname.endsWith('.sndcdn.com'))) return;
-  if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html')));
+  // Только главная страница может обновлять офлайн-копию приложения.
+  const isShell = url.origin === ROOT.origin &&
+    (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname);
+  if (isShell && (req.mode === 'navigate' || url.pathname.endsWith('.html'))) {
+    const cachedShell = () => caches.match(SHELL, { cacheName: CACHE }).catch(() => undefined);
+    const network = fetch(req);
+    // Клонируем до передачи ответа браузеру; ошибка кэширования не ломает страницу.
+    const refresh = network.then(r => {
+      if (r.status !== 200 || r.redirected ||
+          !/^text\/html(?:\s*;|$)/i.test(r.headers.get('content-type') || '')) return;
+      const copy = r.clone();
+      return caches.open(CACHE).then(c => c.put(SHELL, copy));
+    }).catch(() => {});
+    e.waitUntil(refresh);
+    e.respondWith(network.then(async r => {
+      if (r.status >= 500) return (await cachedShell()) || r;
+      return r;
+    }, async () => (await cachedShell()) || Response.error()));
     return;
   }
+  // Остальные HTML-страницы не должны подменять главную, даже при ошибке сети.
+  if (req.mode === 'navigate' || (url.origin === ROOT.origin && url.pathname.endsWith('.html'))) return;
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
