@@ -72,6 +72,7 @@ main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:calc(env(
 .st .lb{font-size:16px}.st .lb small{display:block;color:var(--mu);font-size:12px}
 .st .ct{display:flex;align-items:center;gap:6px}
 .st button{width:40px;height:40px;border-radius:13px;background:var(--gl2);border:1px solid var(--ln);font-size:22px;line-height:1;transition:transform .12s}
+.st .obn{width:56px;height:40px;text-align:center;font-size:22px;font-weight:700;color:inherit;background:transparent;border:1px solid transparent;border-radius:12px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;padding:0}.st .obn:focus{outline:0;border-color:var(--ln);background:var(--gl2)}.st .obn::-webkit-inner-spin-button,.st .obn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .st b{min-width:34px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
 pre.rep{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--ln);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
@@ -585,6 +586,10 @@ function ordBump(k,t,d){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items
  if(d>0){let g=L.find(x=>!x.n&&x.t===t&&!x.big);if(!g){g={id:Date.now()+Math.random(),n:null,t,q:0};L.push(g)}g.q++}
  else{const same=x=>(t==='b'?(x.t==='b'||x.t==='s'):x.t===t);let g=L.filter(x=>!x.n&&same(x)&&x.q>0).pop()||L.filter(x=>same(x)&&x.q>0).pop();if(!g)return;g.q--;if(g.q<=0)L.splice(L.indexOf(g),1)}
  if(S()[k]==null)S()[k]=0;ordSync(k);save()}
+function ordSet(k,t,v,cur){v=Math.max(0,Math.min(300,Math.round(+v||0)));let d=v-cur;if(!d)return;const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items;
+ if(d>0){let g=L.find(x=>!x.n&&x.t===t&&!x.big);if(!g){g={id:Date.now()+Math.random(),n:null,t,q:0};L.push(g)}g.q+=d}
+ else{const same=x=>(t==='b'?(x.t==='b'||x.t==='s'):x.t===t);while(d<0){let g=L.filter(x=>!x.n&&same(x)&&x.q>0).pop()||L.filter(x=>same(x)&&x.q>0).pop();if(!g)break;const m=Math.min(g.q,-d);g.q-=m;d+=m;if(g.q<=0)L.splice(L.indexOf(g),1)}}
+ if(S()[k]==null)S()[k]=0;ordSync(k);save()}
 function ordAddNum(k,txt){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items;let n=0,dup=0;
  String(txt).split(/\n|;|,/).forEach(line=>{const l=line.toLowerCase().replace(/ё/g,'е');const m=/(\d{4,9})(?!\d)/.exec(l);if(!m)return;const rest=l.replace(m[0],' '),qm=/(?:x|х|×|\*)\s*(\d{1,2})|(\d{1,2})\s*(?:шт)/.exec(rest),q=qm?+(qm[1]||qm[2]):1,t=ordType(rest),big=/(дорог|100\s*к|>\s*100)/.test(rest)&&t==='zb'?1:0;
   const ex=L.find(x=>x.n===m[1]);if(ex){dup++;ex.t=t;ex.q=Math.max(ex.q,q);if(big)ex.big=1}else{L.push({id:Date.now()+Math.random(),n:m[1],t,q,big});n++}});
@@ -707,7 +712,7 @@ addEventListener('hashchange',()=>{const s=scr;fromHash();if(s!==scr)window.scro
 
 /* ---------- ДЕНЬ ---------- */
 function shiftCard(k,full){const t=ordTot(k),on=S()[k]!=null,pay=ordAny(t)?ordPay(k):0,P=payAt(k);
- const step=(lb,sm,ty,v)=>'<div class="st"><div class="lb">'+lb+'<small>'+sm+'</small></div><div class="ct"><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="Меньше: '+lb+'">−</button><b class="num">'+v+'</b><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="Больше: '+lb+'">+</button></div></div>';
+ const step=(lb,sm,ty,v)=>'<div class="st"><div class="lb">'+lb+'<small>'+sm+'</small></div><div class="ct"><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="Меньше: '+lb+'">−</button><input class="num obn" type="number" inputmode="numeric" min="0" max="300" value="'+v+'" data-k="'+k+'" data-t="'+ty+'" data-v="'+v+'" aria-label="Количество: '+lb+'"><button data-a="ob" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="Больше: '+lb+'">+</button></div></div>';
  const tm=ST(k);return card('<div class="row sp" style="margin-bottom:6px"><h3 style="margin:0">Смена '+ordLabel(k)+'</h3><div class="row" style="gap:6px"><span class="tag w num">'+fmt(pay||(on?P.base:0))+' ₸</span>'+(full?'<button class="chip" data-a="wdel" data-k="'+k+'" style="height:28px;padding:0 10px;font-size:13px" aria-label="Убрать смену '+shortDate(k)+'">Убрать</button>':'')+'</div></div>'
  +(on?'<button class="stime" data-a="stime" data-k="'+k+'"><span>'+svg('work')+'<b class="num">'+tm.s+' – '+tm.e+'</b>'+(tm.c?'<small>своё время</small>':'<small>обычная</small>')+'</span><span class="lnk sm">Изменить</span></button>':'')
  +step('Входная','чек на месте · '+P.zb+' ₸','in',t.vin)+step('Витрина','собрал на витрину · '+P.zb+' ₸','vit',t.vit)+step('Битрикс','задачи · '+P.zb+' ₸, дороже 100к — '+P.big,'zb',t.bx)+step('Банчи',P.b+' ₸','b',t.b)+step('Ёлки',P.el+' ₸','el',t.el)+(on?'<button class="btn w gh" style="margin-top:8px" data-a="big2" data-k="'+k+'">Входной чек или сложный букет (×2 и выше)</button>':'')
@@ -1436,7 +1441,9 @@ const MUSIC=(()=>{
  audio.addEventListener('pause',()=>{playing=false;stopTimer();ui()});
  audio.addEventListener('timeupdate',()=>{ui();checkBoundary()});audio.addEventListener('seeked',()=>{needStart=false;ui();checkBoundary()});audio.addEventListener('loadedmetadata',()=>{applyWindow(needStart);needStart=false;ui();checkBoundary()});
  audio.addEventListener('error',()=>{if(streamSelected||!audio.src||!current)return;playing=false;loading=false;message='Аудиофайл недоступен';if(++tries<pool().length){next(true)}else{message='Не удалось запустить музыку. Выбери другую подборку или попробуй позже';ui()}});
- document.addEventListener('change',e=>{if(e.target.id==='music-files'){const f=Array.from(e.target.files);e.target.value='';add(f)}});
+ document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('obn'))setTimeout(()=>e.target.select(),0)});
+addEventListener('change',e=>{const ob=e.target.closest&&e.target.closest('.obn');if(ob){const sn=JSON.stringify(st),cur=+ob.dataset.v,nv=Math.max(0,Math.round(+ob.value||0));ordSet(ob.dataset.k,ob.dataset.t,nv,cur);buzz(5);if(nv<cur)undoToast('Было '+cur,sn);render(true);return}});
+addEventListener('change',e=>{if(e.target.id==='music-files'){const f=Array.from(e.target.files);e.target.value='';add(f)}});
  document.addEventListener('input',e=>{if(e.target.id==='music-progress'&&Number.isFinite(audio.duration))audio.currentTime=Math.max(start,Math.min(end-.12,Number(e.target.value)))});
  window.addEventListener('pageshow',e=>{if(e.persisted&&auto&&!streamSelected)next(true)});
  // Load user-owned music only from this browser; nothing is uploaded or synced.
