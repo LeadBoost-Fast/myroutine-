@@ -4,13 +4,13 @@
  {"id":"breakfast","name":"Завтрак","products":[
   {"name":"Яйца","portion":"3 шт","price":177,"protein":19},
   {"name":"Овсянка","portion":"80 г","price":56,"protein":10},
-  {"name":"Молоко 2,5%","portion":"250 мл","price":112,"protein":7},
+  {"name":"Молоко 1,5%","portion":"250 мл","price":112,"protein":7},
   {"name":"Хлеб","portion":"1 ломтик, 30 г","price":8,"protein":2}
  ]},
  {"id":"lunch","name":"Обед","products":[
   {"name":"Куриное филе","portion":"150 г","price":345,"protein":34},
-  {"name":"Гречка или рис, сухие","portion":"120 г","price":48,"protein":11},
-  {"name":"Капуста и морковь","portion":"130 г","price":31,"protein":1},
+  {"name":"Макароны или рис, сухие","portion":"120 г","price":60,"protein":11},
+  {"name":"Овощная смесь, замороженная","portion":"110 г","price":357,"protein":3},
   {"name":"Масло","portion":"1 ст. ложка","price":13,"protein":0},
   {"name":"Хлеб","portion":"1 ломтик, 30 г","price":8,"protein":2}
  ]},
@@ -20,14 +20,13 @@
  ]},
  {"id":"dinner","name":"Ужин","products":[
   {"name":"Куриное филе","portion":"150 г","price":345,"protein":34},
-  {"name":"Горох, сухой","portion":"60 г","price":30,"protein":13},
-  {"name":"Картофель","portion":"300 г","price":79,"protein":6},
-  {"name":"Капуста, морковь, лук","portion":"200 г","price":42,"protein":1},
+  {"name":"Макароны или рис, сухие","portion":"120 г","price":60,"protein":11},
+  {"name":"Овощная смесь, замороженная","portion":"110 г","price":357,"protein":3},
   {"name":"Масло","portion":"1 ст. ложка","price":13,"protein":0},
   {"name":"Хлеб","portion":"1 ломтик, 30 г","price":8,"protein":2}
  ]},
  {"id":"kefir","name":"Кефир","products":[
-  {"name":"Кефир 2,5%","portion":"250 мл","price":116,"protein":7},
+  {"name":"Кефир с чиа и черникой 1%","portion":"250 мл","price":116,"protein":10},
   {"name":"Хлеб","portion":"2 ломтика, 60 г","price":16,"protein":5}
  ]}
 ],
@@ -47,27 +46,22 @@
  {"id":"file","n":"Куриное филе","qty":"2 кг","k":2,"price":2300,"unit":"кг","approx":1,"url":"https://kaspi.kz/shop/p/kus-vkus-file-kurinoe-ohlazhdennoe-101646528/"},
  {"id":"yaica","n":"Яйца, 1 категория","qty":"21 шт","k":0.7,"price":1770,"unit":"лоток 30 шт","url":"https://kaspi.kz/shop/p/kazger-kus-kurinoe-30-sht-55-60-g-100236614/"},
  {"id":"tvorog","n":"Творог обезжиренный","qty":"900 г","k":1,"price":1990,"unit":"900 г","approx":1,"url":"https://kaspi.kz/shop/p/president-tvorog-rassypchatyi-obezzhirennyi-0-1-450-g-102382757/"},
- {"id":"moloko","n":"Молоко 2,5%","qty":"2 л","k":2,"price":449,"unit":"л","url":"https://kaspi.kz/shop/p/lactel-moloko-2-5-1000-ml-100223139"},
- {"id":"kefir","n":"Кефир 2,5%","qty":"2 л","k":2,"price":464,"unit":"л","url":"https://kaspi.kz/shop/p/kefir-foodmaster-2-5-bez-sahara-1-kg-101080863/"},
+ {"id":"moloko","n":"Молоко 1,5%","qty":"2 л","k":2,"price":449,"unit":"л","url":"https://kaspi.kz/shop/p/lactel-moloko-1-5-1000-ml-100983666/"},
+ {"id":"kefir","n":"Кефир Nәtige чиа-черника 1%","qty":"2 бутылки по 900 г","k":2,"price":464,"unit":"бутылку","approx":1,"url":"https://kaspi.kz/shop/p/n-tige-kefir-chia-chernika-1-900-g-180547681/"},
  {"id":"ryba","n":"Сардина или скумбрия, консервы","qty":"1 банка вместо курицы","k":1,"price":700,"unit":"банку","approx":1,"url":"https://kaspi.kz/shop/p/glavprodukt-sardina-atlanticheskaja-s-dobavleniem-masla-240-g-117245074/"},
- {"id":"grecha","n":"Гречка","qty":"0,4 кг","k":0.4,"price":365,"unit":"кг","url":"https://kaspi.kz/shop/p/kazahstan-grechnevaja-krupa-103033625/"},
- {"id":"ris","n":"Рис","qty":"0,4 кг","k":0.4,"price":425,"unit":"кг"},
+ {"id":"makarony","n":"Макароны","qty":"2 пачки по 400 г","k":2,"price":230,"unit":"пачку","approx":1,"url":"https://kaspi.kz/shop/p/sultan-rozhki-12-osobye-400-g-100212197/"},
+ {"id":"ris","n":"Рис","qty":"0,9 кг","k":0.9,"price":425,"unit":"кг","url":"https://kaspi.kz/shop/p/passim-ris-proparennyi-800-g-101674805/"},
+ {"id":"zamorozka","n":"Овощная смесь, замороженная","qty":"4 пачки по 400 г","k":4,"price":1300,"unit":"пачку","approx":1,"url":"https://kaspi.kz/shop/p/hortex-smes-vip-400-g-101685845/"},
  {"id":"ovsyanka","n":"Овсянка","qty":"0,55 кг","k":0.55,"price":700,"unit":"кг","approx":1,"url":"https://kaspi.kz/shop/p/passim-hlop-ja-gerkules-ovsjanye-400-g-100814334"},
- {"id":"goroh","n":"Горох колотый","qty":"0,45 кг","k":0.45,"price":500,"unit":"кг","approx":1,"url":"https://kaspi.kz/shop/p/arnau-goroh-kolotyi-1000-g-101107873/"},
- {"id":"kartofel","n":"Картофель","qty":"2,1 кг","k":2.1,"price":263,"unit":"кг","url":"https://kaspi.kz/shop/p/magnum-kartofel-otbornyi-kazahstan-102865232/"},
- {"id":"kapusta","n":"Капуста","qty":"1,2 кг","k":1.2,"price":230,"unit":"кг","url":"https://kaspi.kz/shop/p/magnum-kapusta-kazahstan-104298020/"},
- {"id":"morkov","n":"Морковь","qty":"0,6 кг","k":0.6,"price":244,"unit":"кг","url":"https://kaspi.kz/shop/p/magnum-morkov-otbornaja-kazahstan-106203164/"},
- {"id":"luk","n":"Лук","qty":"0,5 кг","k":0.5,"price":172,"unit":"кг"},
  {"id":"yabloki","n":"Яблоки","qty":"1,5 кг","k":1.5,"price":599,"unit":"кг"},
  {"id":"hleb","n":"Хлеб, лучше цельнозерновой","qty":"2 буханки","k":2,"price":135,"unit":"буханку"},
  {"id":"maslo","n":"Масло подсолнечное","qty":"0,2 л","k":0.2,"price":849,"unit":"л"}
 ],
 "prep": [
  "Филе, 1 кг: ложка масла, соль и специи, духовка 20–25 минут при 200°, внутри не должно быть розового",
- "Пока в духовке: сварить 400 г гречки (в другой раз рис) и 1 кг картофеля",
- "Горох, 220 г: замочить на ночь, варить около часа, размять",
- "Капусту с морковью: половину в салат, половину потушить с луком",
- "Разложить по контейнерам на 3 дня, четвёртый день сразу в морозилку. Салат заправлять перед едой"
+ "Пока в духовке: сварить 800 г макарон, в другой раз риса",
+ "Замороженные овощи, 2 пачки: не размораживать, на сковороду с ложкой масла, 7–10 минут",
+ "Разложить по контейнерам на 3 дня, четвёртый день сразу в морозилку."
 ],
 "foodRules": [
  "Ешь каждые 3–4 часа и в каждом приёме белок и овощи или фрукт: так не бывает сильного голода, особенно после ночи.",
