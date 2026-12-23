@@ -1,5 +1,5 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v94-money';
+const CACHE = 'rutina-v95-plan';
 const ROOT = new URL('./', self.location.href);
 const SHELL = new URL('index.html', ROOT).href;
 const CORE = ['./media/cosmos-spectrum.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
