@@ -594,6 +594,18 @@ function ordAddNum(k,txt){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].ite
  String(txt).split(/\n|;|,/).forEach(line=>{const l=line.toLowerCase().replace(/ё/g,'е');const m=/(\d{4,9})(?!\d)/.exec(l);if(!m)return;const rest=l.replace(m[0],' '),qm=/(?:x|х|×|\*)\s*(\d{1,2})|(\d{1,2})\s*(?:шт)/.exec(rest),q=qm?+(qm[1]||qm[2]):1,t=ordType(rest),big=/(дорог|100\s*к|>\s*100)/.test(rest)&&t==='zb'?1:0;
   const ex=L.find(x=>x.n===m[1]);if(ex){dup++;ex.t=t;ex.q=Math.max(ex.q,q);if(big)ex.big=1}else{L.push({id:Date.now()+Math.random(),n:m[1],t,q,big});n++}});
  if(S()[k]==null)S()[k]=0;ordSync(k);save();return {n,dup}}
+/* Отчёты из чата: shifts.json лежит рядом с сайтом, в нём только количества. Каждая версия (rev) применяется один раз,
+   soft — только если смена ещё пустая; дальше цифры можно править руками. */
+let repBusy=false;
+async function repPull(){if(repBusy||window.claude||!location.protocol.startsWith('http')||(cloudKey&&cloudState!=='on'))return;repBusy=true;
+ try{const r=await fetch('shifts.json',{cache:'no-store'});if(r.ok&&repApply(await r.json())){trMemo={};render()}}catch(e){}repBusy=false}
+function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false;
+ Object.keys(o||{}).forEach(k=>{const x=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!x||!Array.isArray(x.items)||!(x.rev>(st.rep[k]||0)))return;st.rep[k]=x.rev;ch=true;
+  if(x.soft&&ordAny(ordTot(k)))return;
+  const O=OR(),old=O[k]||{};O[k]=Object.assign({},old,{items:x.items.map((i,n)=>({id:Date.now()+n+Math.random(),n:null,t:i.t==='bx'?'zb':i.t,q:i.q|0,big:i.big|0}))});
+  if(S()[k]==null)S()[k]=0;ordSync(k);
+  if(x.s&&x.e){if(x.s===st.work.start&&x.e===st.work.end)delete STM()[k];else STM()[k]={s:x.s,e:x.e}}});
+ if(ch)save();return ch}
 function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:17000}
 function shiftPay(k){const s=S()[k];if(s==null)return 0;if(ordAny(ordTot(k)))return ordPay(k);return s>0?s:avgShift()}
 function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!ordAny(ordTot(k)))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
@@ -684,7 +696,7 @@ async function cloudPush(){if(!cloudKey||!fbDb||cloudPulling)return;try{await do
 async function cloudPull(){if(!cloudKey||!fbDb)return;cloudPulling=true;try{const s=await docRef().get();const d=s.exists&&s.data();if(d&&d.data&&(d.upd||0)>(st._upd||0)){apply(JSON.parse(d.data));try{localStorage.setItem('routine1',JSON.stringify(st))}catch(e){}trMemo={};render()}}catch(e){cloudState='err'}cloudPulling=false}
 async function cloudStart(){if(!cloudKey||!CLOUD_OK)return;try{await fbBoot();cloudState='on';await cloudPull();await cloudPush();
  docRef().onSnapshot(s=>{const d=s.data();if(d&&d.data&&(d.upd||0)>(st._upd||0)+500&&!s.metadata.hasPendingWrites){apply(JSON.parse(d.data));trMemo={};render()}})}catch(e){cloudState='err'}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(iso(new Date())!==TODAY){TODAY=iso(new Date());trMemo={};moneySync();render()}if(cloudKey&&fbDb)cloudPull()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(iso(new Date())!==TODAY){TODAY=iso(new Date());trMemo={};moneySync();render()}(cloudKey&&fbDb?cloudPull():Promise.resolve()).then(repPull)}});
 
 /* ===== разметка ===== */
 const IC={
@@ -1654,7 +1666,7 @@ const bkList=()=>{try{return JSON.parse(localStorage.getItem('routine-bk')||'[]'
 (function(){try{const L=bkList();if(!L.length||L[0].d!==TODAY){L.unshift({d:TODAY,t:Date.now(),data:JSON.stringify(st)});localStorage.setItem('routine-bk',JSON.stringify(L.slice(0,7)))}}catch(e){}})();
 moneySync();gradesMig();shopMig();render(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-cloudStart();
+cloudStart().then(repPull);
 function localRem(){let F={};try{F=JSON.parse(localStorage.getItem('rutina-fired')||'{}')}catch(e){}const now=Date.now();let ch=0;
  remindersAhead().forEach(r=>{if(r.at<=now&&r.at>now-180000&&!F[r.id]){F[r.id]=now;ch=1;toast(r.t+': '+r.b);buzz([20,60,20]);if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(r.t,{body:r.b,tag:r.id})).catch(()=>{})}});
  if(ch){Object.keys(F).forEach(k=>{if(now-F[k]>3*86400000)delete F[k]});try{localStorage.setItem('rutina-fired',JSON.stringify(F))}catch(e){}}}

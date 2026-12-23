@@ -1,5 +1,5 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v89-offline-shell';
+const CACHE = 'rutina-v90-shift-reports';
 const ROOT = new URL('./', self.location.href);
 const SHELL = new URL('index.html', ROOT).href;
 const CORE = ['./media/cosmos-spectrum.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
@@ -14,6 +14,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== location.origin && (url.hostname === 'soundcloud.com' || url.hostname.endsWith('.soundcloud.com') || url.hostname.endsWith('.sndcdn.com'))) return;
+  // Отчёты за смены всегда свежие: мимо кэша.
+  if (url.origin === ROOT.origin && url.pathname.endsWith('/shifts.json')) return;
   // Только главная страница может обновлять офлайн-копию приложения.
   const isShell = url.origin === ROOT.origin &&
     (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname);
