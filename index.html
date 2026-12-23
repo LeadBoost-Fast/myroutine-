@@ -1328,6 +1328,15 @@ function wipeOnce(){if(window.claude||st.mig.includes('blank-2312')||(cloudKey&&
  const data=st.cash.clean?JSON.stringify(st):keepCopy();if(!data)return;
  if(!st.cash.clean)resetData(['money','cal','body','study']);
  st.blank=1;blankApply();trMemo={};wipeMarks();save();undoToast('Остались смены и зарплаты',data);render()}
+/* 23.12.2026: деньги заново, со слов владельца. Один раз и только на очищенном сайте; остаток, исправленный руками позже, не трогаем */
+function fillMoney(){if(window.claude||!st.cash.clean||!st.mig.includes('blank-2312')||st.mig.includes('money-2312')||(cloudKey&&cloudState!=='on'))return;
+ const C=st.cash,at=new Date('2026-12-23T19:05:00+05:00').getTime();
+ if(C.at<at||!C.start){C.start=5681;C.at=at}
+ if(!Array.isArray(C.reg))C.reg=[];
+ [{id:'rent',n:'Аренда',amt:45000,ev:'m',day:10,auto:false,re:'Аренда'},{id:'tar',n:'Связь',amt:7000,ev:'m',day:7,auto:false,re:'Связь'},{id:'kv',n:'Квартплата',amt:4000,ev:'m',day:10,auto:false,re:'Квартплата'},{id:'claude',n:'Claude Pro',amt:11990,ev:'m',day:6,auto:true,re:'Claude'}].forEach(x=>{if(!C.reg.some(y=>y.id===x.id||y.n===x.n))C.reg.push(x)});
+ if(!C.fix.some(f=>f.rk==='rent'&&f.d.slice(0,7)==='2027-01'))C.fix.push({id:'rent-2027-01-10',rk:'rent',n:'Аренда',amt:45000,d:'2027-01-10',paid:true,auto:false});
+ if(!C.inc.some(i=>i.id==='dad-debt'))C.inc.push({id:'dad-debt',d:'2027-02-20',amt:160000,n:'Папа вернёт долг',got:false});
+ st.mig.push('money-2312');moneySync();save();render()}
 let rsPick=new Set();
 function resetSheet(){sheet('Начать заново','<div class="sm mu">Выбери, что стереть. Перед очисткой сайт сохранит копию всех данных, её можно вернуть в настройках.</div>'+RESETS.map(x=>'<div class="li"><span class="tx">'+x[1]+'<small>'+x[2]+'</small></span><button class="chip" data-a="rspick" data-v="'+x[0]+'" aria-label="Стереть: '+x[1]+'" aria-pressed="'+rsPick.has(x[0])+'">'+(rsPick.has(x[0])?'Стереть':'Оставить')+'</button></div>').join('')+'<button class="btn w" data-a="rsgo"'+(rsPick.size?'':' disabled')+'>Сохранить копию и стереть</button>')}
 
@@ -1710,7 +1719,7 @@ const bkList=()=>{try{return JSON.parse(localStorage.getItem('routine-bk')||'[]'
 (function(){try{const L=bkList();if(!L.length||L[0].d!==TODAY){L.unshift({d:TODAY,t:Date.now(),data:JSON.stringify(st)});localStorage.setItem('routine-bk',JSON.stringify(L.slice(0,7)))}}catch(e){}})();
 moneySync();gradesMig();shopMig();render(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-cloudStart().then(wipeOnce).then(repPull);
+cloudStart().then(wipeOnce).then(fillMoney).then(repPull);
 function localRem(){let F={};try{F=JSON.parse(localStorage.getItem('rutina-fired')||'{}')}catch(e){}const now=Date.now();let ch=0;
  remindersAhead().forEach(r=>{if(r.at<=now&&r.at>now-180000&&!F[r.id]){F[r.id]=now;ch=1;toast(r.t+': '+r.b);buzz([20,60,20]);if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(r.t,{body:r.b,tag:r.id})).catch(()=>{})}});
  if(ch){Object.keys(F).forEach(k=>{if(now-F[k]>3*86400000)delete F[k]});try{localStorage.setItem('rutina-fired',JSON.stringify(F))}catch(e){}}}
