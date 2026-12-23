@@ -1,8 +1,8 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v97-son';
+const CACHE = 'rutina-v100-novyi';
 const ROOT = new URL('./', self.location.href);
 const SHELL = new URL('index.html', ROOT).href;
-const CORE = ['./media/cosmos-spectrum.webp', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CORE = ['./', './index.html', './plan.json', './fonts/golos-cyrillic.woff2', './fonts/golos-latin.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -16,6 +16,14 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && (url.hostname === 'soundcloud.com' || url.hostname.endsWith('.soundcloud.com') || url.hostname.endsWith('.sndcdn.com'))) return;
   // Отчёты за смены всегда свежие: мимо кэша.
   if (url.origin === ROOT.origin && url.pathname.endsWith('/shifts.json')) return;
+  // План (меню, покупки, зал) сначала из сети, без интернета из кэша.
+  if (url.origin === ROOT.origin && url.pathname.endsWith('/plan.json')) {
+    e.respondWith(fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./plan.json', copy)); }
+      return r;
+    }).catch(async () => (await caches.match('./plan.json', { cacheName: CACHE })) || Response.error()));
+    return;
+  }
   // Только главная страница может обновлять офлайн-копию приложения.
   const isShell = url.origin === ROOT.origin &&
     (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname);
