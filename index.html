@@ -611,7 +611,7 @@ function shiftPay(k){const s=S()[k];if(s==null)return 0;if(ordAny(ordTot(k)))ret
 function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!ordAny(ordTot(k)))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
 
 /* ===== деньги ===== */
-const REG=()=>Array.isArray(st.cash.reg)&&st.cash.reg.length?st.cash.reg:REGDEF;
+const REG=()=>Array.isArray(st.cash.reg)&&(st.cash.reg.length||st.cash.clean)?st.cash.reg:REGDEF;
 const CASH0='2026-12-15';const cashWait=()=>TODAY<CASH0;
 function moneySync(){let ch=false;
  if(!st.mig.includes('cash-reset-0115')){st.cashArchive={at:Date.now(),cash:st.cash,spend:st.spend};st.spend=[];st.cash={start:0,at:parse(CASH0).getTime(),reserve:0,inc:[],fix:[],reg:Array.isArray(st.cash&&st.cash.reg)?st.cash.reg:undefined};st.mig.push('cash-reset-0115');ch=true}
@@ -1281,17 +1281,40 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'musicadd':document.getElementById('music-files').click();return;
  case 'musicclear':MUSIC.clear().then(()=>settings());return;
  case 'sok':{if(!onSave)return closeSheet();const r=onSave();if(typeof r==='string'){const f=document.getElementById(r);if(f){f.style.borderColor='var(--bad)';f.focus()}buzz([20,40,20]);return}closeSheet();buzz(8);break}
- case 'export':{const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='rutina-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();return}
+ case 'export':saveCopy();return;
+ case 'rsopen':rsPick=new Set();resetSheet();return;
+ case 'rspick':rsPick.has(D.v)?rsPick.delete(D.v):rsPick.add(D.v);resetSheet();buzz(5);return;
+ case 'rsgo':{if(!rsPick.size)return;if(!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно стереть?';return}
+  const data=JSON.stringify(st);try{localStorage.setItem(RSK,JSON.stringify([{t:Date.now(),data}].concat(rsList()).slice(0,3)));if(rsList()[0].data!==data)throw 0}catch(e){toast('Копия не сохранилась, ничего не стёр');return}
+  if(!window.claude)saveCopy();resetData([...rsPick]);closeSheet();undoToast('Стёр. Копия — в настройках',data);render();return}
+ case 'rsback':{const b=rsList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));trMemo={};moneySync();save();closeSheet();undoToast('Данные до очистки вернулись',sn);render();return}
  case 'ckjoin':{const k=(val('f-key')||'').replace(/\s/g,'').toLowerCase();if(k.length<18)return;cloudKey=k;try{localStorage.setItem('rutina-key',k)}catch(_){}closeSheet();toast('Подключаю…');st._upd=0;await cloudStart();toast(cloudState==='on'?'Синхронизация включена':'Не получилось подключиться');break}
  default:return}
  render()});
 document.addEventListener('input',e=>{if(e.target.id==='spq'){spQ=e.target.value;const l=document.getElementById('splist');if(l)l.innerHTML=spRows();return}if(e.target.id==='evq'){evDraft=e.target.value;const p=document.getElementById('evprev');if(p)p.innerHTML=evPrevTxt(evDraft)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
+/* ===== начать заново: копия всех данных, потом очистка только выбранных разделов ===== */
+const RESETS=[['money','Деньги','остаток, траты, платежи, покупки, цели, сетап'],['work','Смены','календарь смен и заказы'],['cal','События','то, что сам добавил в календарь'],['body','Еда, сон, спорт','дни, вода, вес, тренировки, привычки'],['study','Учёба','оценки и дедлайны, пары останутся']];
+const RSK='routine-before-reset';
+const rsList=()=>{try{const L=JSON.parse(localStorage.getItem(RSK)||'[]');return Array.isArray(L)?L:[]}catch(e){return []}};
+/* старые переносы не должны вернуть стёртые цифры */
+const MIGS=['cash-reset-0115','cash-start-1215','kaspi-2012','kaspi-2012b','kaspi-2012c','kaspi-2012d','kaspi-2012e','kaspi-2012f','rent-45k','bal-35732','gym-1220','buy-2012','buy-2012b','buy-2012c','gr-1512','shop-1512b','sh-ev'];
+function resetData(g){const has=x=>g.includes(x);
+ if(has('money')){st.cash={start:0,at:Date.now(),reserve:0,inc:[],fix:[],reg:[],clean:1};st.spend=[];st.buy={items:[]};st.goals=[];st.setup={};delete st.cashArchive}
+ if(has('work')){st.work.shifts={};st.work.times={};st.orders={}}
+ if(has('cal'))st.events=[];
+ if(has('body')){st.days={};st.weights={};st.train={done:{},ex:{}};st.habits=[];['med','hw','plan','fxd'].forEach(k=>delete st[k])}
+ if(has('study')){st.grades={upd:TODAY,list:[]};st.dl=[]}
+ MIGS.forEach(m=>{if(!st.mig.includes(m))st.mig.push(m)});trMemo={};moneySync();save()}
+function saveCopy(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='rutina-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove()}
+let rsPick=new Set();
+function resetSheet(){sheet('Начать заново','<div class="sm mu">Выбери, что стереть. Перед очисткой сайт сохранит копию всех данных, её можно вернуть в настройках.</div>'+RESETS.map(x=>'<div class="li"><span class="tx">'+x[1]+'<small>'+x[2]+'</small></span><button class="chip" data-a="rspick" data-v="'+x[0]+'" aria-label="Стереть: '+x[1]+'" aria-pressed="'+rsPick.has(x[0])+'">'+(rsPick.has(x[0])?'Стереть':'Оставить')+'</button></div>').join('')+'<button class="btn w" data-a="rsgo"'+(rsPick.size?'':' disabled')+'>Сохранить копию и стереть</button>')}
+
 function settings(){const where=window.claude?'В Claude данные синхронизируются сами':cloudKey?'Облако: '+(cloudState==='on'?'включено':cloudState==='err'?'ошибка связи':'подключаю'):'Данные только на этом устройстве';
  sheet('Настройки','<label>Фон</label><div class="chips" style="margin-bottom:6px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div>'+(bgMode==='edit'?'<div class="sm mu" style="margin:6px 0 8px">Космоэдит: 7 сцен, серебро, чёрный, фиолетовый и тёплые акценты.</div><div class="sm mu" id="edit-quality-status" aria-live="polite">'+EDIT.status()+'</div><div class="chips">'+[['mobile','Full HD'],['4k','4K']].map(([v,t])=>'<button type="button" class="chip" data-a="editquality" data-v="'+v+'" aria-pressed="'+(EDIT.quality()===v)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="card" style="margin:0"><div class="b">'+where+'</div>'+(cloudKey?'<div class="sm mu" style="margin-top:6px;word-break:break-all">Ключ: '+esc(cloudKey)+'</div>':'')+'</div>'
  +(streamSelected?SCMUSIC.html():MUSIC.html())
  +'<label>Ночной режим</label><div class="chips">'+[['auto','Сам с 22 до 7'],['on','Всегда'],['off','Выключен']].map(x=>'<button class="chip" data-a="night" data-v="'+x[0]+'" aria-pressed="'+(UI().night===x[0])+'">'+x[1]+'</button>').join('')+'</div><button class="btn w gh" data-a="medals">Медали и серии</button>'+(!window.claude&&'Notification' in window&&Notification.permission!=='granted'?'<button class="btn w gh" data-a="notif">Разрешить уведомления</button>':'')+'<button class="btn w gh" data-a="weeksum" data-o="0">Итог этой недели</button><button class="btn w gh" data-a="weeksum" data-o="1">Итог прошлой недели</button>'+(CLOUD_OK&&!cloudKey?'<button class="btn w" data-a="ckcreate">Включить облако</button>':'')+(CLOUD_OK?'<label for="f-key">'+(cloudKey?'Другой ключ':'Ключ с другого устройства')+'</label><input id="f-key" placeholder="ключ синхронизации" autocomplete="off"><button class="btn w gh" data-a="ckjoin">Подключить ключ</button>':'')
- +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+'<div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
+ +(bkList().length?'<label>Вернуть данные на начало дня</label><div class="chips">'+bkList().map((b,i)=>'<button class="chip" data-a="bkres" data-i="'+i+'">'+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'</div><div class="sm mu2">Если что-то случайно удалил: выбери день — данные вернутся к тому, что было при первом открытии сайта в этот день. Текущее состояние можно будет вернуть кнопкой «Вернуть».</div>':'')+(window.claude?'':'<button class="btn w gh" data-a="export">Скачать резервную копию</button>')+rsList().map((b,i)=>'<button class="btn w gh" data-a="rsback" data-i="'+i+'">Вернуть данные до очистки '+shortDate(iso(new Date(b.t)))+', '+new Date(b.t).toTimeString().slice(0,5)+'</button>').join('')+'<button class="btn w gh" data-a="rsopen">Начать заново</button><div class="sm mu2">Смены, траты, заказы и всё остальное перенесены со старого сайта.</div>')}
 
 /* ===== фон: 5 вариантов, выбор в настройках ===== */
 const BGS=[['hole','Чёрная дыра'],['photo','Фото: поток'],['trails','Звёздный след'],['galaxy','Галактика'],['eclipse','Затмение'],['edit','Космоэдит · Spectrum']];
