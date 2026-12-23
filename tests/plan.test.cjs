@@ -33,3 +33,8 @@ test('смены: только количества', () => {
     assert.ok(x.rev > 0 && x.items.every(i => ['vit', 'in', 'b', 'bx', 'zb', 'el'].includes(i.t) && i.q >= 0));
   }
 });
+test('в открытых файлах нет личных данных', () => {
+  const page = read('index.html');
+  assert.doesNotMatch(page, /WKG|ORD_NAME|WPRE|amt:\d{4,}|base:\d|dad-debt/);
+  assert.doesNotMatch(read('plan.json'), /возраст|\d+ лет|долг|курса/i);
+});
