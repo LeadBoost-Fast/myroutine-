@@ -1189,8 +1189,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'lift':{const n=D.n,L=liftOf(n),l=L[L.length-1],today=(LIFT()[n]||[]).find(x=>x.d===TODAY),pl=(WO[exCode(n)].ex.find(e=>e[0]===n)||[])[1]||'',ns=(/^(\d+)/.exec(pl)||[])[1]||3;
   sheet(esc(n),'<div class="sm mu">План: '+esc(pl)+(l?' · прошлый раз '+fw(l.w)+' кг × '+l.r:'')+'</div><div class="g2"><div><label for="f-w">Вес, кг</label><input id="f-w" class="huge" inputmode="decimal" value="'+(today?fw(today.w):l?fw(l.w):'')+'"></div><div><label for="f-r">Повторы</label><input id="f-r" class="huge" inputmode="numeric" value="'+(today?today.r:l?l.r:'')+'"></div></div><div><label for="f-s">Подходов</label><input id="f-s" inputmode="numeric" value="'+(today?today.s:ns)+'"></div><div class="sm mu2">Пиши рабочий вес последнего подхода. Одна запись на упражнение в день — повторная заменит её.</div>','Сохранить',()=>{const w=num(val('f-w')),r=Math.round(num(val('f-r'))),s=Math.max(1,Math.round(num(val('f-s')))||1);if(!(w>=0&&w<1000))return 'f-w';if(!(r>0&&r<100))return 'f-r';
    const A=LIFT()[n]=(LIFT()[n]||[]).filter(x=>x.d!==TODAY);const best=A.length?Math.max(...A.map(e1)):0;A.push({d:TODAY,w:Math.round(w*10)/10,r,s});if(TODAY>=GYM&&!st.train.done[TODAY])st.train.done[TODAY]=exCode(n);save();toast(best&&e1({w,r})>best?'Новый рекорд: '+fw(w)+' кг × '+r:'Записано: '+fw(w)+' кг × '+r)});return}
- case 'undo':{if(undoSnap){apply(JSON.parse(undoSnap));trMemo={};save();undoSnap=null;const u=document.getElementById('undo');if(u)u.classList.remove('on');toast('Вернул');render()}return}
- case 'bkres':{const b=bkList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));st.mig=st.mig||[];trMemo={};moneySync();gradesMig();shopMig();save();closeSheet();undoToast('Данные на '+shortDate(b.d)+' восстановлены',sn);render();return}
+ case 'undo':{if(undoSnap){const wd=st.mig.includes('wipe-2312');apply(JSON.parse(undoSnap));if(wd&&!st.mig.includes('wipe-2312'))st.mig.push('wipe-2312');trMemo={};save();undoSnap=null;const u=document.getElementById('undo');if(u)u.classList.remove('on');toast('Вернул');render()}return}
+ case 'bkres':{const b=bkList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));st.mig=st.mig||[];if(!st.mig.includes('wipe-2312'))st.mig.push('wipe-2312');trMemo={};moneySync();gradesMig();shopMig();save();closeSheet();undoToast('Данные на '+shortDate(b.d)+' восстановлены',sn);render();return}
  case 'evt':{const inc=D.t==='i',L=inc?st.cash.inc:st.cash.fix,x=L.find(y=>String(y.id)===D.id);if(!x)return;
   sheet(esc(x.n),'<div class="g2"><div><label for="f-v">Сумма</label><input id="f-v" inputmode="numeric" value="'+(inc?salaryEst(x):x.amt)+'"></div><div><label for="f-d">Дата</label><input id="f-d" type="date" value="'+x.d+'"></div></div>'
    +'<button class="btn w gh" data-a="evdone" data-t="'+D.t+'" data-id="'+esc(x.id)+'">'+(inc?'Пришло':'Оплатил')+'</button>'
@@ -1285,28 +1285,36 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'rsopen':rsPick=new Set();resetSheet();return;
  case 'rspick':rsPick.has(D.v)?rsPick.delete(D.v):rsPick.add(D.v);resetSheet();buzz(5);return;
  case 'rsgo':{if(!rsPick.size)return;if(!a.dataset.sure){a.dataset.sure=1;a.textContent='Точно стереть?';return}
-  const data=JSON.stringify(st);try{localStorage.setItem(RSK,JSON.stringify([{t:Date.now(),data}].concat(rsList()).slice(0,3)));if(rsList()[0].data!==data)throw 0}catch(e){toast('Копия не сохранилась, ничего не стёр');return}
+  const data=keepCopy();if(!data){toast('Копия не сохранилась, ничего не стёр');return}
   if(!window.claude)saveCopy();resetData([...rsPick]);closeSheet();undoToast('Стёр. Копия — в настройках',data);render();return}
- case 'rsback':{const b=rsList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));trMemo={};moneySync();save();closeSheet();undoToast('Данные до очистки вернулись',sn);render();return}
+ case 'rsback':{const b=rsList()[+D.i];if(!b)return;const sn=JSON.stringify(st);apply(JSON.parse(b.data));if(!st.mig.includes('wipe-2312'))st.mig.push('wipe-2312');trMemo={};moneySync();save();closeSheet();undoToast('Данные до очистки вернулись',sn);render();return}
  case 'ckjoin':{const k=(val('f-key')||'').replace(/\s/g,'').toLowerCase();if(k.length<18)return;cloudKey=k;try{localStorage.setItem('rutina-key',k)}catch(_){}closeSheet();toast('Подключаю…');st._upd=0;await cloudStart();toast(cloudState==='on'?'Синхронизация включена':'Не получилось подключиться');break}
  default:return}
  render()});
 document.addEventListener('input',e=>{if(e.target.id==='spq'){spQ=e.target.value;const l=document.getElementById('splist');if(l)l.innerHTML=spRows();return}if(e.target.id==='evq'){evDraft=e.target.value;const p=document.getElementById('evprev');if(p)p.innerHTML=evPrevTxt(evDraft)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='evq'){e.preventDefault();$('[data-a="evadd"]').click();return}if(e.key==='Enter'&&e.target.id==='f-cat'){e.preventDefault();$('[data-a="catok"]').click();return}if(e.key==='Enter'&&$('#sheet').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#sheet [data-a="sok"]');b&&b.click()}if(e.key==='Escape')closeSheet()});
 /* ===== начать заново: копия всех данных, потом очистка только выбранных разделов ===== */
-const RESETS=[['money','Деньги','остаток, траты, платежи, покупки, цели, сетап'],['work','Смены','календарь смен и заказы'],['cal','События','то, что сам добавил в календарь'],['body','Еда, сон, спорт','дни, вода, вес, тренировки, привычки'],['study','Учёба','оценки и дедлайны, пары останутся']];
+const RESETS=[['money','Деньги','остаток, траты, платежи, покупки, цели; полученные зарплаты останутся'],['work','Смены','календарь смен и заказы'],['cal','События','то, что сам добавил в календарь'],['body','Еда, сон, спорт','дни, вода, вес, тренировки, привычки'],['study','Учёба','оценки и дедлайны, пары останутся']];
 const RSK='routine-before-reset';
 const rsList=()=>{try{const L=JSON.parse(localStorage.getItem(RSK)||'[]');return Array.isArray(L)?L:[]}catch(e){return []}};
 /* старые переносы не должны вернуть стёртые цифры */
 const MIGS=['cash-reset-0115','cash-start-1215','kaspi-2012','kaspi-2012b','kaspi-2012c','kaspi-2012d','kaspi-2012e','kaspi-2012f','rent-45k','bal-35732','gym-1220','buy-2012','buy-2012b','buy-2012c','gr-1512','shop-1512b','sh-ev'];
 function resetData(g){const has=x=>g.includes(x);
- if(has('money')){st.cash={start:0,at:Date.now(),reserve:0,inc:[],fix:[],reg:[],clean:1};st.spend=[];st.buy={items:[]};st.goals=[];st.setup={};delete st.cashArchive}
+ if(has('money')){/* полученные зарплаты остаются в истории, но в остаток не входят */
+  const old=st.cashArchive&&st.cashArchive.cash&&Array.isArray(st.cashArchive.cash.inc)?st.cashArchive.cash.inc:[],now=Date.now(),
+   pay=st.cash.inc.concat(old).filter(x=>x&&x.salary&&x.got&&x.d).filter((x,i,L)=>L.findIndex(y=>y.d.slice(0,7)===x.d.slice(0,7))===i).map(x=>Object.assign({},x,{gotAt:Math.min(x.gotAt||0,now)}));
+  st.cash={start:0,at:now,reserve:0,inc:pay,fix:[],reg:[],clean:1};st.spend=[];st.buy={items:[]};st.goals=[];st.setup={};delete st.cashArchive}
  if(has('work')){st.work.shifts={};st.work.times={};st.orders={}}
  if(has('cal'))st.events=[];
  if(has('body')){st.days={};st.weights={};st.train={done:{},ex:{}};st.habits=[];['med','hw','plan','fxd'].forEach(k=>delete st[k])}
  if(has('study')){st.grades={upd:TODAY,list:[]};st.dl=[]}
  MIGS.forEach(m=>{if(!st.mig.includes(m))st.mig.push(m)});trMemo={};moneySync();save()}
 function saveCopy(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='rutina-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove()}
+function keepCopy(){const data=JSON.stringify(st);try{localStorage.setItem(RSK,JSON.stringify([{t:Date.now(),data}].concat(rsList()).slice(0,3)));return rsList()[0].data===data?data:null}catch(e){return null}}
+/* 23.12.2026, по просьбе: один раз стереть всё, кроме смен и полученных зарплат. Сначала копия; если уже очищали кнопкой или облако не ответило — не трогаем */
+function wipeOnce(){if(window.claude||st.mig.includes('wipe-2312')||(cloudKey&&cloudState!=='on'))return;
+ if(!rsList().length){const data=keepCopy();if(!data)return;resetData(['money','cal','body','study']);undoToast('Стёр всё, кроме смен и зарплат. Копия — в настройках',data)}
+ st.mig.push('wipe-2312');save();render()}
 let rsPick=new Set();
 function resetSheet(){sheet('Начать заново','<div class="sm mu">Выбери, что стереть. Перед очисткой сайт сохранит копию всех данных, её можно вернуть в настройках.</div>'+RESETS.map(x=>'<div class="li"><span class="tx">'+x[1]+'<small>'+x[2]+'</small></span><button class="chip" data-a="rspick" data-v="'+x[0]+'" aria-label="Стереть: '+x[1]+'" aria-pressed="'+rsPick.has(x[0])+'">'+(rsPick.has(x[0])?'Стереть':'Оставить')+'</button></div>').join('')+'<button class="btn w" data-a="rsgo"'+(rsPick.size?'':' disabled')+'>Сохранить копию и стереть</button>')}
 
@@ -1689,7 +1697,7 @@ const bkList=()=>{try{return JSON.parse(localStorage.getItem('routine-bk')||'[]'
 (function(){try{const L=bkList();if(!L.length||L[0].d!==TODAY){L.unshift({d:TODAY,t:Date.now(),data:JSON.stringify(st)});localStorage.setItem('routine-bk',JSON.stringify(L.slice(0,7)))}}catch(e){}})();
 moneySync();gradesMig();shopMig();render(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-cloudStart().then(repPull);
+cloudStart().then(wipeOnce).then(repPull);
 function localRem(){let F={};try{F=JSON.parse(localStorage.getItem('rutina-fired')||'{}')}catch(e){}const now=Date.now();let ch=0;
  remindersAhead().forEach(r=>{if(r.at<=now&&r.at>now-180000&&!F[r.id]){F[r.id]=now;ch=1;toast(r.t+': '+r.b);buzz([20,60,20]);if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(r.t,{body:r.b,tag:r.id})).catch(()=>{})}});
  if(ch){Object.keys(F).forEach(k=>{if(now-F[k]>3*86400000)delete F[k]});try{localStorage.setItem('rutina-fired',JSON.stringify(F))}catch(e){}}}
