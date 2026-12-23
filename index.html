@@ -119,6 +119,120 @@ input::-webkit-inner-spin-button{-webkit-appearance:none}
 .cal button.sf{background:#232a36}.cal button.td{box-shadow:inset 0 0 0 1.5px var(--mu)}.cal button.on{background:var(--main);color:#17141d}
 .cal button small{font-size:11px;line-height:1;height:11px;color:var(--mu)}.cal button.on small{color:#4b4458}
 .cal i{display:flex;gap:3px;height:6px}.cal em{width:5px;height:5px;border-radius:50%;background:var(--c)}
+/* календарь на главном: вид из прошлой версии сайта */
+.oc{--mu:#dad7e0;--mu2:#bcb8c3;border:1px solid #d5bee741;border-radius:22px;background:linear-gradient(146deg,#e0ccfa1b,transparent 52%),linear-gradient(160deg,#19171d,#0a090d);box-shadow:inset 0 1px 0 #f1e8fe20;padding:10px;margin-bottom:28px;overflow:hidden}
+.oc.w{padding-right:0}.oc.w .pr{padding-right:10px}
+.oc .evc svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;margin-top:2px;margin:0}
+.oc .evc{display:inline-flex;align-items:center;gap:6px;height:32px;border-left-width:3px}
+.oc .wgw{display:flex;position:relative}
+.oc .wgt{position:relative;flex:none;width:26px}
+.oc .wgt span{position:absolute;left:0;color:var(--mu2);transform:translateY(-6px);font-variant-numeric:tabular-nums;font-size:11px}
+.oc .wgs{display:flex;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;min-width:0;overflow:visible;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;padding-right:10px}
+.oc .wgs::-webkit-scrollbar{display:none}
+.oc .wgc{transition:background .3s;border-radius:10px;scroll-snap-align:start;flex:0 0 calc((100% - 12px)/3.7);min-width:78px}
+.oc .wgc.on{background:rgba(255,255,255,.06)}
+.oc .wgh{display:flex;flex-direction:column;align-items:center;width:100%;padding:1px 0;border-radius:10px;height:48px}
+.oc .wgh small{color:var(--mu);font-size:12px}
+.oc .wgh b{line-height:1.1;font-variant-numeric:tabular-nums;font-size:19px}
+.oc .wgh i{font-style:normal;color:var(--mu2);font-size:9px;letter-spacing:1px;line-height:1}
+.oc .wgh.td b{background:rgba(255,255,255,.9);color:#000;text-shadow:none;padding:0 5px;border-radius:7px}
+.oc .wgb{position:relative;border-top:1px solid rgba(255,255,255,.1);background:repeating-linear-gradient(180deg,transparent 0,transparent 33px,rgba(255,255,255,.07) 33px,rgba(255,255,255,.07) 34px)}
+.oc .wge{position:absolute;text-align:left;overflow:hidden;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-left:3px solid rgba(255,255,255,.85);left:1px;right:1px;padding:3px 5px;border-radius:8px;border-left-width:3px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.oc .wge b{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;font-weight:600;overflow-wrap:anywhere;hyphens:manual;font-size:12px;line-height:1.2;-webkit-line-clamp:3}
+.oc .wge small{display:block;color:var(--mu);font-size:10.5px}
+.oc .wge.k-work,.oc .lgd .t-work i{background:linear-gradient(180deg,#fff,#d9d9de);color:#000;text-shadow:none;border:1px solid #fff;border-left:3px solid #fff}
+.oc .wge.k-ev,.oc .wgx.t-ev,.oc .lgd .t-ev i{background:rgba(255,255,255,.05);color:#fff;border:1.5px solid rgba(255,255,255,.8);border-left:3px solid rgba(255,255,255,.8)}
+.oc .wge.k-sport,.oc .wgx.t-sport,.oc .lgd .t-sport i{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(255,255,255,.05) 1px 5px);color:#fff;border:1px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.7)}
+.oc .wge.dim{opacity:.5}
+.oc .wgn{position:absolute;left:-3px;right:0;height:2px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px;pointer-events:none}
+.oc .wgn::before{content:'';position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff}
+.oc .wge.dn,.oc .wgx.dn{text-decoration:line-through;opacity:.35}
+.oc .evc.dn{opacity:.45;text-decoration:line-through}
+.oc .cseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+.oc .cseg button{height:30px;border-radius:10px;font-size:13.5px;color:var(--mu);transition:background .25s,color .25s}
+.oc .cseg button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#000;text-shadow:none;font-weight:600}
+.oc .dstrip{display:flex;align-items:center;gap:2px;margin:0 -4px 10px}
+.oc .ds{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:14px;transition:background .25s,transform .2s}
+.oc .ds small{font-size:10.5px;color:var(--mu)}
+.oc .ds b{font-size:17px;line-height:1.2}
+.oc .ds i{display:flex;gap:3px;height:5px}
+.oc .ds em{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.45)}
+.oc .ds em.shf{background:#fff;width:9px;border-radius:2px}
+.oc .ds.on{background:rgba(255,255,255,.92);color:#000;text-shadow:none}
+.oc .ds.on small{color:rgba(0,0,0,.55)}
+.oc .ds.on em{background:rgba(0,0,0,.45)}
+.oc .ds.on em.shf{background:#000}
+.oc .ds.td:not(.on) b{text-decoration:underline;text-underline-offset:3px}
+.oc .agl{position:relative;display:flex;flex-direction:column}
+.oc .agl::before{content:"";position:absolute;left:61px;top:14px;bottom:14px;width:1px;background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.2) 10%,rgba(255,255,255,.2) 90%,rgba(255,255,255,.05))}
+.oc .ag{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:7px 4px 7px 0;color:inherit;border-radius:14px;transition:background .2s,opacity .3s}
+.oc .ag .t{width:44px;flex:none;text-align:right;font-size:13.5px;padding-top:4px;color:rgba(255,255,255,.85)}
+.oc .ag .t small{display:block;font-size:11px;color:var(--mu2)}
+.oc .ag .dot{position:relative;z-index:1;width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(18,18,22,.85);border:1px solid rgba(255,255,255,.22)}
+.oc .ag .dot svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.8}
+.oc .ag .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.3;padding-top:3px}
+.oc .ag .tx small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.oc .ag.dim .tx{font-size:13px;color:var(--mu)}
+.oc .ag.dim .dot{width:26px;height:10px;border:0;background:none}
+.oc .ag.dim .dot svg{width:8px;height:8px;fill:rgba(255,255,255,.5);stroke:none}
+.oc .ag.past{opacity:.42}
+.oc .ag.dn .tx{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.oc .ag.chk .dot{border:1.5px solid rgba(255,255,255,.45)}
+.oc .ag.chk.dn .dot{background:#fff;border-color:#fff}
+.oc .ag.chk.dn .dot svg{stroke:#000;stroke-width:3}
+.oc .ag.cur{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.oc .ag.cur .dot{background:#fff;border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.5)}
+.oc .ag.cur .dot svg{stroke:#000}
+.oc .ag.k-work .dot,.oc .ag.k-study .dot,.oc .ag.k-ev .dot,.oc .ag.k-pot .dot,.oc .ag.k-bag .dot,.oc .ag.k-sport .dot,.oc .ag.k-money .dot{border-color:rgba(255,255,255,.6)}
+.oc .ag.k-work .tx,.oc .ag.k-study .tx,.oc .ag.k-ev .tx,.oc .ag.k-sport .tx{font-weight:600}
+.oc .agnow{position:relative;height:16px;margin:2px 0}
+.oc .agnow::before{content:"";position:absolute;left:54px;right:4px;top:8px;height:1.5px;background:#fff;box-shadow:0 0 8px #fff;border-radius:1px}
+.oc .agnow::after{content:"";position:absolute;left:57px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.oc .agnow span{position:absolute;left:0;width:44px;text-align:right;top:0;font-size:11.5px;font-weight:700}
+.oc .wga{display:flex;flex-direction:column;overflow:hidden;height:68px;gap:5px;padding:3px 2px}
+.oc .wgx{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;display:flex;align-items:center;gap:5px;height:28px;line-height:1;font-weight:650;border-radius:9px;border:1px solid rgba(255,255,255,.18);border-left-width:3px;background:rgba(255,255,255,.1);padding:0 5px 0 6px;font-size:12.5px;letter-spacing:-.1px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.oc .wgx.cr{border-style:dashed}
+.oc .wgx.more{text-align:center;justify-content:center;background:none;border:0;color:var(--mu);font-size:12px}
+.oc .evc small.cr{font-size:11px;color:var(--mu);margin-left:2px}
+.oc .wge.nr{padding:2px 2px}
+.oc .wge.nr b{overflow:hidden;text-overflow:clip;display:block;writing-mode:vertical-rl;white-space:nowrap;line-height:1.1;margin:2px auto 0;font-size:11.5px}
+.oc .wge.dim b{font-weight:500}
+.oc .wgx svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.oc .wgx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc .wgx.t-money,.oc .lgd .t-money i,.oc .wge.k-money{background:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 2px,rgba(255,255,255,.07) 2px 7px);color:#fff;border:1px solid rgba(255,255,255,.6);border-left:3px solid rgba(255,255,255,.95)}
+.oc .wgx.t-bag,.oc .lgd .t-bag i,.oc .wge.k-bag{background:rgba(255,255,255,.04);color:rgba(255,255,255,.82);border:1.5px dashed rgba(255,255,255,.42);border-left:3px dashed rgba(255,255,255,.55)}
+.oc .wgx.t-pot,.oc .lgd .t-pot i,.oc .wge.k-pot{background:radial-gradient(rgba(255,255,255,.32) 1px,transparent 1.4px) 0 0/6px 6px,rgba(255,255,255,.03);color:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.28);border-left:3px dotted rgba(255,255,255,.55)}
+.oc .wgx.t-study,.oc .wge.k-study,.oc .lgd .t-study i{background:repeating-linear-gradient(0deg,rgba(255,255,255,.26) 0 1px,rgba(255,255,255,.1) 1px 4px);color:#fff;border:1px solid rgba(255,255,255,.6);border-left:3px solid rgba(255,255,255,.95)}
+.oc .lgd{display:flex;flex-wrap:wrap;gap:4px 12px;padding:10px 10px 2px 0;font-size:11.5px;color:var(--mu)}
+.oc .lgd span{display:flex;align-items:center;gap:5px}
+.oc .lgd i{width:14px;height:10px;border-radius:3px;border-width:1px!important}
+.oc .evc.t-money{border-left-color:#bff0cf}
+.oc .wgx.t-work{background:linear-gradient(180deg,#fff,#d9d9de);color:#000;text-shadow:none;border:1px solid #fff;border-left:3px solid #fff;box-shadow:0 0 16px -4px rgba(255,255,255,.55)}
+.oc .wge.k-work b{color:#000}
+.oc .wge.k-work small{color:rgba(0,0,0,.6)}
+.oc .wge.k-work.dim{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-left:3px solid rgba(255,255,255,.5);opacity:1}
+.oc .wge.k-work.dim b{color:rgba(255,255,255,.8)}
+.oc .wge.ct{border-top-left-radius:3px;border-top-right-radius:3px}
+.oc .wge.k-work:not(.dim){box-shadow:0 0 16px -4px rgba(255,255,255,.55)}
+.oc .cseg button{height:40px;text-align:center;font-size:15px}
+.oc .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.oc .hdr b{font-weight:600}
+.oc .hdr .ib,.oc .dstrip .ib{color:var(--tx)}.oc .dstrip .ib{width:26px}
+.oc .hdr .ttl{min-height:44px;flex:1;text-align:center}
+.oc .wgb{background:repeating-linear-gradient(180deg,transparent 0,transparent 25px,rgba(255,255,255,.07) 25px,rgba(255,255,255,.07) 26px)}.oc .wge b{font-size:11.5px;letter-spacing:-.2px}.oc .wge.k-work.dim small{color:rgba(255,255,255,.7)}
+.oc .wge.lo b{display:block;white-space:nowrap;text-overflow:ellipsis}
+.oc .wgh{text-align:center}.oc .wgh b,.oc .ds b{font-weight:650}
+.oc .wge small,.oc .wgt span{font-size:11px}
+.oc .ds{min-height:52px}
+.oc .ag .dot svg{width:14px;height:14px;stroke:#fff;stroke-width:1.8}.oc .ag.cur .dot svg,.oc .ag.chk.dn .dot svg{stroke:#000}.oc .ag.chk.dn .dot svg{stroke-width:3}
+.oc .ag.dim .dot svg{width:8px;height:8px}
+.oc .ag .r2{color:var(--mu);font-size:12px;padding-top:6px}
+.oc .evs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}.oc .evc{min-height:44px;height:auto;padding:0 13px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font-size:14px;text-align:left}
+.oc .evc.t-money{border-left-width:3px;border-left-color:#fff}
+.oc .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.oc .mg>span{font-size:12px;color:var(--mu2);padding-bottom:2px}
+.oc .mg button{height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:7px;font-size:16px;font-weight:500;border:1px solid transparent}
+.oc .mg button.sf{background:rgba(255,255,255,.09)}.oc .mg button.td{border-color:rgba(255,255,255,.7)}.oc .mg button.sel{outline:2px solid #fff;outline-offset:1px}
+.oc .mg .lgd{padding:0;gap:3px;flex-wrap:nowrap;justify-content:center}.oc .mg .lgd span{display:block}.oc .mg .lgd i{display:block;width:9px;height:9px}
+.oc button:active{opacity:.7}
 /* графики */
 .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;text-align:center;font-size:14px}
 .bars .bx{height:110px;display:flex;align-items:flex-end;border-bottom:1px solid var(--ln)}.bars .bx i{display:block;width:100%;background:var(--sleep);border-radius:6px 6px 0 0}
@@ -200,8 +314,7 @@ async function planPull(){try{const r=await fetch('plan.json',{cache:'no-store'}
 const GYM=()=>PLAN.gym.start;
 
 /* ===== состояние ===== */
-const WPRE={'2026-11-01':16600,'2026-11-03':19600,'2026-11-04':17200,'2026-11-07':16000,'2026-11-08':16000,'2026-11-10':14200,'2026-11-11':16000,'2026-11-12':25000,'2026-11-15':17200,'2026-11-16':18100,'2026-11-19':17500,'2026-11-20':19900,'2026-11-21':13900,'2026-11-23':0,'2026-11-24':0,'2026-11-27':0,'2026-11-28':0};
-const DEF=()=>({v:3,cur:'₸',budget:150000,work:{start:'20:00',end:'08:00',rate:0,goal:0,shifts:Object.assign({},WPRE)},weights:{},train:{done:{},ex:{}},cash:{start:0,at:Date.now(),reserve:0,inc:[],fix:[]},habits:[],cats:['Еда','Транспорт','Учёба','Подписки','Другое'],days:{},spend:[],dl:[],orders:{},mig:[]});
+const DEF=()=>({v:3,cur:'₸',budget:0,work:{start:'20:00',end:'08:00',rate:0,goal:0,shifts:{}},weights:{},train:{done:{},ex:{}},cash:{start:0,at:Date.now(),reserve:0,inc:[],fix:[]},habits:[],cats:['Еда','Транспорт','Учёба','Подписки','Другое'],days:{},spend:[],dl:[],orders:{},mig:[]});
 let st=DEF();
 function apply(o){const d=DEF();st=Object.assign(d,o||{});const D=DEF();
  if(!st.days||typeof st.days!=='object')st.days={};['spend','dl','cats'].forEach(k=>{if(!Array.isArray(st[k]))st[k]=D[k]});
@@ -261,8 +374,9 @@ function trainFor0(k){const D=st.train.done,G=PLAN.gym;if(D[k])return {code:D[k]
  return {code,w:WO[code],at,light:T==='G'?'полегче, и только если поспал днём 5 часов':''}}
 const phaseOf=k=>PLAN.gym.phases.find(p=>k>=p.from&&k<=p.to);
 /* ===== смены и заказы: в отчёт идут только количества ===== */
-const ORD_NAME='Нарлыбай Алинур',PAY_NEW='2026-12-13',PAY0={base:12000,zb:600,big:1800,b:300,el:600},PAY={base:12000,zb:600,big:1800,b:200,el:800};
-const payAt=k=>k>=PAY_NEW?PAY:PAY0;
+/* имя для отчёта и ставки лежат только в телефоне: st.priv, вводятся кодом в настройках */
+const PRIV=()=>st.priv&&typeof st.priv==='object'?st.priv:{};
+const payAt=k=>(Array.isArray(PRIV().pay)?PRIV().pay:[]).filter(p=>!p.from||p.from<=k).pop()||null;
 const OR=()=>st.orders;
 const ordNow=()=>nowMin()<12*60?addD(TODAY,-1):TODAY;
 function ordLabel(k){const a=parse(k),b=parse(addD(k,1)),p=d=>pad(d.getDate()),y=String(b.getFullYear()).slice(2);return a.getMonth()===b.getMonth()?p(a)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y:p(a)+'.'+pad(a.getMonth()+1)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y}
@@ -270,9 +384,9 @@ const ordType=s=>/(ёлк|елк|ель|нобилис)/i.test(s)?'el':/подп
 const ordList=k=>{const o=OR()[k];return o&&Array.isArray(o.items)?o.items:[]};
 function ordTot(k){let zb=0,b=0,el=0,big=0,vin=0,vit=0;ordList(k).forEach(x=>{const q=Math.max(0,x.q|0);if(x.t==='b'||x.t==='s')b+=q;else if(x.t==='el')el+=q;else{zb+=q;if(x.t==='in')vin+=q;else if(x.t==='vit')vit+=q;if(x.big)big+=Math.min(q,x.big|0)}});return {zb,b,el,big,vin,vit,bx:zb-vin-vit,n:ordList(k).filter(x=>x.n).length}}
 const ordAny=t=>t.zb+t.b+t.el;
-function ordPay(k){const t=ordTot(k),P=payAt(k);return P.base+P.zb*(t.zb-t.big)+P.big*t.big+P.b*t.b+P.el*t.el}
-function ordText(k){const t=ordTot(k);return ORD_NAME+'\nЕжедневный отчёт за '+ordLabel(k)+'\n\nВходная: '+t.vin+'\nВитрина: '+t.vit+'\nБанч: '+t.b+'\nБитрикс: '+t.bx+(t.el?'\nЁлка: '+t.el:'')+'\nОбщего: '+(t.zb+t.b+t.el)}
-function ordSync(k){const O=OR()[k];if(!O)return;const p=ordAny(ordTot(k))?ordPay(k):null;if(p==null)return;const s=S();if(s[k]==null||s[k]===0||s[k]===O.auto){s[k]=p;O.auto=p}}
+function ordPay(k){const t=ordTot(k),P=payAt(k);return !P?0:P.base+P.zb*(t.zb-t.big)+P.big*t.big+P.b*t.b+P.el*t.el}
+function ordText(k){const t=ordTot(k);return (PRIV().name?PRIV().name+'\n':'')+'Ежедневный отчёт за '+ordLabel(k)+'\n\nВходная: '+t.vin+'\nВитрина: '+t.vit+'\nБанч: '+t.b+'\nБитрикс: '+t.bx+(t.el?'\nЁлка: '+t.el:'')+'\nОбщего: '+(t.zb+t.b+t.el)}
+function ordSync(k){const O=OR()[k];if(!O)return;const p=payAt(k)&&ordAny(ordTot(k))?ordPay(k):null;if(p==null)return;const s=S();if(s[k]==null||s[k]===0||s[k]===O.auto){s[k]=p;O.auto=p}}
 function ordBump(k,t,d){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items;
  if(d>0){let g=L.find(x=>!x.n&&x.t===t&&!x.big);if(!g){g={id:Date.now()+Math.random(),n:null,t,q:0};L.push(g)}g.q++}
  else{const same=x=>(t==='b'?(x.t==='b'||x.t==='s'):x.t===t);let g=L.filter(x=>!x.n&&same(x)&&x.q>0).pop()||L.filter(x=>same(x)&&x.q>0).pop();if(!g)return;g.q--;if(g.q<=0)L.splice(L.indexOf(g),1)}
@@ -293,9 +407,9 @@ function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false
   if(S()[k]==null)S()[k]=0;ordSync(k);
   if(x.s&&x.e){if(x.s===st.work.start&&x.e===st.work.end)delete STM()[k];else STM()[k]={s:x.s,e:x.e}}});
  if(ch)save();return ch}
-function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:17000}
-function shiftPay(k){const s=S()[k];if(s==null)return 0;if(ordAny(ordTot(k)))return ordPay(k);return s>0?s:avgShift()}
-function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!ordAny(ordTot(k)))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
+function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+function shiftPay(k){const s=S()[k];if(s==null)return 0;if(payAt(k)&&ordAny(ordTot(k)))return ordPay(k);return s>0?s:avgShift()}
+function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!(payAt(k)&&ordAny(ordTot(k))))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
 /* ===== деньги ===== */
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
 function cash(){const C=st.cash,spent=st.spend.filter(s=>s.id>C.at&&!s.demo).reduce((a,s)=>a+s.amt,0),got=C.inc.filter(i=>i.got&&(i.gotAt||0)>C.at).reduce((a,i)=>a+i.amt,0),bal=C.start+got-spent;
@@ -357,7 +471,7 @@ function shMig(){if(!st.mig)st.mig=[];if(st.mig.includes('sh-ev'))return;st.mig.
 const RSK='routine-before-reset';
 const rsList=()=>{try{const L=JSON.parse(localStorage.getItem(RSK)||'[]');return Array.isArray(L)?L:[]}catch(e){return []}};
 /* старые переносы не должны вернуть стёртые цифры */
-const MIGS=['cash-reset-0115','cash-start-1215','kaspi-2012','kaspi-2012b','kaspi-2012c','kaspi-2012d','kaspi-2012e','kaspi-2012f','rent-45k','bal-35732','gym-1220','buy-2012','buy-2012b','buy-2012c','gr-1512','shop-1512b','sh-ev'];
+const MIGS=['cash-reset-0115','cash-start-1215','kaspi-2012','kaspi-2012b','kaspi-2012c','kaspi-2012d','kaspi-2012e','kaspi-2012f','gym-1220','buy-2012','buy-2012b','buy-2012c','gr-1512','shop-1512b','sh-ev'];
 function resetData(g){const has=x=>g.includes(x);
  if(has('money')){/* полученные зарплаты остаются в истории, но в остаток не входят */
   const old=st.cashArchive&&st.cashArchive.cash&&Array.isArray(st.cashArchive.cash.inc)?st.cashArchive.cash.inc:[],now=Date.now(),
@@ -373,23 +487,28 @@ function keepCopy(){const data=JSON.stringify(st);try{localStorage.setItem(RSK,J
 /* 23.12.2026, по просьбе: один раз стереть всё, кроме смен и полученных зарплат, и спрятать встроенные планы (st.blank).
    Сначала копия. Уже очищенные деньги (cash.clean) второй раз не трогаем: там могут быть новые записи. Облако не ответило — ждём следующего запуска */
 const wipeMarks=()=>['wipe-2312','blank-2312'].forEach(m=>{if(!st.mig.includes(m))st.mig.push(m)});
-function wipeOnce(){if(st.mig.includes('blank-2312')||(cloudKey&&cloudState!=='on'))return;salaryNov();
+function wipeOnce(){if(st.mig.includes('blank-2312')||(cloudKey&&cloudState!=='on'))return;
  const data=st.cash.clean?JSON.stringify(st):keepCopy();if(!data)return;
  if(!st.cash.clean)resetData(['money','cal','body','study']);
  trMemo={};wipeMarks();save();undoToast('Остались смены и зарплаты',data);render()}
-/* 23.12.2026: деньги заново, со слов владельца. Один раз и только на очищенном сайте; остаток, исправленный руками позже, не трогаем */
-function fillMoney(){if(!st.cash.clean||!st.mig.includes('blank-2312')||st.mig.includes('money-2312')||(cloudKey&&cloudState!=='on'))return;
- const C=st.cash,at=new Date('2026-12-23T19:05:00+05:00').getTime();
- if(C.at<at||!C.start){C.start=5681;C.at=at}
- if(!Array.isArray(C.reg))C.reg=[];
- [{id:'rent',n:'Аренда',amt:45000,ev:'m',day:10,auto:false,re:'Аренда'},{id:'tar',n:'Связь',amt:7000,ev:'m',day:7,auto:false,re:'Связь'},{id:'kv',n:'Квартплата',amt:4000,ev:'m',day:10,auto:false,re:'Квартплата'},{id:'claude',n:'Claude Pro',amt:11990,ev:'m',day:6,auto:true,re:'Claude'}].forEach(x=>{if(!C.reg.some(y=>y.id===x.id||y.n===x.n))C.reg.push(x)});
- if(!C.fix.some(f=>f.rk==='rent'&&f.d.slice(0,7)==='2027-01'))C.fix.push({id:'rent-2027-01-10',rk:'rent',n:'Аренда',amt:45000,d:'2027-01-10',paid:true,auto:false});
- if(!C.inc.some(i=>i.id==='dad-debt'))C.inc.push({id:'dad-debt',d:'2027-02-20',amt:160000,n:'Папа вернёт долг',got:false});
- st.mig.push('money-2312');moneySync();save();render()}
-/* 23.12.2026: режим, зал, меню и сетап составлены заново. Один раз снимаем st.blank и ставим цель */
-function fillPlan(){if(!st.cash.clean||!st.mig.includes('money-2312')||st.mig.includes('plan-2312')||(cloudKey&&cloudState!=='on'))return;
+/* Личные данные приходят кодом, который владелец вставляет в настройках. В открытом коде их нет.
+   Имя и ставки обновляются всегда; остаток, платежи и цель ставятся один раз и только на очищенном сайте */
+function privApply(o){if(!o||o.rutina!==1||!Array.isArray(o.pay)||!o.pay.every(p=>['base','zb','big','b','el'].every(f=>p[f]>=0)))return false;
+ const first=!st.priv;st.priv={name:String(o.name||''),pay:o.pay.slice().sort((a,b)=>String(a.from||'').localeCompare(String(b.from||'')))};
+ const C=st.cash,sh=o.shifts||{},d0=Object.keys(sh).sort();
+ if(d0.length&&!Object.keys(S()).some(k=>k<=d0[d0.length-1]))Object.assign(S(),sh);
+ (o.got||[]).forEach(x=>{const y=C.inc.find(i=>i.salary&&i.d.slice(0,7)===x.d.slice(0,7));if(!y)C.inc.push(Object.assign({},x));else if(!y.got)Object.assign(y,x,{id:y.id})});
+ if(C.clean&&!st.mig.includes('money-2312')){const at=o.start?new Date(o.start.at).getTime():0;
+  if(at&&(C.at<at||!C.start)){C.start=o.start.amt;C.at=at}
+  if(!Array.isArray(C.reg))C.reg=[];(o.reg||[]).forEach(x=>{if(!C.reg.some(y=>y.id===x.id||y.n===x.n))C.reg.push(x)});
+  (o.fix||[]).forEach(x=>{if(!C.fix.some(f=>f.rk===x.rk&&f.d.slice(0,7)===x.d.slice(0,7)))C.fix.push(x)});
+  (o.inc||[]).forEach(x=>{if(!C.inc.some(i=>i.id===x.id))C.inc.push(x)});
+  st.mig.push('money-2312')}
+ if(first&&C.clean&&!GOALS().length)GOALS().push(...(o.goals||[]));
+ Object.keys(OR()).forEach(ordSync);trMemo={};moneySync();save();return true}
+/* 23.12.2026: режим, зал, меню и сетап составлены заново. Один раз снимаем st.blank */
+function fillPlan(){if(!st.cash.clean||!st.mig.includes('blank-2312')||st.mig.includes('plan-2312')||(cloudKey&&cloudState!=='on'))return;
  delete st.blank;trMemo={};
- if(!GOALS().length)GOALS().push({id:'g-laptop',n:'Ноутбук',amt:300000,saved:0,mon:150000});
  st.mig.push('plan-2312');save();render()}
 const bkList=()=>{try{return JSON.parse(localStorage.getItem('routine-bk')||'[]')}catch(e){return []}};
 
@@ -405,8 +524,6 @@ function moneySync(){let ch=false;const C=st.cash,m0=TODAY.slice(0,7);
  C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY&&f.d>='2026-12-15'){f.paid=true;st.spend.push({id:Date.now()+Math.floor(Math.random()*999),d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
  const n=C.fix.length;C.fix=C.fix.filter(f=>!f.paid||f.d>=addD(TODAY,-40));if(C.fix.length!==n)ch=true;
  if(ch)save()}
-/* зарплата за ноябрь пришла 20.12: телефон, который давно не открывал сайт, её ещё не знает */
-function salaryNov(){if(st.mig.includes('kaspi-2012')||st.mig.includes('blank-2312'))return;let x=st.cash.inc.find(i=>i.salary&&i.d.slice(0,7)==='2026-12');if(!x){x={id:'sal-2026-12',d:'2026-12-15',n:'Зарплата за ноябрь',salary:1};st.cash.inc.push(x)}if(!x.got){x.amt=320200;x.got=true;x.gotAt=new Date('2026-12-20T12:00:00+05:00').getTime()}}
 
 /* ===== еда ===== */
 const MEAL=id=>PLAN.meals.find(m=>m.id===id)||{id,name:id,products:[],price:0,protein:0};
@@ -469,6 +586,7 @@ function dial(){const n=nowMin(),lo=n-360,hi=n+1080,R=70,pt=(m,r)=>{const a=(m/1
 
 /* ===== общие куски ===== */
 const IC={home:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',food:'<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7h-2.5V7c0-2.5 1-4 2.500-4z"/>',sport:'<path d="M3 12h1.500M19.500 12H21M7.500 12h9M6 8v8M18 8v8"/>',money:'<path d="M6 5h12M6 9h12M12 9v11"/>',work:'<path d="M12 21v-9M12 12c-4 0-5.500-2.500-5.500-6.500C9 5.500 10.500 6.500 12 9c1.500-2.500 3-3.500 5.500-3.500 0 4-1.500 6.500-5.500 6.500zM12 19c2-2.500 4-3 6-3"/>',cal:'<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',l:'<path d="M14.500 6l-6 6 6 6"/>',r:'<path d="M9.500 6l6 6-6 6"/>',x:'<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>',del:'<path d="M9 6h11v12H9l-5.500-6zM12.500 9.800l4.400 4.400M16.900 9.800l-4.400 4.400"/>',plus:'<path d="M12 5.500v13M5.500 12h13"/>'};
+Object.assign(IC,{study:'<path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.6 2.2 3 5 3s5-1.4 5-3v-5"/>',ck:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',sleep:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',move:'<path d="M5 12h13M13 7l5 5-5 5"/>',rule:'<circle cx="12" cy="12" r="1.6"/>',ev:'<circle cx="12" cy="12" r="3.2"/>',bag:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>'});
 const svg=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const ck=(on,at,lbl,c)=>'<button class="ck'+(on?' on':'')+'" style="--c:var(--'+(c||'main')+')" '+at+' aria-pressed="'+!!on+'" aria-label="'+esc(lbl)+'"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i></button>';
 const top_=(t,s,r)=>'<header class="top"><div><h1>'+t+'</h1>'+(s?'<p>'+s+'</p>':'')+'</div>'+(r||'')+'</header>';
@@ -492,9 +610,11 @@ function spendPresets(){const M={},lim=addD(TODAY,-45);st.spend.forEach(s=>{if(s
 function vHome(){const k=TODAY,d=parse(k),C=cash(),N=nowNext(),{A,T}=tasksOn(k),dd=day(k),n=nowMin(),ls=liveShift();
  let h=top_(DWF[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()],DTN[dayType(k)],'<div class="row" style="gap:0"><button class="ib" data-a="go" data-go="cal" aria-label="Календарь">'+svg('cal')+'</button><button class="ib" data-a="settings" aria-label="Настройки" style="margin-right:-10px">'+svg('gear')+'</button></div>');
  h+='<div class="hero"><div class="dial">'+dial()+'<div class="c"><b class="num">'+hm(n)+'</b></div></div><div class="now"><p>Сейчас</p><h2>'+esc(N.cur)+'</h2>'+(N.nx?'<p>Через '+inMin(N.in)+'</p><h2>'+esc(N.nx.n)+' в '+hm(N.nx.t)+'</h2>':'')+'</div></div>';
+ if(!st.priv)h+='<button class="q" style="width:100%;margin-bottom:10px" data-a="priv"><b>Вставь личные данные</b><span>Без них не считаются зарплата и платежи. Код в чате с Claude</span></button>';
  h+='<div class="cash"><button class="hd" data-a="go" data-go="money/now"><div><span>На руках</span><b class="num">'+fmt(C.bal)+' ₸</b></div><div><span>Потратил сегодня</span><b class="num">'+fmt(C.today)+' ₸</b></div></button><div class="scr"><button class="chip" style="background:var(--main);color:#17141d" data-a="spend">'+svg('plus')+'Трата</button>'+spendPresets().map(p=>'<button class="chip" data-a="spend1" data-c="'+esc(p.cat)+'" data-v="'+p.amt+'" data-n="'+esc(p.note)+'">'+esc(p.note||p.cat)+' '+fmt(p.amt)+'</button>').join('')+[['Еда','Еда',''],['Джет','Транспорт','Джет']].map(x=>'<button class="chip" data-a="spend" data-c="'+x[1]+'" data-n="'+x[2]+'">'+x[0]+'</button>').join('')+'</div></div>';
  h+='<div class="quick" style="margin-bottom:24px"><button class="q" data-a="water"><b class="num">'+(dd.water||0)+' из 8</b><span>Вода +1</span></button><button class="q" data-a="sleep"><b class="num">'+(dd.sleep!=null?dec(dd.sleep)+' ч':'Записать')+'</b><span>Сон</span></button><button class="q" data-a="add" data-k="'+k+'"><b>Добавить</b><span>Дело, смену</span></button></div>';
  if(ls)h+=sec('Смена '+shortDate(ls),shiftTiles(ls),lnk('Открыть','data-a="shift" data-k="'+ls+'"'));
+ h+=calCard();
  const F=T.filter(x=>x.ty!=='sh'||x.k!==ls),nx=F.find(x=>!x.done&&x.t>=n-60),todo=A.filter(x=>!x.done),L=todo.map(x=>item(x)).concat(F.filter(x=>!x.done).map(x=>item(x,x===nx))),dn=A.concat(F).filter(x=>x.done);
  const all=A.concat(F.filter(x=>x.ty!=='sh'));
  h+=sec('План на сегодня',(L.length?'<div>'+L.join('')+'</div>':'<p class="mu">На сегодня всё сделано.</p>')+(dn.length?'<details'+(openD.dn?' open':'')+' data-d="dn"><summary>Сделано: '+dn.length+svg('r')+'</summary>'+dn.map(x=>item(x)).join('')+'</details>':''),all.length?'<span class="mu num">'+all.filter(x=>x.done).length+' из '+all.length+'</span>':'');
@@ -578,8 +698,8 @@ function vWork(){const m=wmonth(wym),past=m.ks.filter(k=>k<=TODAY);let h=top_('�
 function shiftBody(k){const on=S()[k]!=null,t=ordTot(k),P=payAt(k),x=ST(k);
  if(!on)return '<p class="mu" style="margin-bottom:12px">Во сколько смена?</p>'+[['20:00','08:00'],['13:00','01:00'],['08:00','20:00'],['20:00','02:00']].map(p=>btn(p[0]+'–'+p[1],'data-a="shadd" data-k="'+k+'" data-s="'+p[0]+'" data-e="'+p[1]+'"','w g')).join('')+btn('Добавить дело на этот день','data-a="add" data-k="'+k+'"','w g');
  const step=(n,s,ty,v)=>'<div class="step"><span class="tx">'+n+'<small>'+s+'</small></span><button data-a="ordb" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="'+n+': меньше">−</button><input class="num" type="text" inputmode="numeric" value="'+v+'" data-ord="'+ty+'" data-k="'+k+'" data-v="'+v+'" aria-label="'+n+'"><button data-a="ordb" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="'+n+': больше">+</button></div>';
- return '<div class="sum" style="margin:4px 0 8px"><div><b class="num">'+(ordAny(t)||S()[k]>0?'':'≈ ')+fmt(shiftPay(k))+' ₸</b><span>'+(ordAny(t)?'за смену':'заказы не внесены')+'</span></div><button data-a="shtime" data-k="'+k+'"><b class="num">'+x.s+'–'+x.e+'</b><span>время, изменить</span></button></div>'
- +step('Битрикс','по '+P.zb+' ₸','zb',t.bx)+step('Входная','по '+P.zb+' ₸','in',t.vin)+step('Витрина','по '+P.zb+' ₸','vit',t.vit)+step('Банч','по '+P.b+' ₸','b',t.b)+step('Ёлка','по '+P.el+' ₸','el',t.el)
+ return '<div class="sum" style="margin:4px 0 8px"><div><b class="num">'+(ordAny(t)||S()[k]>0?'':'≈ ')+fmt(shiftPay(k))+' ₸</b><span>'+(!P?'ставки не заданы':ordAny(t)?'за смену':'заказы не внесены')+'</span></div><button data-a="shtime" data-k="'+k+'"><b class="num">'+x.s+'–'+x.e+'</b><span>время, изменить</span></button></div>'
+ +[['Битрикс','zb','zb',t.bx],['Входная','zb','in',t.vin],['Витрина','zb','vit',t.vit],['Банч','b','b',t.b],['Ёлка','el','el',t.el]].map(x=>step(x[0],P?'по '+P[x[1]]+' ₸':'штук',x[2],x[3])).join('')+(P?'':btn('Вставить ставки','data-a="priv"','w g acts'))
  +'<div class="acts">'+btn('Скопировать отчёт','data-a="ocopy" data-k="'+k+'"','w')+btn('Сложный заказ, ×2 и больше','data-a="big" data-k="'+k+'"','w g')+btn('Удалить смену','data-a="shdel" data-k="'+k+'"','w g')+'</div><details data-d="rep"><summary>Текст отчёта'+svg('r')+'</summary><pre>'+esc(ordText(k))+'</pre></details>'}
 const ZB2=[['Со шпажками: продукты, съедобный',2],['51–101 вывернутая роза',2],['51 спрей-роза',2],['Корзина Гигант, моно роза 150+',2],['Короб Гигант',3],['Больше 101 вывернутой розы',3],['101 спрей-роза',3],['Сборный дороже 200 000 ₸',3],['Корзина Гигант, спрей-роза 101+',4],['Букет из денег',4],['Коробка 501 роза',6],['Сердце ВИП',10],['Медведь',20]];
 
@@ -593,12 +713,69 @@ function vCal(){let h=top_('Календарь','','<button class="ib" data-a="g
  h+=sec('Оценки',GL.length?'<div>'+GL.map(g=>{const c=grCalc(g);return '<button class="li" data-a="grade" data-id="'+g.id+'"><span class="tx">'+esc(g.n)+'<small>РК1 '+(c.r1??'нет')+', РК2 '+(c.r2??'нет')+(c.rd!=null?', допуск '+c.rd:'')+'</small></span><span class="r num sm">'+(c.fin!=null?'итог '+c.fin:c.ex70==null?'':c.ex70>100?'':'на 70 нужно '+c.ex70)+'</span></button>'}).join('')+'</div>':'<p class="mu">Оценок пока нет.</p>',lnk('Добавить','data-a="grade"'));
  return h}
 
+/* ===== календарь на главном: день, неделя, месяц. Вид из прошлой версии ===== */
+let calMode='week',calYm=TODAY.slice(0,7);
+/* A: без времени, T: со временем. Учёба видна только за 7 дней */
+function itemsOn(k){const A=[],T=[],pv=addD(k,-1),tr=trainFor(k),I=tasksOn(k);
+ ACAD.filter(a=>k===a[0]&&dleft(k)>=0&&dleft(k)<=7).forEach(a=>A.push({s:a[2],n:a[2],ic:'study',act:'data-a="go" data-go="cal"'}));
+ if(clsOf(k))(PLAN.classes[wdn(k)]||[]).forEach(x=>T.push({t:x[0],e:x[1],n:x[2],s:x[2],ic:'study',act:'data-a="go" data-go="cal"'}));
+ if(S()[k]!=null){const x=ST(k),c=crosses(x);T.push({t:x.s,e:c?null:x.e,n:'Смена '+x.s+'–'+x.e,s:'Смена',ic:'work',act:'data-a="shift" data-k="'+k+'"',next:c})}
+ if(S()[pv]!=null&&crosses(ST(pv))&&tmin(ST(pv).e)>0)T.push({t:'00:00',e:ST(pv).e,n:'Смена до '+ST(pv).e,s:'Смена',ic:'work',act:'data-a="shift" data-k="'+pv+'"',cont:1});
+ st.cash.inc.filter(i=>!i.got&&i.d===k).forEach(i=>{const v=salaryEst(i);A.push({s:v?'+'+Math.round(v/1000)+'к':incLabel(i),n:incLabel(i)+(v?' +'+(i.amt>0?'':'≈')+fmt(v)+' ₸':''),ic:'money',act:'data-a="go" data-go="money/now"'})});
+ if(tr.w)T.push({t:tr.at||'18:00',e:hm(tmin(tr.at||'18:00')+(PLAN.gym.minutes||60)),n:'Зал: '+tr.w.name.toLowerCase(),s:'Зал',ic:'sport',done:!!tr.done,act:'data-a="go" data-go="sport/gym"'});
+ I.A.concat(I.T).forEach(x=>{if(x.ty==='ev'){const y=EV().find(e=>e.id===x.id),o={t:y.t,e:y.e,n:x.n,s:x.n,ic:'ev',done:x.done,carry:/^перен/.test(x.sub),act:'data-a="evedit" data-id="'+esc(x.id)+'"'};(x.t!=null?T:A).push(o)}
+  else if(x.ty==='pay')A.push({s:x.n.split(/[ ,]/)[0],n:x.n,ic:'money',act:'data-a="go" data-go="money/now"'});
+  else if(x.ty==='dl'){if(!x.done)A.push({s:'Сдать',n:x.n,ic:'study',act:'data-a="go" data-go="cal"'})}
+  else if(x.ty==='fx')A.push({s:/^mag/.test(x.id)?'Продукты':'Готовка',n:x.n,ic:/^mag/.test(x.id)?'bag':'pot',done:x.done,carry:/^перен/.test(x.sub),act:'data-a="go" data-go="'+x.go+'"'})});
+ T.sort((a,b)=>a.t.localeCompare(b.t));return {A,T}}
+/* пересекающиеся дела стоят рядом */
+function lanesOf(L){const ends=[];L.forEach(o=>{let l=0;while(ends[l]!=null&&ends[l]>o.s0)l++;ends[l]=o.e0;o.l=l});L.forEach(o=>o.n0=1+Math.max(...L.filter(p=>p.s0<o.e0&&p.e0>o.s0).map(p=>p.l)));return L}
+/* план выбранного дня: режим, еда и дела по часам */
+function agenda(k){const R=[],{T}=itemsOn(k),on=S()[k]!=null;let pt=0;
+ timeline(k).forEach(x=>{let t=isNaN(x.t)?pt+5:x.t;pt=t;if(t>=1440||x.k==='eat'||x.k==='train'||x.k==='work'||/^Пары/.test(x.x))return;R.push({t,n:x.x,ic:IC[x.k]?x.k:'rule',dim:x.k==='rule'||x.k==='move'})});
+ mealsOf(k).forEach(m=>{const t=tmin(m.t);R.push({t:t+(on&&t<360?1440:0),n:m.m.name,r:m.m.protein+' г белка',ic:'food',done:mealDone(k,m.i),chk:k<=TODAY,act:k<=TODAY?'data-a="tick" data-t="meal" data-id="'+m.i+'" data-k="'+k+'"':'data-a="go" data-go="food/menu"'})});
+ T.forEach(y=>R.push({t:tmin(y.t),e:y.next?null:y.e,n:y.n,ic:y.ic,done:y.done,act:y.act}));
+ return R.sort((a,b)=>a.t-b.t)}
+function agendaHtml(k){const L=agenda(k),isT=k===TODAY,nm=nowMin(),now='<div class="agnow" aria-label="Сейчас"><span class="num">'+hm(nm)+'</span></div>';let ci=-1,h='<div class="agl">';if(isT)L.forEach((x,i)=>{if(x.t<=nm)ci=i});
+ L.forEach((x,i)=>{if(isT&&i===ci+1)h+=now;const tag=x.act?'button':'div';
+  h+='<'+tag+' class="ag k-'+x.ic+(x.dim?' dim':'')+(x.done?' dn':'')+(i===ci?' cur':'')+(isT&&i<ci?' past':'')+(x.chk?' chk':'')+'" '+(x.act||'')+'><span class="t num">'+hm(x.t)+(x.e?'<small>'+x.e+'</small>':'')+'</span><span class="dot">'+(x.chk?(x.done?svg('ck'):''):svg(x.ic))+'</span><span class="tx">'+esc(x.n)+'</span>'+(x.r?'<span class="r2 num">'+x.r+'</span>':'')+'</'+tag+'>'});
+ return h+(isT&&ci===L.length-1?now:'')+'</div>'}
+const calSeg=()=>'<div class="cseg" role="group" aria-label="Вид календаря">'+[['day','День'],['week','Неделя'],['month','Месяц']].map(x=>'<button data-a="calset" data-v="'+x[0]+'" aria-pressed="'+(calMode===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+const calIb=(a,d,ic,l)=>'<button class="ib" data-a="'+a+'" data-d="'+d+'" aria-label="'+l+'">'+svg(ic)+'</button>';
+const calHead=(t,a,n,l1,l2)=>'<div class="hdr">'+calIb(a,-n,'l',l1)+'<button class="ttl b" data-a="caltoday" aria-label="'+t+', вернуться к сегодня">'+t+'</button>'+calIb(a,n,'r',l2)+'</div>';
+const calLgd=()=>'<div class="lgd">'+[['work','Смена'],['sport','Зал'],['money','Деньги'],['ev','Свои'],['study','Учёба'],['bag','Покупки'],['pot','Готовка']].map(x=>'<span class="t-'+x[0]+'"><i></i>'+x[1]+'</span>').join('')+'</div>';
+function dayStrip(k){const m=monOf(k);let h='<div class="dstrip">'+calIb('calnav',-7,'l','Неделя назад');
+ for(let i=0;i<7;i++){const x=addD(m,i),d=parse(x),it=itemsOn(x);h+='<button class="ds'+(x===k?' on':'')+(x===TODAY?' td':'')+'" data-a="calday" data-k="'+x+'" aria-label="'+shortDate(x)+'"><small>'+DW[d.getDay()]+'</small><b class="num">'+d.getDate()+'</b><i>'+(S()[x]!=null?'<em class="shf"></em>':'')+(it.A.length||it.T.some(y=>y.ic!=='work')?'<em></em>':'')+'</i></button>'}
+ return h+calIb('calnav',7,'r','Неделя вперёд')+'</div>'}
+function calDay(k){const it=itemsOn(k);
+ return '<div class="oc agc">'+calSeg()+dayStrip(k)+'<p class="b" style="padding:0 4px 6px">'+DWF[parse(k).getDay()]+', '+shortDate(k)+'</p>'
+ +agendaHtml(k)+'<div class="evs">'+it.A.map(x=>'<button class="evc t-'+x.ic+(x.done?' dn':'')+'" '+x.act+'>'+svg(x.ic)+esc(x.n)+'</button>').join('')+'<button class="evc" data-a="add" data-k="'+k+'">'+svg('plus')+'Добавить</button></div></div>'}
+function calWeek(k){const m=monOf(k),HH=26,D=[];for(let i=0;i<7;i++){const x=addD(m,i),it=itemsOn(x);it.T.forEach(y=>{y.s0=tmin(y.t);y.e0=y.next?1440:!y.e?Math.min(1440,y.s0+60):tmin(y.e)>y.s0?tmin(y.e):1440});lanesOf(it.T);D.push([x,it])}
+ const all=D.flatMap(x=>x[1].T),h0=Math.min(8,...all.map(y=>Math.floor(y.s0/60))),h1=Math.max(22,...all.map(y=>Math.ceil(y.e0/60))),Y=t=>(t-h0*60)/60*HH;
+ return '<div class="oc w"><div class="pr">'+calSeg()+calHead(shortDate(m)+' – '+shortDate(addD(m,6)),'calnav',7,'Неделя назад','Неделя вперёд')+'</div><div class="wgw"><div class="wgt" style="height:'+((h1-h0)*HH+116)+'px">'+Array.from({length:h1-h0},(_,i)=>'<span style="top:'+(116+i*HH)+'px">'+pad(h0+i)+'</span>').join('')+'</div><div class="wgs" id="wgs">'
+ +D.map(([x,it])=>{const d=parse(x),isT=x===TODAY,n=it.A.length,big=n>2?1:2;
+  let c='<div class="wgc'+(x===k?' on':'')+'"><button class="wgh'+(isT?' td':'')+'" data-a="calday" data-k="'+x+'" aria-label="План на '+shortDate(x)+'"><small>'+DW[d.getDay()]+'</small><b class="num">'+d.getDate()+'</b></button><div class="wga">'
+  +it.A.slice(0,big).map(z=>'<button class="wgx t-'+z.ic+(z.done?' dn':'')+(z.carry?' cr':'')+'" '+z.act+' aria-label="'+esc(z.n)+'"><span>'+esc(z.s)+'</span></button>').join('')+(n>2?'<button class="wgx more" data-a="calday" data-k="'+x+'">ещё '+(n-1)+'</button>':'')+'</div><div class="wgb" style="height:'+((h1-h0)*HH)+'px">';
+  it.T.forEach(y=>{const hg=Math.max(24,(y.e0-y.s0)/60*HH-2),w=100/y.n0;c+='<button class="wge k-'+y.ic+(y.n0>1?' nr':'')+(y.cont?' dim ct':'')+(y.done?' dn':'')+(hg<40&&y.n0<2?' lo':'')+'" style="top:'+Y(y.s0)+'px;height:'+hg+'px;'+(y.n0>1?'left:calc('+y.l*w+'% + 1px);width:calc('+w+'% - 2px);right:auto':'')+'" '+y.act+' aria-label="'+esc(y.n)+'"><b>'+esc(y.s)+'</b>'+(hg>40?'<small>'+(y.cont?'до '+y.e:y.t)+'</small>':'')+'</button>'});
+  if(isT&&nowMin()>=h0*60&&nowMin()<=h1*60)c+='<div class="wgn" style="top:'+Y(nowMin())+'px"></div>';
+  return c+'</div></div>'}).join('')+'</div></div>'+calLgd()+'</div>'}
+function calMonth(){const ym=calYm,off=wdn(ym+'-01')-1;let h='<div class="oc">'+calSeg()+calHead(MNN[+ym.slice(5)-1].replace(/^./,c=>c.toUpperCase())+' '+ym.slice(0,4),'calm',1,'Месяц назад','Месяц вперёд')+'<div class="mg num">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<span>'+x+'</span>').join('')+'<div'+(off?' style="grid-column:span '+off+'"':' hidden')+'></div>';
+ for(let i=1;i<=lastDay(ym);i++){const k=ym+'-'+pad(i),it=itemsOn(k),t=[...new Set(it.T.filter(y=>!y.cont).concat(it.A.filter(y=>y.ic!=='bag'&&y.ic!=='pot')).map(y=>y.ic))].slice(0,3);
+  h+='<button class="'+(S()[k]!=null?'sf ':'')+(k===TODAY?'td ':'')+(k===sel?'sel':'')+'" data-a="calday" data-k="'+k+'" aria-label="План на '+shortDate(k)+(S()[k]!=null?', смена':'')+'">'+i+'<div class="lgd">'+t.map(c=>'<span class="t-'+c+'"><i></i></span>').join('')+'</div></button>'}
+ return h+'</div>'+calLgd()+'</div>'}
+const calCard=()=>calMode==='day'?calDay(sel):calMode==='month'?calMonth():calWeek(sel);
+/* в неделе сразу виден выбранный день */
+function wgScroll(){const s=$('#wgs'),c=s&&s.querySelector('.wgc.on');if(c)s.scrollLeft=Math.max(0,c.offsetLeft-s.offsetLeft-4)}
+{let x0=0,y0=0,el=null;document.addEventListener('touchstart',e=>{el=e.target.closest('.agc');if(el){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
+ document.addEventListener('touchend',e=>{if(!el)return;el=null;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){sel=addD(sel,dx<0?1:-1);render()}},{passive:true})}
+
 /* ===== показ ===== */
 const NAV=[['home','Сегодня'],['food','Еда'],['sport','Спорт'],['money','Деньги'],['work','Работа']],tab={food:'menu',sport:'gym',money:'now'},openD={};
 let scr='home',sel=TODAY,cym=TODAY.slice(0,7),wym=cym,sym=cym;
 function route(){const m=/^#(\w+)(?:\/(\w+))?/.exec(location.hash||'')||[];scr={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal}[m[1]]?m[1]:'home';if(m[2]&&tab[scr])tab[scr]=m[2]}
 function render(){try{shMig()}catch(e){}trMemo={};if(!DTS.length&&!PLAN.meals.length){$('#app').innerHTML='<p class="mu" style="padding-top:40vh;text-align:center">Открываю твой день</p>';return}
  $('#app').innerHTML={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal}[scr]();
+ wgScroll();
  $('#nav').innerHTML=NAV.map(x=>'<button data-a="go" data-go="'+x[0]+'"'+(x[0]===scr||(x[0]==='home'&&scr==='cal')?' aria-current="page"':'')+'>'+svg(x[0])+x[1]+'</button>').join('')}
 function go(p){const top=p.split('/')[0]!==scr||p.includes('/');const h='#'+p;if(location.hash!==h)history.replaceState(null,'',h);route();closeSheet();render();if(top)scrollTo(0,0)}
 addEventListener('hashchange',()=>{route();render()});
@@ -639,7 +816,7 @@ function setST(k,s,e){if(S()[k]==null)S()[k]=0;if(s===st.work.start&&e===st.work
 
 /* ===== настройки ===== */
 function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):'Данные хранятся только на этом телефоне.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
- sheet('Настройки','<p>'+cl+'</p>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+(CLOUD_OK&&!cloudKey?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
+ sheet('Настройки','<p>'+cl+'</p>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(CLOUD_OK&&!cloudKey?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
  +(CLOUD_OK?'<label for="f-key">Ключ облака с другого устройства</label><div class="row"><input class="f gr" id="f-key" autocomplete="off" autocapitalize="none">'+btn('Подключить','data-a="ckjoin"','s g')+'</div>':'')
  +'<details><summary>Вернуть прошлые данные'+svg('r')+'</summary>'+(b4?btn('До нового сайта, '+shortDate(iso(new Date(b4.t))),'data-a="bk" data-t="v4"','w g'):'')+bkList().map((b,i)=>btn('Утро '+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5),'data-a="bk" data-t="day" data-id="'+i+'"','w g')).join('')+rsList().map((b,i)=>btn('До очистки '+shortDate(iso(new Date(b.t))),'data-a="bk" data-t="rs" data-id="'+i+'"','w g')).join('')+'<p class="note">Нынешние данные можно будет сразу вернуть обратно.</p></details>')}
 
@@ -653,6 +830,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'undo':{if(!undoSnap)return;const wd=st.mig.includes('blank-2312');apply(JSON.parse(undoSnap));if(wd)wipeMarks();undoSnap=null;save();$('#toast').classList.remove('on');if(sheetFn)sheetFn();break}
  case 'ym':{const v=ymAdd({wym,cym,sym}[D.v],+D.d);if(D.v==='wym')wym=v;else if(D.v==='cym'){cym=v;sel=v===TODAY.slice(0,7)?TODAY:v+'-01'}else sym=v;break}
  case 'cday':sel=k;break;
+ case 'calset':calMode=D.v;calYm=sel.slice(0,7);buzz(4);break;
+ case 'calday':sel=k;calMode='day';buzz(4);break;
+ case 'calnav':sel=addD(sel,+D.d);break;
+ case 'calm':calYm=ymAdd(calYm,+D.d);break;
+ case 'caltoday':sel=TODAY;calYm=TODAY.slice(0,7);buzz(4);break;
  case 'tick':{const s=snap(),id=D.id;let m='';
   if(D.t==='meal')setDay(k,o=>{o.meals=Object.assign({},o.meals);if(o.meals[id])delete o.meals[id];else o.meals[id]=true});
   if(D.t==='ev'){const x=EV().find(y=>y.id===id);if(!x)return;x.dn=x.dn||{};if(x.dn[k])delete x.dn[k];else{x.dn[k]=true;m='Сделано: '+x.n}save()}
@@ -717,10 +899,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  /* данные */
  case 'settings':settings();return;
  case 'export':saveCopy();return;
+ case 'priv':sheet('Личные данные','<p class="mu">Имя для отчёта, ставки и платежи хранятся только в телефоне. Скопируй код из чата с Claude и вставь его сюда.</p><label for="f-p">Код</label><textarea class="f" id="f-p" rows="4" style="height:auto;padding:12px 14px;resize:none" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><p class="note" id="f-pe" role="alert"></p>','Сохранить',()=>{let o=null;try{const t=val('f-p');o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(_){}const s=snap();if(!privApply(o)){$('#f-pe').textContent='Код не читается. Скопируй его из чата целиком и вставь ещё раз.';return 'f-p'}toast('Личные данные сохранены',s)});return;
  case 'notif':Notification.requestPermission().then(p=>{closeSheet();toast(p==='granted'?'Уведомления включены':'Уведомления выключены в настройках телефона')});return;
  case 'ckcreate':cloudKey=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{localStorage.setItem('rutina-key',cloudKey)}catch(_){}st._upd=Date.now();await cloudStart();settings();return;
  case 'ckjoin':{const y=val('f-key').replace(/\s/g,'').toLowerCase();if(y.length<18){$('#f-key').classList.add('bad');return}cloudKey=y;try{localStorage.setItem('rutina-key',y)}catch(_){}st._upd=0;await cloudStart();closeSheet();toast(cloudState==='on'?'Облако подключено':'Облако не отвечает, попробуй позже');break}
- case 'bk':{let d=null;try{d=D.t==='v4'?JSON.parse(localStorage.getItem('routine-before-v4')).data:(D.t==='day'?bkList():rsList())[+D.id].data;d=JSON.parse(d)}catch(_){toast('Копия не читается');return}const s=snap();apply(d);wipeMarks();moneySync();save();closeSheet();toast('Данные вернулись',s);break}
+ case 'bk':{let d=null;try{d=D.t==='v4'?JSON.parse(localStorage.getItem('routine-before-v4')).data:(D.t==='day'?bkList():rsList())[+D.id].data;d=JSON.parse(d)}catch(_){toast('Копия не читается');return}const s=snap(),pv=st.priv;apply(d);if(pv&&!st.priv)st.priv=pv;wipeMarks();moneySync();save();closeSheet();toast('Данные вернулись',s);break}
  default:return}
  render()});
 function monSheet(inc,id){const x=(inc?st.cash.inc:st.cash.fix).find(y=>String(y.id)===String(id));if(!x)return;const q=' data-t="'+(inc?'i':'f')+'" data-id="'+esc(x.id)+'"';
@@ -742,7 +925,7 @@ route();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* порядок важен: сначала облако, потом разовые переносы, потом план и смены */
 render();
-cloudStart().then(()=>{try{shMig()}catch(e){}}).then(wipeOnce).then(fillMoney).then(fillPlan).then(()=>{if(st.mig.includes('blank-2312'))moneySync();render()}).then(planPull).then(repPull);
+cloudStart().then(()=>{try{shMig()}catch(e){}}).then(wipeOnce).then(fillPlan).then(()=>{if(st.mig.includes('blank-2312'))moneySync();render()}).then(planPull).then(repPull);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;newDay();if(!$('#sheet').classList.contains('on'))render();(cloudKey&&fbDb?cloudPull():Promise.resolve()).then(planPull).then(repPull)});
 function localRem(){let F={};try{F=JSON.parse(localStorage.getItem('rutina-fired')||'{}')}catch(e){}const now=Date.now();let c=0;remindersAhead().forEach(r=>{if(r.at<=now&&r.at>now-180000&&!F[r.id]){F[r.id]=now;c=1;toast(r.t+': '+r.b);if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(r.t,{body:r.b,tag:r.id})).catch(()=>{})}});
  if(c){Object.keys(F).forEach(k=>{if(now-F[k]>2592e5)delete F[k]});try{localStorage.setItem('rutina-fired',JSON.stringify(F))}catch(e){}}}
