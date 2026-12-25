@@ -21,6 +21,25 @@ test('id покупок не повторяются, цены заданы', () 
   assert.equal(new Set(plan.shop.map(x => x.id)).size, plan.shop.length);
   for (const x of plan.shop) assert.ok(x.k > 0 && x.price > 0, x.id);
 });
+test('запасы: продукты меню и замены связаны с покупками', () => {
+  const all = plan.shop.concat(plan.subs), item = new Map(all.map(x => [x.id, x]));
+  assert.equal(item.size, all.length);
+  for (const x of all) {
+    assert.ok(['г', 'мл', 'шт', 'банка'].includes(x.u), x.id);
+    assert.ok(x.pack > 0 && x.step > 0 && x.inq > 0 && x.ask && x.unit, x.id);
+  }
+  for (const m of plan.meals) for (const p of m.products) {
+    assert.ok(p.use.length, p.name);
+    for (const y of p.use) assert.ok(item.has(y.id) && y.q > 0, p.name);
+    if (p.sw) assert.ok(plan.swaps[p.sw], p.name);
+    const n = /(\d+) (г|мл|шт)$/.exec(p.portion);
+    if (n) assert.equal(p.use.reduce((a, y) => a + y.q, 0), +n[1], `${p.name}: порция и use расходятся`);
+  }
+  for (const [id, w] of Object.entries(plan.swaps)) {
+    assert.ok(w.q > 0 && w.to.length, id);
+    for (const o of w.to) assert.ok(item.has(o.id) && o.q > 0 && o.protein >= 0, id);
+  }
+});
 test('программа зала полная', () => {
   for (const c of plan.gym.rotation) assert.ok(plan.gym.workouts[c].ex.length, c);
 });
