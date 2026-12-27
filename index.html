@@ -402,13 +402,14 @@ const S=()=>st.work.shifts;
 const STM=()=>st.work.times||(st.work.times={});
 const ST=k=>{const c=STM()[k];return c?{s:c.s,e:c.e,c:1}:{s:st.work.start,e:st.work.end,c:0}};
 const crosses=x=>tmin(x.e)<=tmin(x.s);
+const dayShift=k=>S()[k]!=null&&!crosses(ST(k))&&tmin(ST(k).s)<12*60;
 const SPRE=[['20:00','08:00','Ночная'],['13:00','01:00','13–01'],['08:00','20:00','Дневная'],['20:00','02:00','До 2 ночи']];
 /* ночь после смены считается, только если смена закончилась утром: 13:00–01:00 оставляет обычный день */
 function dayType(k){const pv=addD(k,-1),pt=ST(pv),on=S()[k]!=null,prev=S()[pv]!=null&&crosses(pt)&&tmin(pt.e)>=300,c=clsOf(k);if(prev&&on)return 'G2';if(prev&&c)return 'V';if(prev)return 'G';if(on)return c?'A':'A0';return c?'D':'E'}
 const lateSh=k=>S()[k]!=null&&crosses(ST(k))&&tmin(ST(k).e)<300;
 function timeline(k){if(!DTS.length)return [];const T=dayType(k),row=c=>(DTS.find(x=>x[0]===c)||DTS[DTS.length-1])[3],aft=lateSh(addD(k,-1)),home=lateSh(k)?1440+tmin(ST(k).e):0;let L;
  const own=S()[k]!=null&&tmin(ST(k).s)<18*60;
- if(own){const a=tmin(ST(k).s),e=tmin(ST(k).e);L=row('E').filter(x=>tmin(x[0])<a-60||(!crosses(ST(k))&&tmin(x[0])>e+60)).concat([[hm(a-60),'Сборы и дорога на смену','move'],[ST(k).s,'Смена до '+ST(k).e,'work']])}
+ if(own){const a=tmin(ST(k).s),e=tmin(ST(k).e);pv=addD(k,-1),over=S()[pv]!=null&&crosses(ST(pv))&&tmin(ST(pv).e)>a-60;L=row('E').filter(x=>tmin(x[0])<a-60||(!crosses(ST(k))&&tmin(x[0])>=e+60)).concat(over?[]:[[hm(a-60),'Сборы и дорога на смену','move']],[[ST(k).s,'Смена до '+ST(k).e,'work']])}
  else if(T==='A0')L=row('E').filter(x=>tmin(x[0])<13*60).concat([['15:00','Сон перед сменой до 18:00. Не спится, просто полежи в темноте','sleep'],['18:30','Ужин, собрать контейнеры на ночь','eat'],['19:30','Выход на работу','work']]);
  else L=row(T);
  if(aft&&(T==='E'||T==='A0'))L=[['10:00','Подъём, стакан воды, завтрак','eat']].concat(L.filter(x=>tmin(x[0])>600));
@@ -417,7 +418,7 @@ function timeline(k){if(!DTS.length)return [];const T=dayType(k),row=c=>(DTS.fin
  if(home)L.push({t:home+60,x:'Сон до 10:00, 8 часов','k':'sleep'});
  const tr=trainFor(k);if(tr.w&&!tr.done)L.push({t:tmin(tr.at),x:'Тренировка: '+tr.w.name,k:'train',plan:1});
  return L.sort((a,b)=>a.t-b.t)}
-const mealKey=k=>{const T=dayType(k),aft=lateSh(addD(k,-1)),s0=T==='A0'?tmin(ST(k).s):0;return s0>=12*60&&s0<18*60?(aft?'P2':'P'):T==='A0'&&lateSh(k)?'Q':T==='E'&&aft?'L':''};
+const mealKey=k=>{const T=dayType(k),aft=lateSh(addD(k,-1)),s0=T==='A0'?tmin(ST(k).s):0;return dayShift(k)?'E':s0>=12*60&&s0<18*60?(aft?'P2':'P'):T==='A0'&&lateSh(k)?'Q':T==='E'&&aft?'L':''};
 /* ===== зал ===== */
 let trMemo={};
 function weekCount(k){const off=(parse(k).getDay()+6)%7;let n=0;for(let i=0;i<7;i++){const x=addD(k,i-off);if(x!==k&&st.train.done[x])n++}return n}
@@ -437,12 +438,19 @@ const PRIV=()=>st.priv&&typeof st.priv==='object'?st.priv:{};
 const payAt=k=>(Array.isArray(PRIV().pay)?PRIV().pay:[]).filter(p=>!p.from||p.from<=k).pop()||null;
 const OR=()=>st.orders;
 const ordNow=()=>nowMin()<12*60?addD(TODAY,-1):TODAY;
-function ordLabel(k){const a=parse(k),b=parse(addD(k,1)),p=d=>pad(d.getDate()),y=String(b.getFullYear()).slice(2);return a.getMonth()===b.getMonth()?p(a)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y:p(a)+'.'+pad(a.getMonth()+1)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y}
+function ordLabel(k){if(S()[k]!=null&&!crosses(ST(k)))return pad(parse(k).getDate())+'.'+k.slice(5,7)+'.'+k.slice(2,4);const a=parse(k),b=parse(addD(k,1)),p=d=>pad(d.getDate()),y=String(b.getFullYear()).slice(2);return a.getMonth()===b.getMonth()?p(a)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y:p(a)+'.'+pad(a.getMonth()+1)+'-'+p(b)+'.'+pad(b.getMonth()+1)+'.'+y}
 const ordType=s=>/(ёлк|елк|ель|нобилис)/i.test(s)?'el':/подписк/i.test(s)?(/короб/i.test(s)?'zb':'b'):/(банч|bunch|эко|eco)/i.test(s)?'b':'zb';
 const ordList=k=>{const o=OR()[k];return o&&Array.isArray(o.items)?o.items:[]};
 function ordTot(k){let zb=0,b=0,el=0,big=0,vin=0,vit=0;ordList(k).forEach(x=>{const q=Math.max(0,x.q|0);if(x.t==='b'||x.t==='s')b+=q;else if(x.t==='el')el+=q;else{zb+=q;if(x.t==='in')vin+=q;else if(x.t==='vit')vit+=q;if(x.big)big+=Math.min(q,x.big|0)}});return {zb,b,el,big,vin,vit,bx:zb-vin-vit,n:ordList(k).filter(x=>x.n).length}}
 const ordAny=t=>t.zb+t.b+t.el;
-function ordPay(k){const t=ordTot(k),P=payAt(k);return !P?0:P.base+P.zb*(t.zb-t.big)+P.big*t.big+P.b*t.b+P.el*t.el}
+/* Оклад: обычный из ставок, свой у отдельной смены (work.bases) или дневной (work.dayBase, действует с даты, когда его указали; прошлые смены не меняются) */
+const ownBase=k=>{const b=(st.work.bases||{})[k],d=st.work.dayBase;return b!=null?b:d&&k>=d.from&&dayShift(k)?d.v:null};
+const baseAt=k=>{const o=ownBase(k),P=payAt(k);return o!=null?o:P?P.base:null};
+function setBase(k,v){const d=st.work.dayBase;if(v===baseAt(k))return;
+ if(dayShift(k)&&(!d||v===d.v)&&(st.work.bases||{})[k]==null)st.work.dayBase={v,from:d&&d.from<k?d.from:k};
+ else{if(!st.work.bases)st.work.bases={};st.work.bases[k]=v}
+ ordSync(k);save()}
+function ordPay(k){const t=ordTot(k),P=payAt(k);return !P?0:baseAt(k)+P.zb*(t.zb-t.big)+P.big*t.big+P.b*t.b+P.el*t.el}
 function ordText(k){const t=ordTot(k);return (PRIV().name?PRIV().name+'\n':'')+'Ежедневный отчёт за '+ordLabel(k)+'\n\nВходная: '+t.vin+'\nВитрина: '+t.vit+'\nБанч: '+t.b+'\nБитрикс: '+t.bx+(t.el?'\nЁлка: '+t.el:'')+'\nОбщего: '+(t.zb+t.b+t.el)}
 function ordSync(k){const O=OR()[k];if(!O)return;const p=payAt(k)&&ordAny(ordTot(k))?ordPay(k):null;if(p==null)return;const s=S();if(s[k]==null||s[k]===0||s[k]===O.auto){s[k]=p;O.auto=p}}
 function ordBump(k,t,d){const O=OR();if(!O[k])O[k]={items:[]};const L=O[k].items;
@@ -465,8 +473,8 @@ function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false
   if(S()[k]==null)S()[k]=0;ordSync(k);
   if(x.s&&x.e){if(x.s===st.work.start&&x.e===st.work.end)delete STM()[k];else STM()[k]={s:x.s,e:x.e}}});
  if(ch)save();return ch}
-function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
-function shiftPay(k){const s=S()[k];if(s==null)return 0;if(payAt(k)&&ordAny(ordTot(k)))return ordPay(k);return s>0?s:avgShift()}
+function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0&&ownBase(k)==null).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+function shiftPay(k){const s=S()[k];if(s==null)return 0;if(payAt(k)&&ordAny(ordTot(k)))return ordPay(k);return s>0?s:ownBase(k)!=null?ownBase(k):avgShift()}
 function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!(payAt(k)&&ordAny(ordTot(k))))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
 /* ===== деньги ===== */
 function salaryEst(i){return i.amt>0?i.amt:Math.round(wmonth(ymAdd(i.d.slice(0,7),-1)).sum)}
@@ -535,7 +543,7 @@ function resetData(g){const has=x=>g.includes(x);
   const old=st.cashArchive&&st.cashArchive.cash&&Array.isArray(st.cashArchive.cash.inc)?st.cashArchive.cash.inc:[],now=Date.now(),
    pay=st.cash.inc.concat(old).filter(x=>x&&x.salary&&x.got&&x.d).filter((x,i,L)=>L.findIndex(y=>y.d.slice(0,7)===x.d.slice(0,7))===i).map(x=>Object.assign({},x,{gotAt:Math.min(x.gotAt||0,now)}));
   st.cash={start:0,at:now,reserve:0,inc:pay,fix:[],reg:[],clean:1};st.spend=[];st.buy={items:[]};st.goals=[];st.setup={};delete st.cashArchive}
- if(has('work')){st.work.shifts={};st.work.times={};st.orders={}}
+ if(has('work')){st.work.shifts={};st.work.times={};delete st.work.bases;st.orders={}}
  if(has('cal'))st.events=[];
  if(has('body')){st.days={};st.weights={};st.train={done:{},ex:{}};st.habits=[];['med','hw','plan','fxd'].forEach(k=>delete st[k])}
  if(has('study')){st.grades={upd:TODAY,list:[]};st.dl=[]}
@@ -700,7 +708,7 @@ function item(x,nx){const tick=!['sh'].includes(x.ty)&&(!x.k||x.k<=TODAY)?ck(x.d
  return '<div class="li'+(x.done?' dn':'')+(nx?' nx':'')+'">'+(x.t!=null?'<span class="t num">'+hm(x.t)+'</span>':'')+'<'+tg+' class="tx"'+at+'>'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</'+tg+'>'+(x.r?'<span class="r num sm mu">'+x.r+'</span>':'')+tick+'</div>'}
 const shiftTiles=k=>{const t=ordTot(k);return '<div class="tiles">'+[['zb','Битрикс',t.bx],['in','Входная',t.vin],['vit','Витрина',t.vit],['b','Банч',t.b],['el','Ёлка',t.el]].map(x=>'<button class="tile" data-a="ord1" data-k="'+k+'" data-t="'+x[0]+'" aria-label="'+x[1]+': '+x[2]+', добавить один"><b class="num">'+x[2]+'</b><span>'+x[1]+' +1</span></button>').join('')+'<button class="tile" data-a="shift" data-k="'+k+'"><b class="num">'+(t.zb+t.b+t.el)+'</b><span>Отчёт</span></button></div>'};
 /* смена, которую сейчас ведёшь: идёт, скоро начнётся или кончилась меньше 4 часов назад */
-function liveShift(){const n=nowMin();for(const o of [-1,0]){const k=addD(TODAY,o);if(S()[k]==null)continue;const s=tmin(ST(k).s)+o*1440,e0=tmin(ST(k).e)+o*1440,e=e0<=s?e0+1440:e0;if(n>=s-30&&n<e+240)return k}return null}
+function liveShift(){const n=nowMin(),next=S()[TODAY]!=null&&n>=tmin(ST(TODAY).s)-30;for(const o of [-1,0]){const k=addD(TODAY,o);if(S()[k]==null)continue;const s=tmin(ST(k).s)+o*1440,e0=tmin(ST(k).e)+o*1440,e=e0<=s?e0+1440:e0;if(n>=s-30&&n<(o<0&&next?e:e+240))return k}return null}
 /* одно касание: траты, которые повторяются, плюс автобус */
 function spendPresets(){const M={},lim=addD(TODAY,-45);st.spend.forEach(s=>{if(s.demo||s.d<lim||/^(Обязательные|Долги|Переводы)$/.test(s.cat)||s.amt>5000)return;const k=s.cat+'|'+s.amt+'|'+(s.note||'');(M[k]=M[k]||{n:0,s}).n++});
  const L=Object.values(M).filter(x=>x.n>1).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>({cat:x.s.cat,amt:x.s.amt,note:x.s.note||''}));
@@ -831,9 +839,9 @@ function vWork(){const m=wmonth(wym),past=m.ks.filter(k=>k<=TODAY);let h=top_('�
  const G=st.cash.inc.find(i=>i.got&&i.salary&&i.d.slice(0,7)===ymAdd(wym,1));if(G)h+='<p class="note">Получено за этот месяц: <b class="num">'+fmt(G.amt)+' ₸</b></p>';
  return h}
 function shiftBody(k){const on=S()[k]!=null,t=ordTot(k),P=payAt(k),x=ST(k);
- if(!on)return '<p class="mu" style="margin-bottom:12px">Во сколько смена?</p>'+[['20:00','08:00'],['13:00','01:00'],['08:00','20:00'],['20:00','02:00']].map(p=>btn(p[0]+'–'+p[1],'data-a="shadd" data-k="'+k+'" data-s="'+p[0]+'" data-e="'+p[1]+'"','w g')).join('')+btn('Добавить дело на этот день','data-a="add" data-k="'+k+'"','w g');
+ if(!on)return '<p class="mu" style="margin-bottom:12px">Во сколько смена?</p>'+[['20:00','08:00'],['07:00','19:00'],['13:00','01:00'],['08:00','20:00'],['20:00','02:00']].map(p=>btn(p[0]+'–'+p[1],'data-a="shadd" data-k="'+k+'" data-s="'+p[0]+'" data-e="'+p[1]+'"','w g')).join('')+btn('Добавить дело на этот день','data-a="add" data-k="'+k+'"','w g');
  const step=(n,s,ty,v)=>'<div class="step"><span class="tx">'+n+'<small>'+s+'</small></span><button data-a="ordb" data-k="'+k+'" data-t="'+ty+'" data-d="-1" aria-label="'+n+': меньше">−</button><input class="num" type="text" inputmode="numeric" value="'+v+'" data-ord="'+ty+'" data-k="'+k+'" data-v="'+v+'" aria-label="'+n+'"><button data-a="ordb" data-k="'+k+'" data-t="'+ty+'" data-d="1" aria-label="'+n+': больше">+</button></div>';
- return '<div class="sum" style="margin:4px 0 8px"><div><b class="num">'+(ordAny(t)||S()[k]>0?'':'≈ ')+fmt(shiftPay(k))+' ₸</b><span>'+(!P?'ставки не заданы':ordAny(t)?'за смену':'заказы не внесены')+'</span></div><button data-a="shtime" data-k="'+k+'"><b class="num">'+x.s+'–'+x.e+'</b><span>время, изменить</span></button></div>'
+ return '<div class="sum" style="margin:4px 0 8px"><div><b class="num">'+(ordAny(t)||S()[k]>0?'':'≈ ')+fmt(shiftPay(k))+' ₸</b><span>'+(!P?'ставки не заданы':ordAny(t)?'за смену':'заказы не внесены')+'</span></div><button data-a="shtime" data-k="'+k+'"><b class="num">'+x.s+'–'+x.e+'</b><span>время, изменить</span></button>'+(baseAt(k)!=null?'<button data-a="shtime" data-k="'+k+'"><b class="num">'+fmt(baseAt(k))+' ₸</b><span>оклад, изменить</span></button>':'')+'</div>'+(dayShift(k)&&ownBase(k)==null?btn('Указать оклад дневной смены','data-a="shtime" data-k="'+k+'"','w'):'')
  +[['Битрикс','zb','zb',t.bx],['Входная','zb','in',t.vin],['Витрина','zb','vit',t.vit],['Банч','b','b',t.b],['Ёлка','el','el',t.el]].map(x=>step(x[0],P?'по '+P[x[1]]+' ₸':'штук',x[2],x[3])).join('')+(P?'':btn('Вставить ставки','data-a="priv"','w g acts'))
  +'<div class="acts">'+btn('Скопировать отчёт','data-a="ocopy" data-k="'+k+'"','w')+btn('Сложный заказ, ×2 и больше','data-a="big" data-k="'+k+'"','w g')+btn('Удалить смену','data-a="shdel" data-k="'+k+'"','w g')+'</div><details data-d="rep"><summary>Текст отчёта'+svg('r')+'</summary><pre>'+esc(ordText(k))+'</pre></details>'}
 const ZB2=[['Со шпажками: продукты, съедобный',2],['51–101 вывернутая роза',2],['51 спрей-роза',2],['Корзина Гигант, моно роза 150+',2],['Короб Гигант',3],['Больше 101 вывернутой розы',3],['101 спрей-роза',3],['Сборный дороже 200 000 ₸',3],['Корзина Гигант, спрей-роза 101+',4],['Букет из денег',4],['Коробка 501 роза',6],['Сердце ВИП',10],['Медведь',20]];
@@ -1078,8 +1086,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'shift':live('Смена '+shortDate(k),()=>shiftBody(k));return;
  case 'shnew':live('Смена сегодня',()=>shiftBody(TODAY));return;
  case 'shadd':{const s=snap();setST(k,D.s,D.e);closeSheet();buzz(8);toast('Смена '+shortDate(k)+', '+D.s+'–'+D.e,s);break}
- case 'shdel':{const s=snap();delete S()[k];delete OR()[k];delete STM()[k];save();closeSheet();toast('Смена '+shortDate(k)+' удалена',s);break}
- case 'shtime':sheet('Время смены',"<div class=\"g2\">"+fld('f-s','Начало',ST(k).s,'type="time"')+fld('f-e','Конец',ST(k).e,'type="time"')+'</div>','Сохранить',()=>{const s=val('f-s'),e=val('f-e');if(!s)return 'f-s';if(!e)return 'f-e';setST(k,s,e)});return;
+ case 'shdel':{const s=snap();delete S()[k];delete OR()[k];delete STM()[k];if(st.work.bases)delete st.work.bases[k];save();closeSheet();toast('Смена '+shortDate(k)+' удалена',s);break}
+ case 'shtime':sheet('Время и оклад',"<div class=\"g2\">"+fld('f-s','Начало',ST(k).s,'type="time"')+fld('f-e','Конец',ST(k).e,'type="time"')+'</div>'+fld('f-b','Оклад за эту смену, ₸',baseAt(k)==null?'':baseAt(k),'inputmode="numeric"')+'<p class="note">Оклад дневной смены запомню и поставлю на следующие дневные. Прошлые смены не изменятся.</p>','Сохранить',()=>{const s=val('f-s'),e=val('f-e'),b=val('f-b').trim(),v=num(b);if(!s)return 'f-s';if(!e)return 'f-e';if(b&&!(v>=0))return 'f-b';setST(k,s,e);if(b)setBase(k,Math.round(v))});return;
  case 'ord1':{const s=snap();ordBump(k,D.t,1);buzz(8);toast(a.querySelector('span').textContent+' записал',s);break}
  case 'ordb':ordBump(k,D.t,+D.d);buzz(6);sheetFn&&sheetFn();break;
  case 'big':sheet('Сложный заказ','<label style="margin-top:0">Откуда заказ</label>'+pick('src',[['zb','Битрикс'],['vit','Витрина'],['in','Входная']],'zb')+'<div style="margin-top:12px">'+ZB2.map(x=>'<button class="li" data-a="bigadd" data-k="'+k+'" data-v="'+x[1]+'"><span class="tx">'+x[0]+'</span><span class="r num">+'+x[1]+'</span></button>').join('')+'</div>');return;
