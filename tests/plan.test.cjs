@@ -57,3 +57,21 @@ test('в открытых файлах нет личных данных', () => 
   assert.doesNotMatch(page, /WKG|ORD_NAME|WPRE|amt:\d{4,}|base:\d|dad-debt/);
   assert.doesNotMatch(read('plan.json'), /возраст|\d+ лет|долг|курса/i);
 });
+
+test('покупки: каждая вещь привязана к этапу и шагу', () => {
+  const { items, steps, order } = plan.purchases;
+  assert.equal(new Set(items.map(x => x.id)).size, items.length);
+  for (const x of items) {
+    assert.ok(x.price > 0 && x.name && x.stage && /^\d{4}-\d\d-\d\d$/.test(x.when), x.id);
+    assert.ok(steps[x.step - 1], x.id + ': нет шага');
+    assert.match(x.url, /^https:\/\//);
+  }
+  steps.forEach((s, i) => assert.ok(s.stage || items.some(x => x.step === i + 1), s.name));
+  assert.ok(order.length);
+});
+test('сцена сетапа: все картинки на месте', () => {
+  const js = read('setup/scene.js');
+  const names = [...js.matchAll(/im\('(\w+)'\)/g)].map(m => m[1]);
+  assert.ok(names.length > 5);
+  for (const n of new Set(names)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '../setup', n + '.webp')), n);
+});
