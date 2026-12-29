@@ -451,10 +451,6 @@ nav::before{font:300 17px/1.2 var(--fd)!important;letter-spacing:-.05em!importan
 }
 @media(min-width:1000px) and (max-width:1240px){nav::before{content:''!important;padding:0!important}#nav button,#nav button[aria-current=page]{padding:0;justify-content:center}#nav button span{display:none}#nav .pill{width:64px!important;right:auto}#nav .pill::before{border-radius:50%}}
 </style>
-<link rel="stylesheet" href="polar.css" media="not all" id="polar-style">
-<script>
-(function(){let p=false;try{p=localStorage.getItem('rutina-design')==='polar'}catch(e){}document.documentElement.dataset.design=p?'polar':'horizon';if(p)document.getElementById('polar-style').media='all'})()
-</script>
 </head>
 <body>
 <div id="edit-stage" aria-hidden="true"><video id="space-edit" playsinline muted loop preload="none" disablepictureinpicture></video></div><div id="veil"></div><div id="dim"></div>
@@ -470,9 +466,6 @@ nav::before{font:300 17px/1.2 var(--fd)!important;letter-spacing:-.05em!importan
 
 /* ===== утилиты ===== */
 const $=s=>document.querySelector(s);
-const isPolar=()=>document.documentElement.dataset.design==='polar';
-function setDesign(v){const d=v==='polar'?'polar':'horizon';if(document.documentElement.dataset.design===d)return;document.documentElement.dataset.design=d;document.getElementById('polar-style').media=d==='polar'?'all':'not all';try{localStorage.setItem('rutina-design',d)}catch(e){}calmMQ.refresh();render();VID();tintStep()}
-
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]||1)};
@@ -963,11 +956,10 @@ function vHome(){const k=TODAY,d=parse(k),C=cash(),N=nowNext(),{A,T}=tasksOn(k),
  const w=Math.min(1,(dd.water||0)/8),sl=Math.min(1,(dd.sleep||0)/8);
  h+='<div class="quick"><button class="q" data-a="water" aria-label="Вода: '+(dd.water||0)+' из 8, добавить стакан"><i class="pl wa" style="--p:'+w.toFixed(3)+'"><svg viewBox="0 0 160 100" aria-hidden="true" preserveAspectRatio="none"><path d="M0 8q20-9 40 0t40 0 40 0 40 0V100H0z"/><path d="M0 8q20 9 40 0t40 0 40 0 40 0V100H0z"/></svg><b class="num">'+(dd.water||0)+'</b></i><span>Вода из 8</span></button><button class="q" data-a="sleep" aria-label="'+(dd.sleep!=null?'Сон: '+dec(dd.sleep)+' ч, изменить':'Записать сон')+'"><i class="pl mn">'+moon(sl)+(dd.sleep!=null?'<b class="num">'+dec(dd.sleep)+'</b>':svg('sleep'))+'</i><span>'+(dd.sleep!=null?'Сон, часов':'Записать сон')+'</span></button><button class="q" data-a="add" data-k="'+k+'" aria-label="Добавить дело или смену"><i class="pl ad"><em></em>'+svg('plus')+'</i><span>Дело, смену</span></button></div>';
  if(ls)h+=sec('Смена '+shortDate(ls),shiftTiles(ls),lnk('Открыть','data-a="shift" data-k="'+ls+'"'));
- if(!isPolar())h+=calCard();
+ h+=calCard();
  const F=T.filter(x=>x.ty!=='sh'||x.k!==ls),nx=F.find(x=>!x.done&&x.t>=n-60),todo=A.filter(x=>!x.done),L=todo.map(x=>item(x)).concat(F.filter(x=>!x.done).map(x=>item(x,x===nx))),dn=A.concat(F).filter(x=>x.done);
  const all=A.concat(F.filter(x=>x.ty!=='sh'));
  h+=sec('План на сегодня',(L.length?'<div>'+L.join('')+'</div>':''+emp('На сегодня всё сделано','Можно выдохнуть')+'')+(dn.length?'<details'+(openD.dn?' open':'')+' data-d="dn"><summary>Сделано: '+dn.length+svg('r')+'</summary>'+dn.map(x=>item(x)).join('')+'</details>':''),all.length?'<span class="mu num">'+all.filter(x=>x.done).length+' из '+all.length+'</span>':'');
- if(isPolar())h+=calCard();
  const so=soon();if(so.length)h+=sec('Скоро','<div>'+so.map(x=>'<div class="li"><span class="dotk" style="--c:var(--'+x.c+')"><i></i></span><span class="tx">'+esc(x.n)+'<small>'+whenTxt(x.d)+'</small></span></div>').join('')+'</div>');
  const R=timeline(k).filter(x=>!isNaN(x.t)&&(x.k!=='train'||x.plan));
  if(R.length)h+='<details'+(openD.day?' open':'')+' data-d="day"><summary>Режим на весь день'+svg('r')+'</summary>'+R.map(x=>'<div class="li" style="min-height:48px"><span class="t num">'+hm(x.t)+'</span><span class="tx">'+esc(x.x)+'</span></div>').join('')+'</details>';
@@ -1200,14 +1192,12 @@ const NAV=[['home','Сегодня'],['food','Еда'],['sport','Спорт'],['
 let scr='home',sel=TODAY,cym=TODAY.slice(0,7),wym=cym,sym=cym;
 function route(){const m=/^#(\w+)(?:\/(\w+))?/.exec(location.hash||'')||[];scr={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[m[1]]?m[1]:'home';if(m[2]&&tab[scr])tab[scr]=m[2]}
 function render(){try{shMig()}catch(e){}trMemo={};$('#app').classList.remove('in');if(!DTS.length&&!PLAN.meals.length){$('#app').innerHTML='<p class="mu" style="padding-top:40vh;text-align:center">Открываю твой день</p>';return}
- $('#app').dataset.screen=scr;$('#app').innerHTML={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[scr]();
+ $('#app').innerHTML={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[scr]();
  desk();wgScroll();if(scr==='setup')setMount();
  countUp();freshRows();navShow()}
 /* большой экран: блоки раскладываются по колонкам, порядок сверху вниз тот же */
 const wide=matchMedia('(min-width:1000px)');wide.addEventListener('change',()=>{render();setKick()});
-function desk(){const m=$('#app');if(!wide.matches)return;const K=[...m.children];
- if(isPolar()&&scr==='home'){const grid=document.createElement('div');grid.className='polar-dashboard';const a=document.createElement('div'),b=document.createElement('div');a.className='polar-column';b.className='polar-column';grid.append(a,b);K.filter(e=>!e.matches('.top')).forEach(e=>{(e.matches('.hero,.oc')?a:b).append(e)});m.append(grid);grid.querySelectorAll('.polar-column>*').forEach(e=>e.classList.add('gx'));return}
- const hd=e=>e.matches('.top,.seg,.sum,.orb,.hero,.row,.cal,.sx,p');let i=0;while(i<K.length&&hd(K[i]))i++;const L=K.slice(i);
+function desk(){const m=$('#app');if(!wide.matches)return;const K=[...m.children],hd=e=>e.matches('.top,.seg,.sum,.orb,.hero,.row,.cal,.sx,p');let i=0;while(i<K.length&&hd(K[i]))i++;const L=K.slice(i);
  if(L.length===1){const c=document.createElement('div');c.className='cl one';c.append(L[0]);m.append(c)}else if(L.length){const c=document.createElement('div'),hm=scr==='home',n=hm||innerWidth<1800?2:3;c.className='cols'+(hm?' hm':'');c.style.setProperty('--n',n);const C=Array.from({length:n},()=>{const x=document.createElement('div');x.className='cl';c.append(x);return x});m.append(c);
   if(hm){L.forEach(e=>{const l=e.matches('.oc');C[l?0:1].append(e)})}else{const H=C.map(()=>0);L.forEach(e=>{const j=H.indexOf(Math.min(...H));C[j].append(e);H[j]=C[j].offsetHeight})}}
  m.querySelectorAll(':scope>section,:scope>.sum,.cl>*,.sa>div').forEach(e=>e.classList.add('gx'))}
@@ -1225,12 +1215,10 @@ function navShow(){const n=$('#nav');if(!n.firstChild)n.innerHTML='<i class="pil
 /* цвет акцента: выбирается в настройках, запоминается на устройстве */
 const AUS=[['auto','Меняется сам','156,205,226'],['sage','Холодный шалфей','157,181,164'],['petrol','Петроль','104,166,170'],['ice','Лёд','172,203,216'],['storm','Гроза','137,155,194'],['lav','Дымчатая лаванда','174,163,204'],['rose','Пыльная роза','204,162,166'],['wine','Бордо','190,92,112'],['plum','Слива','156,112,158']];
 let auNow='auto';const setAu=k=>{auNow=AUS.some(a=>a[0]===k)?k:'auto';try{localStorage.setItem('rutina-tint',auNow)}catch(e){}};try{auNow=localStorage.getItem('rutina-tint')||'auto';if(!AUS.some(a=>a[0]===auNow))auNow='auto'}catch(e){}
-const osCalm=matchMedia('(prefers-reduced-motion: reduce)');
-const calmMQ={manual:false,get matches(){return this.manual||(isPolar()&&osCalm.matches)},refresh(){document.documentElement.dataset.calm=this.matches?'yes':'no'},set(v){this.manual=!!v;this.refresh();try{localStorage.setItem('rutina-calm',v?'1':'')}catch(e){}}};try{calmMQ.manual=localStorage.getItem('rutina-calm')==='1';calmMQ.refresh()}catch(e){}
-osCalm.addEventListener('change',()=>{if(isPolar()){calmMQ.refresh();VID();tintStep()}})
+const calmMQ={matches:false,set(v){this.matches=v;document.documentElement.dataset.calm=v?'yes':'no';try{localStorage.setItem('rutina-calm',v?'1':'')}catch(e){}}};try{calmMQ.set(localStorage.getItem('rutina-calm')==='1')}catch(e){}
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 let inT=0,seen=null;
-function enter(d){const m=$('#app');m.style.setProperty('--dx',d*30+'px');m.classList.add('in');if(scr==='home'&&(!isPolar()||wide.matches))hero.rise();clearTimeout(inT);inT=setTimeout(()=>m.classList.remove('in'),1000);if(calmMQ.matches||(isPolar()&&!wide.matches))return;
+function enter(d){const m=$('#app');m.style.setProperty('--dx',d*30+'px');m.classList.add('in');if(scr==='home')hero.rise();clearTimeout(inT);inT=setTimeout(()=>m.classList.remove('in'),1000);if(calmMQ.matches)return;
  /* то, что ниже экрана, появляется при прокрутке */
  if(seen)seen.disconnect();seen=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.remove('wt');x.target.classList.add('rv')}}),{rootMargin:'0px 0px -40px 0px'});
  [...m.querySelectorAll(':scope>:not(.cols):not(.sx),.cl>*')].forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('wt');seen.observe(e)}});
@@ -1253,25 +1241,20 @@ document.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.datase
 /* ===== живой фон: настоящие съёмки NASA. Цвет сайта идёт за кадром ===== */
 const BGS=[['edit','Космос'],['off','Без фона']];
 let bgMode='edit';try{if(localStorage.getItem('rutina-bg')==='off')bgMode='off'}catch(e){}
-const PBGS=[['edit','Видео'],['still','Статичный'],['off','Без фона']];
-let polarBgMode='edit';try{const p=localStorage.getItem('rutina-polar-bg');if(PBGS.some(b=>b[0]===p))polarBgMode=p}catch(e){}
-const activeBg=()=>isPolar()?polarBgMode:bgMode;
-const VSRC=()=>isPolar()?'media/polar'+(wide.matches?'-wide':'')+'-lite.mp4':'media/gorizont'+(wide.matches?'-wide':'')+'.mp4';
-function VID(){const v=$('#space-edit'),R=document.documentElement;R.dataset.bg=activeBg()==='off'?'off':'edit';if(activeBg()!=='edit'||document.hidden||calmMQ.matches||(isPolar()&&$('#sheet').classList.contains('on'))){v.pause();if(isPolar())R.dataset.ready='no';return}
- if(v.dataset.src!==VSRC()){R.dataset.ready='no';v.pause();v.dataset.src=v.src=VSRC()}
+const VSRC=()=>'media/gorizont'+(wide.matches?'-wide':'')+'.mp4';
+function VID(){const v=$('#space-edit'),R=document.documentElement;R.dataset.bg=bgMode;if(bgMode!=='edit'||document.hidden||calmMQ.matches){v.pause();return}
+ if(v.dataset.src!==VSRC()){R.dataset.ready='no';v.dataset.src=v.src=VSRC()}
  v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 {const v=$('#space-edit');v.addEventListener('playing',()=>document.documentElement.dataset.ready='yes');v.addEventListener('error',()=>document.documentElement.dataset.ready='no');
  /* айфон в режиме экономии не запускает видео сам: пробуем ещё раз с первым касанием */
  addEventListener('pointerdown',()=>{if(v.paused)VID()},{passive:true})}
-const BG={life:VID,set(m){if(isPolar()){polarBgMode=PBGS.some(x=>x[0]===m)?m:'edit';try{localStorage.setItem('rutina-polar-bg',polarBgMode)}catch(e){}}else{bgMode=m==='off'?'off':'edit';try{localStorage.setItem('rutina-bg',bgMode)}catch(e){}}VID()}};
+const BG={life:VID,set(m){bgMode=m==='off'?'off':'edit';try{localStorage.setItem('rutina-bg',bgMode)}catch(e){}VID()}};
 document.addEventListener('visibilitychange',VID);wide.addEventListener('change',VID);VID();
 /* ключи цвета: секунда видео, цвет, глубокий тон стекла. Между ключами цвет перетекает */
 const TINT=[[0,[156,205,226],[9,24,34]],[8.5,[156,205,226],[9,24,34]],[12,[232,126,150],[34,10,19]],[17.6,[232,126,150],[34,10,19]],[20.6,[162,164,236],[15,17,40]],[30.6,[162,164,236],[15,17,40]],[33.6,[156,205,226],[9,24,34]]],LOOP=33.6;
-const PTINT=[[0,[159,181,169],[15,23,21]],[4.15,[159,181,169],[15,23,21]],[5,[170,199,213],[15,22,27]],[9.15,[170,199,213],[15,22,27]],[10,[194,155,165],[26,18,23]],[14.15,[194,155,165],[26,18,23]],[15,[173,162,199],[22,19,28]],[19.15,[173,162,199],[22,19,28]],[20,[159,181,169],[15,23,21]]],PLOOP=20;
-let tintStep=()=>{};
 {let was='';const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',');
- const step=tintStep=()=>{if(document.hidden)return;let t=0,a=null;if(auNow==='auto'){const v=$('#space-edit'),P=isPolar(),T=P?PTINT:TINT,L=P?PLOOP:LOOP;t=activeBg()==='edit'&&v.readyState>1&&(!v.paused||(P&&!calmMQ.matches&&v.dataset.src===VSRC()))?v.currentTime%L:P||calmMQ.matches?0:(performance.now()/3000)%L;
-   let i=0;while(i<T.length-2&&t>=T[i+1][0])i++;const A=T[i],B=T[i+1],k=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0]))),e=k*k*(3-2*k);a=[mix(A[1],B[1],e),mix(A[2],B[2],e)]}
+ const step=()=>{if(document.hidden)return;let t=0,a=null;if(auNow==='auto'){const v=$('#space-edit');t=bgMode==='edit'&&!v.paused&&v.readyState>1?v.currentTime%LOOP:calmMQ.matches?0:(performance.now()/3000)%LOOP;
+   let i=0;while(i<TINT.length-2&&t>=TINT[i+1][0])i++;const A=TINT[i],B=TINT[i+1],k=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0]))),e=k*k*(3-2*k);a=[mix(A[1],B[1],e),mix(A[2],B[2],e)]}
   else{const x=AUS.find(y=>y[0]===auNow)||AUS[1],c=x[2].split(',').map(Number);a=[x[2],c.map(y=>Math.round(y*.15)).join(',')]}
   if(a.join()===was)return;was=a.join();const R=document.documentElement.style;R.setProperty('--aur',a[0]);R.setProperty('--dp',a[1])};
  step();setInterval(step,180)}
@@ -1283,9 +1266,9 @@ addEventListener('scroll',dimBg,{passive:true});
 let onSave=null,sheetFn=null,back=null;
 function sheet(t,html,save,fn){const s=$('#sheet');s.classList.toggle('new',!s.classList.contains('on'));if(!s.classList.contains('on'))back=document.activeElement;onSave=fn||null;sheetFn=null;
  s.innerHTML='<div class="sh"><h2 id="sht">'+esc(t)+'</h2><button class="ib" data-a="close" aria-label="Закрыть" style="margin-right:-10px">'+svg('x')+'</button></div>'+html+(save?'<div class="acts">'+btn(save,'data-a="sok"','w')+'</div>':'');
- s.scrollTop=0;s.classList.add('on');$('#shade').classList.add('on');$('#app').inert=true;document.body.style.overflow='hidden';s.focus({preventScroll:true});if(isPolar())VID()}
+ s.scrollTop=0;s.classList.add('on');$('#shade').classList.add('on');$('#app').inert=true;document.body.style.overflow='hidden';s.focus({preventScroll:true})}
 function live(t,f){sheet(t,f());sheetFn=()=>{const s=$('#sheet'),y=s.scrollTop,o=[...s.querySelectorAll('details')].map(d=>d.open);sheet(t,f());sheetFn=live.f;s.scrollTop=y;s.querySelectorAll('details').forEach((d,i)=>d.open=o[i])};live.f=sheetFn}
-function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');s.style.transform='';$('#shade').classList.remove('on');if(isPolar())VID();$('#app').inert=false;document.body.style.overflow='';onSave=sheetFn=null;if(document.activeElement&&s.contains(document.activeElement))document.activeElement.blur();if(back&&back.isConnected)back.focus({preventScroll:true})}
+function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');s.style.transform='';$('#shade').classList.remove('on');$('#app').inert=false;document.body.style.overflow='';onSave=sheetFn=null;if(document.activeElement&&s.contains(document.activeElement))document.activeElement.blur();if(back&&back.isConnected)back.focus({preventScroll:true})}
 let toT=0,undoSnap=null;
 function toast(t,snap){const e=$('#toast');undoSnap=snap||null;e.innerHTML='<span style="padding:8px 0">'+esc(t)+'</span>'+(snap?'<button data-a="undo">Вернуть</button>':'<span></span>');e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),snap?6000:2600)}
 const undoToast=(t,s)=>toast(t,s);
@@ -1314,7 +1297,7 @@ function setST(k,s,e){if(S()[k]==null)S()[k]=0;if(s===st.work.start&&e===st.work
 
 /* ===== настройки ===== */
 function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):syCfg()?syncText():'Данные хранятся только на этом устройстве.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
- sheet('Настройки','<p class="mu">'+(rm()?rmText():cl)+'</p><div class="acts" style="margin-bottom:16px">'+(!ROOMS?'':rm()?(rmOff?btn('Войти по новому коду','data-a="rmjoin"','w'):btn('Показать код для входа','data-a="rmcode"','w'))+(rm().j?btn('Выйти на этом устройстве','data-a="rmout"','w g'):btn('Сменить код','data-a="rmnew"','w g')):(syCfg()?btn('Код для ноутбука','data-a="rmnew"','w'):'')+btn('Открыть мои записи по коду','data-a="rmjoin"','w g'))+'</div>'+'<label style="margin-top:0">Дизайн</label><div class="chips" style="margin-bottom:16px">'+[['horizon','Горизонт'],['polar','ПОЛЮС / POLAR']].map(b=>'<button class="chip" data-a="design" data-v="'+b[0]+'" aria-pressed="'+((document.documentElement.dataset.design||'horizon')===b[0])+'">'+b[1]+'</button>').join('')+'</div><label>Фон</label><div class="chips" style="margin-bottom:16px">'+(isPolar()?PBGS:BGS).map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===activeBg())+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:'+(b[0]==='auto'?'conic-gradient(rgb(156,205,226),rgb(162,164,236),rgb(232,126,150),rgb(156,205,226))':'rgb('+b[2]+')')+'"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="'+(isPolar()?'motion':'calm')+'" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()&&!(rm()&&rm().j)?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
+ sheet('Настройки','<p class="mu">'+(rm()?rmText():cl)+'</p><div class="acts" style="margin-bottom:16px">'+(!ROOMS?'':rm()?(rmOff?btn('Войти по новому коду','data-a="rmjoin"','w'):btn('Показать код для входа','data-a="rmcode"','w'))+(rm().j?btn('Выйти на этом устройстве','data-a="rmout"','w g'):btn('Сменить код','data-a="rmnew"','w g')):(syCfg()?btn('Код для ноутбука','data-a="rmnew"','w'):'')+btn('Открыть мои записи по коду','data-a="rmjoin"','w g'))+'</div>'+'<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:'+(b[0]==='auto'?'conic-gradient(rgb(156,205,226),rgb(162,164,236),rgb(232,126,150),rgb(156,205,226))':'rgb('+b[2]+')')+'"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="calm" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()&&!(rm()&&rm().j)?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
  +(CLOUD_OK&&!syCfg()?'<label for="f-key">Ключ облака с другого устройства</label><div class="row"><input class="f gr" id="f-key" autocomplete="off" autocapitalize="none">'+btn('Подключить','data-a="ckjoin"','s g')+'</div>':'')
  +'<details><summary>Вернуть прошлые данные'+svg('r')+'</summary>'+(b4?btn('До нового сайта, '+shortDate(iso(new Date(b4.t))),'data-a="bk" data-t="v4"','w g'):'')+bkList().map((b,i)=>btn('Утро '+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5),'data-a="bk" data-t="day" data-id="'+i+'"','w g')).join('')+rsList().map((b,i)=>btn('До очистки '+shortDate(iso(new Date(b.t))),'data-a="bk" data-t="rs" data-id="'+i+'"','w g')).join('')+'<p class="note">Нынешние данные можно будет сразу вернуть обратно.</p></details>')}
 
@@ -1422,8 +1405,6 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'ckcreate':cloudKey=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{localStorage.setItem('rutina-key',cloudKey)}catch(_){}st._upd=Date.now();await cloudStart();settings();return;
  case 'ckjoin':{const y=val('f-key').replace(/\s/g,'').toLowerCase();if(y.length<18){$('#f-key').classList.add('bad');return}cloudKey=y;try{localStorage.setItem('rutina-key',y)}catch(_){}st._upd=0;await cloudStart();closeSheet();toast(cloudState==='on'?'Облако подключено':'Облако не отвечает, попробуй позже');break}
  case 'bk':{let d=null;try{d=D.t==='v4'?JSON.parse(localStorage.getItem('routine-before-v4')).data:(D.t==='day'?bkList():rsList())[+D.id].data;d=JSON.parse(d)}catch(_){toast('Копия не читается');return}const s=snap(),pv=st.priv;apply(d);if(pv&&!st.priv)st.priv=pv;wipeMarks();moneySync();save();closeSheet();toast('Данные вернулись',s);break}
- case 'design':setDesign(D.v);buzz(5);settings();return;
- case 'motion':calmMQ.set(!!D.v);BG.life();settings();return;
  case 'au':setAu(D.v);buzz(5);settings();return;
  case 'bg':BG.set(D.v);buzz(5);settings();return;
  default:return}
