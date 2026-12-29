@@ -15,11 +15,11 @@ const make=(saved,wide=false,reduced=false)=>{
  const click=async(a,v)=>{for(const fn of listeners.click||[])await fn({target:{closest(){return{dataset:{a,v}}}}})};
  return{doc,kv,run,click};
 };
-test('default Horizon remains original; one-click Atlas choice and back are presentation only',async()=>{
+test('default Horizon stays default; one-click Atlas choice and back are presentation only',async()=>{
  const x=make();x.run('render();save()');const before=x.kv.get('routine1');
  assert.equal(x.doc.documentElement.dataset.design,'horizon');
  assert.equal(x.doc.getElementById('atlas-style').media,'not all');
- assert.equal(x.run('VSRC()'),'media/gorizont.mp4');
+ assert.equal(x.run('VSRC()'),'media/kosmos.mp4');
  assert.equal(x.run('activeBg()'),'off');
  const H=x.run('vHome()');assert.ok(H.indexOf('class="oc')<H.indexOf('План на сегодня'));
  x.run('settings()');assert.match(x.doc.querySelector('#sheet').innerHTML,/Горизонт.*АТЛАС/);
@@ -33,12 +33,12 @@ test('default Horizon remains original; one-click Atlas choice and back are pres
  await x.click('bg','orbit');assert.equal(x.run('activeBg()'),'orbit');assert.equal(x.run('VSRC()'),'media/atlas-orbit.mp4');await x.click('bg','still');assert.equal(x.run('activeBg()'),'still');assert.equal(x.kv.get('rutina-bg'),'off');assert.equal(x.kv.get('rutina-atlas-bg'),'still');
  assert.equal(x.doc.querySelector('#space-edit').paused,true);
  await x.click('design','horizon');
- assert.equal(x.doc.getElementById('atlas-style').media,'not all');assert.equal(x.run('activeBg()'),'off');assert.equal(x.run('VSRC()'),'media/gorizont.mp4');
+ assert.equal(x.doc.getElementById('atlas-style').media,'not all');assert.equal(x.run('activeBg()'),'off');assert.equal(x.run('VSRC()'),'media/kosmos.mp4');
  assert.equal(x.kv.get('routine1'),before);
 });
 test('reload honors selected design and operating-system reduced-motion only for optional Atlas',()=>{
  const p=make('atlas',true,true);assert.equal(p.doc.getElementById('atlas-style').media,'all');assert.equal(p.run('VSRC()'),'media/atlas-abyss.mp4');assert.ok(p.run('calmMQ.matches'));assert.equal(p.doc.querySelector('#space-edit').paused,true);
- const h=make('horizon',true,true);assert.equal(h.doc.getElementById('atlas-style').media,'not all');assert.equal(h.run('VSRC()'),'media/gorizont-wide.mp4');assert.equal(h.run('calmMQ.matches'),false);
+ const h=make('horizon',true,true);assert.equal(h.doc.getElementById('atlas-style').media,'not all');assert.equal(h.run('VSRC()'),'media/kosmos-wide.mp4');assert.equal(h.run('calmMQ.matches'),false);
 });
 test('both designs still generate every section and calendar view',()=>{
  const views=['vHome()','tab.food="menu";vFood()','tab.food="stock";vFood()','tab.food="shop";vFood()','tab.food="prep";vFood()','tab.sport="gym";vSport()','tab.sport="sleep";vSport()','tab.sport="prog";vSport()','tab.money="now";vMoney()','tab.money="spend";vMoney()','tab.money="buy";vMoney()','vWork()','vCal()','vSetup()','calMode="day";calCard()','calMode="week";calCard()','calMode="month";calCard()'];
