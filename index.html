@@ -324,6 +324,7 @@ details[open]>summary~*{animation:slide .28s var(--ez) backwards;--dx:0px}
 #nav{position:relative}#nav button{position:relative}#nav button svg{transition:stroke-width .2s}#nav button[aria-current=page] svg{animation:dock .38s var(--ez)}
 #nav .pill{position:absolute;top:5px;bottom:5px;left:0;width:20%;transition:transform .42s cubic-bezier(.3,1.25,.45,1)}#nav .pill::before{content:'';position:absolute;inset:0 6px;border-radius:16px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .dt{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px}
+.rmc{font-size:clamp(22px,7vw,30px);font-weight:600;letter-spacing:.04em;text-align:center;padding:18px 6px;margin:14px 0;border-radius:22px;background:var(--s2);user-select:all;white-space:nowrap}
 /* быстрые кнопки: цветное кольцо, как круги активности */
 .quick{border-radius:28px;background:var(--s1);padding:14px 8px 12px}.quick .q{background:none;align-items:center;text-align:center;padding:0;min-height:0;gap:7px}
 .rg{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:17px;transition:transform .4s var(--sp)}.rg svg.r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:3.4;stroke-linecap:round}.rg svg.r circle:first-child{stroke:rgba(255,255,255,.13)}.rg svg.r circle:last-child{stroke:var(--au);stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p)*100);transition:stroke-dashoffset .7s var(--ez)}.rg.z svg.r circle:last-child{opacity:0}
@@ -439,8 +440,8 @@ function apply(o){const d=DEF();st=Object.assign(d,o||{});const D=DEF();
 (function(){let raw=null;try{raw=localStorage.getItem('routine1')}catch(e){}if(!raw)return;
  try{if(!localStorage.getItem('routine-before-v4'))localStorage.setItem('routine-before-v4',JSON.stringify({t:Date.now(),data:raw}))}catch(e){}
  try{apply(JSON.parse(raw))}catch(e){try{localStorage.setItem('routine-broken',raw)}catch(_){}}})();
-function save(){st._upd=Date.now();try{localStorage.setItem('routine1',JSON.stringify(st))}catch(e){toast('Не сохранилось: память телефона заполнена')}
- if(cloudKey&&fbDb){clearTimeout(cloudT);cloudT=setTimeout(cloudPush,2000)}syncSoon()}
+function save(){if(rmGone)return;st._upd=Date.now();try{localStorage.setItem('routine1',JSON.stringify(st));if(rmBase)localStorage.setItem(RMB,JSON.stringify(rmBase))}catch(e){toast('Не сохранилось: память телефона заполнена')}
+ if(cloudKey&&fbDb){clearTimeout(cloudT);cloudT=setTimeout(cloudPush,2000)}syncSoon();rmSoon()}
 const day=k=>st.days[k]||{};
 function setDay(k,fn){const o=Object.assign({},st.days[k]);delete o.demo;fn(o);st.days[k]=o;save()}
 
@@ -524,7 +525,7 @@ async function repPull(){if(repBusy||!location.protocol.startsWith('http')||(clo
 function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false;
  Object.keys(o||{}).forEach(k=>{const x=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!x||!Array.isArray(x.items)||!(x.rev>(st.rep[k]||0)))return;st.rep[k]=x.rev;ch=true;
   if(x.soft&&ordAny(ordTot(k)))return;
-  const O=OR(),old=O[k]||{};O[k]=Object.assign({},old,{items:x.items.map((i,n)=>({id:Date.now()+n+Math.random(),n:null,t:i.t==='bx'?'zb':i.t,q:i.q|0,big:i.big|0}))});
+  const O=OR(),old=O[k]||{};O[k]=Object.assign({},old,{items:x.items.map((i,n)=>({id:+k.replace(/-/g,'')*1e5+(x.rev%100)*100+n,n:null,t:i.t==='bx'?'zb':i.t,q:i.q|0,big:i.big|0}))});
   if(S()[k]==null)S()[k]=0;ordSync(k);
   if(x.s&&x.e){if(x.s===st.work.start&&x.e===st.work.end)delete STM()[k];else STM()[k]={s:x.s,e:x.e}}});
  if(ch)save();return ch}
@@ -534,7 +535,7 @@ function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false
    Имя, вес тела, дела, учёба и привычки не отправляются. */
 const SYK='rutina-sync',SYS='rutina-sync-sent';
 let syT=0,syBusy=false,syErr='';
-const syCfg=()=>{try{const c=JSON.parse(localStorage.getItem(SYK)||'null');return c&&c.url&&c.pk&&c.key?c:null}catch(e){return null}};
+const syCfg=()=>{const r=rm();if(r&&r.j)return {url:RMU.url,pk:RMU.pk,key:r.t};try{const c=JSON.parse(localStorage.getItem(SYK)||'null');return c&&c.url&&c.pk&&c.key?c:null}catch(e){return null}};
 const sySent=()=>{try{return JSON.parse(localStorage.getItem(SYS)||'null')||{}}catch(e){return {}}};
 function syncData(){const o={v:1,today:TODAY};['work','orders','cash','spend','cats','goals','setup','buy','plan','stock','train','cashArchive'].forEach(f=>{if(st[f]!==undefined)o[f]=st[f]});
  o.pay=PRIV().pay||[];o.days={};Object.keys(st.days).forEach(k=>{const d=st.days[k],r={};['sleep','water','meals','eat','sw'].forEach(f=>{if(d[f]!==undefined)r[f]=d[f]});if(Object.keys(r).length)o.days[k]=r});
@@ -554,6 +555,64 @@ function syncApply(o){if(!o||o.rutina!==2||!o.sync||!/^https:\/\/[a-z0-9]+\.supa
  if(o.day&&o.day.v>0&&o.day.from&&!st.work.dayBase)st.work.dayBase={v:o.day.v,from:o.day.from};
  Object.keys(OR()).forEach(ordSync);save();syncSoon(300);return true}
 const syncText=()=>{const s=sySent();return syErr||(s.at?'Синхронизация включена, последняя отправка '+shortDate(iso(new Date(s.at)))+' в '+new Date(s.at).toTimeString().slice(0,5)+'.':'Синхронизация включена, отправляю.')};
+/* ===== ОДНИ ЗАПИСИ НА ВСЕХ УСТРОЙСТВАХ =====
+   Вход по коду из 16 знаков. Код придумывает само устройство, из него считаются ключ шифра и пропуск: на сервер уходят
+   только зашифрованная копия и пропуск, сам код никуда не отправляется. Адрес ниже открытый (publishable), прочитать им без кода ничего нельзя.
+   Правки сливаются по трём версиям: последняя общая, здешняя и чужая. Пустое устройство при входе только получает. */
+const RMU={url:'https://vivnbbqkdwciwqfkrsku.supabase.co',pk:'sb_publishable_ngaKmdLf2Q88wgOeFxAfxQ__Sqkb3tM'},RMK='rutina-room',RMB='rutina-room-base',RA='23456789abcdefghjkmnpqrstuvwxyz';
+let rmT=0,rmBusy=false,rmErr='',rmAt=0,rmOff=false,rmBase=null,rmGone=false;
+const rm=()=>{try{const c=JSON.parse(localStorage.getItem(RMK)||'null');return c&&c.t&&c.k?c:null}catch(e){return null}};
+const rmGetB=()=>{if(!rmBase)try{rmBase=JSON.parse(localStorage.getItem(RMB)||'null')}catch(e){}return rmBase||{v:0,d:'{}'}};
+const rmSetB=(v,d)=>{rmBase={v,d};try{localStorage.setItem(RMB,JSON.stringify(rmBase))}catch(e){}};
+const rmCode=()=>{let c='';while(c.length<16)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&c.length<16)c+=RA[b%31];return c};
+const rmShow=c=>c.match(/.{4}/g).join(' ');
+/* код можно набрать и на русской раскладке */
+const rmNorm=v=>{const a='йцукенгшщзфывапролдячсмить',b='qwertyuiopasdfghjklzxcvbnm';return String(v).toLowerCase().replace(/[а-я]/g,x=>b[a.indexOf(x)]||'').replace(/[^a-z0-9]/g,'')};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function rmKeys(c){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
+ const u=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('rutina-room-1'),iterations:310000},k,512));return {t:b64(u.subarray(0,32)),k:b64(u.subarray(32))}}
+const rmAes=c=>crypto.subtle.importKey('raw',un64(c.k),'AES-GCM',false,['encrypt','decrypt']);
+async function rmEnc(c,t){const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await rmAes(c),new TextEncoder().encode(t))),o=new Uint8Array(12+e.length);o.set(iv);o.set(e,12);return b64(o)}
+async function rmDec(c,t){const u=un64(t);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await rmAes(c),u.subarray(12)))}
+async function rmCall(f,a){const x=new AbortController(),tm=setTimeout(()=>x.abort(),12000);try{const r=await fetch(RMU.url+'/rest/v1/rpc/'+f,{method:'POST',cache:'no-store',signal:x.signal,headers:{'content-type':'application/json',apikey:RMU.pk},body:JSON.stringify(a)});
+ if(r.status===401||r.status===403)throw Object.assign(new Error('denied'),{no:1});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+/* слияние: b общая версия, l здешняя, r чужая, lw здешняя новее */
+function m3(b,l,r,lw,key){const J=JSON.stringify,ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(J(l)===J(r))return l;if(J(b)===J(l))return r;if(J(b)===J(r))return l;
+ if(l===undefined)return r;if(r===undefined)return l;
+ if(ob(l)&&ob(r)){const B=ob(b)?b:{},o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=m3(B[k],l[k],r[k],lw,k);if(v!==undefined)o[k]=v});return o}
+ if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[],all=[...B,...l,...r];
+  if(all.every(x=>!ob(x)&&!Array.isArray(x)))return [...new Set([...r.filter(x=>l.includes(x)||!B.includes(x)),...l.filter(x=>!r.includes(x)&&!B.includes(x))])];
+  const id=x=>ob(x)?x.id!=null?'i'+x.id:x.d?'d'+x.d:null:null,mp=L=>{const m=new Map();for(const x of L){const k=id(x);if(k==null||m.has(k))return null;m.set(k,x)}return m},Q=mp(B),L=mp(l),K=mp(r);
+  if(Q&&L&&K){const o=[];new Set([...L.keys(),...K.keys()]).forEach(k=>{const v=m3(Q.get(k),L.get(k),K.get(k),lw);if(v!==undefined)o.push(v)});if(o.every(x=>x.id==null&&x.d))o.sort((x,y)=>x.d<y.d?-1:1);return o}}
+ if((key==='q'||key==='water')&&[b||0,l,r].every(x=>typeof x==='number'))return Math.max(0,l+r-(b||0));
+ return lw?l:r}
+const rmSame=(a,b)=>{const f=t=>{const o=typeof t==='string'?JSON.parse(t):Object.assign({},t);delete o._upd;return JSON.stringify(o)};return f(a)===f(b)};
+const rmOpen=()=>$('#sheet').classList.contains('on')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+function rmTake(d,v){const R=JSON.parse(d),B=JSON.parse(rmGetB().d),L=JSON.parse(JSON.stringify(st)),u=Math.max(L._upd||0,R._upd||0),mine=!rmSame(L,B);
+ const M=mine?m3(B,L,R,(L._upd||0)>=(R._upd||0)):R;M._upd=mine?Date.now():u;const ch=!rmSame(M,L);rmSetB(v,d);if(!ch)return;
+ apply(M);if(mine)Object.keys(OR()).forEach(ordSync);trMemo={};undoSnap=null;try{localStorage.setItem('routine1',JSON.stringify(st))}catch(e){}render();syncSoon()}
+function rmSoon(ms){if(!rm()||rmOff)return;clearTimeout(rmT);rmT=setTimeout(rmSync,ms==null?1500:ms)}
+async function rmSync(){const c=rm();if(!c||rmBusy||rmOff||rmGone)return;newDay();rmBusy=true;let more=false;
+ try{let g=await rmCall('rutina_room_get',{p_token:c.t,p_have:rmGetB().v});
+  for(let i=0;i<5;i++){if(g.body){if(rmOpen()){more=3000;break}const d=await rmDec(c,g.body);if(rmOpen()){more=3000;break}rmTake(d,g.ver)}
+   const cur=JSON.stringify(st);if(rmSame(cur,rmGetB().d))break;
+   g=await rmCall('rutina_room_put',{p_token:c.t,p_ver:rmGetB().v,p_body:await rmEnc(c,cur)});if(g.ok){rmSetB(g.ver,cur);break}}
+  rmErr='';rmAt=Date.now()}
+ catch(e){if(e.no){rmOff=true;rmErr='Код сменили. Войди по новому коду, он на телефоне в настройках.';toast('Код сменили, войди заново')}else rmErr='Нет связи, записи сохранены здесь и уйдут позже.'}
+ rmBusy=false;if(more)rmSoon(more);else if(!rmErr&&!rmSame(st,rmGetB().d))rmSoon(800)}
+/* новый код: прежний перестаёт работать, записи шифруются заново */
+async function rmNew(){const s=syCfg();if(!s)throw new Error('нет ключа');const c=rmCode(),k=await rmKeys(c),d=JSON.stringify(st);
+ await rmCall('rutina_room_new',{p_key:s.key,p_token:k.t,p_body:await rmEnc(k,d)});localStorage.setItem(RMK,JSON.stringify({c,t:k.t,k:k.k}));rmOff=false;rmErr='';rmSetB(1,d);rmAt=Date.now();return c}
+async function rmJoin(v){const c=rmNorm(v);if(c.length!==16)return 'В коде 16 букв и цифр, сейчас '+c.length+'.';
+ try{const k=await rmKeys(c),g=await rmCall('rutina_room_get',{p_token:k.t,p_have:0}),d=await rmDec(k,g.body),o=JSON.parse(d);if(!o||!o.work||!o.cash)return 'Записи не читаются. Напиши Claude.';
+  if(Object.keys(S()).length&&!keepCopy())return 'Не получилось сохранить копию записей этого устройства.';
+  clearTimeout(rmT);clearTimeout(syT);localStorage.setItem(RMK,JSON.stringify({c,t:k.t,k:k.k,j:1}));localStorage.removeItem(SYS);rmOff=false;rmErr='';rmSetB(g.ver,d);rmAt=Date.now();
+  apply(o);trMemo={};undoSnap=null;localStorage.setItem('routine1',JSON.stringify(st));return ''}
+ catch(e){return e.no?'Такого кода нет. Проверь его на телефоне.':'Нет связи. Попробуй ещё раз.'}}
+const rmText=()=>rmErr||('Записи общие на всех твоих устройствах'+(rmAt?', обновлено в '+new Date(rmAt).toTimeString().slice(0,5):'')+'.');
+const rmCard=c=>sheet('Код для входа','<p class="mu">Открой этот сайт на ноутбуке, нажми «Открыть мои записи» и введи код. Один раз на каждом устройстве.</p><p class="num rmc">'+rmShow(c)+'</p><div class="acts">'+btn('Скопировать код','data-a="rmcopy" data-v="'+rmShow(c)+'"','w')+btn('Скопировать ссылку со входом','data-a="rmcopy" data-v="'+location.origin+location.pathname+'#vhod='+c+'"','w g')+'</div><p class="note">Кто знает код, видит и меняет все записи. Давай его только своим. Сменить код можно в настройках, старый сразу перестанет работать.</p>');
+const rmAsk=v=>sheet('Открыть мои записи','<p class="mu">На телефоне: Настройки, «Код для ноутбука».'+(Object.keys(S()).length&&st.priv?' Записи этого устройства уйдут в копию, вместо них появятся общие.':'')+'</p><label for="f-rm">Код из 16 знаков</label><input class="f num" id="f-rm" value="'+esc(v||'')+'" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text"><p class="note" id="f-re" role="alert"></p><div class="acts">'+btn('Войти','data-a="rmgo"','w')+'</div>');
 function avgShift(){const v=Object.keys(S()).filter(k=>k<TODAY&&S()[k]>0&&ownBase(k)==null).sort().slice(-12).map(k=>S()[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
 function shiftPay(k){const s=S()[k];if(s==null)return 0;if(payAt(k)&&ordAny(ordTot(k)))return ordPay(k);return s>0?s:ownBase(k)!=null?ownBase(k):avgShift()}
 function wmonth(ym){const ks=Object.keys(S()).filter(k=>k.slice(0,7)===ym).sort();let sum=0,est=false,zb=0,b=0;ks.forEach(k=>{const s=S()[k];if(!(s>0)&&!(payAt(k)&&ordAny(ordTot(k))))est=true;sum+=shiftPay(k);const t=ordTot(k);zb+=t.zb;b+=t.b});return {ks,n:ks.length,sum,est,zb,b}}
@@ -668,7 +727,7 @@ function moneySync(){let ch=false;const C=st.cash,m0=TODAY.slice(0,7);
  C.inc.forEach(x=>{if(x.salary){const nm='Зарплата за '+MNN[parse(ymAdd(x.d.slice(0,7),-1)+'-15').getMonth()];if(x.n!==nm){x.n=nm;ch=true}}});
  REG().forEach(r=>{const want=[];if(r.ev==='y'){const y=+TODAY.slice(0,4);let d=y+'-'+r.md;if(d<TODAY)d=(y+1)+'-'+r.md;want.push(d)}else for(let i=0;i<2;i++){const ym=ymAdd(m0,i);want.push(ym+'-'+pad(Math.min(r.day,lastDay(ym))))}
   want.forEach(d=>{if(d<TODAY)return;const same=f=>(f.rk===r.id||(!f.rk&&r.re&&String(f.n).indexOf(r.re)===0))&&(r.ev==='m'?f.d.slice(0,7)===d.slice(0,7):f.d.slice(0,4)===d.slice(0,4));if(!C.fix.some(same)){C.fix.push({id:r.id+'-'+d,rk:r.id,n:r.n,amt:r.amt,d,paid:false,auto:!!r.auto});ch=true}})});
- C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY&&f.d>='2026-12-15'){f.paid=true;st.spend.push({id:Date.now()+Math.floor(Math.random()*999),d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
+ C.fix.forEach(f=>{if(f.auto&&!f.paid&&f.d<=TODAY&&f.d>='2026-12-15'){f.paid=true;st.spend.push({id:'auto-'+f.id,d:f.d,cat:'Обязательные',amt:f.amt,note:f.n+', автоплатёж'});ch=true}});
  const n=C.fix.length;C.fix=C.fix.filter(f=>!f.paid||f.d>=addD(TODAY,-40));if(C.fix.length!==n)ch=true;
  if(ch)save()}
 
@@ -799,7 +858,7 @@ function spendPresets(){const M={},lim=addD(TODAY,-45);st.spend.forEach(s=>{if(s
 function vHome(){const k=TODAY,d=parse(k),C=cash(),N=nowNext(),{A,T}=tasksOn(k),dd=day(k),n=nowMin(),ls=liveShift();
  let h=top_(DWF[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()],DTN[dayType(k)],'<div class="row" style="gap:0"><button class="ib" data-a="go" data-go="cal" aria-label="Календарь">'+svg('cal')+'</button><button class="ib" data-a="settings" aria-label="Настройки" style="margin-right:-10px">'+svg('gear')+'</button></div>');
  h+='<div class="hero"><div class="dial">'+dial()+'<div class="c"><b class="num">'+hm(n)+'</b></div></div><div class="now"><p>Сейчас</p><h2>'+esc(N.cur)+'</h2>'+(N.nx?'<p>Через '+inMin(N.in)+'</p><h2>'+esc(N.nx.n)+' в '+hm(N.nx.t)+'</h2>':'')+'</div></div>';
- if(!st.priv)h+='<button class="q" style="width:100%;margin-bottom:10px" data-a="priv"><b>Вставь личные данные</b><span>Без них не считаются зарплата и платежи. Код в чате с Claude</span></button>';
+ if(!st.priv&&!rm())h+='<button class="q" style="width:100%;margin-bottom:10px" data-a="rmjoin"><b>Открыть мои записи</b><span>Введи код с телефона, и здесь появятся смены, деньги и план</span></button>';
  h+='<div class="cash"><button class="hd" data-a="go" data-go="money/now"><div><span>На руках</span><b class="num" data-num="bal" data-v="'+C.bal+'">'+fmt(C.bal)+' ₸</b></div><div><span>Потратил сегодня</span><b class="num" data-num="day" data-v="'+C.today+'">'+fmt(C.today)+' ₸</b></div></button><div class="scr"><button class="chip au" data-a="spend">'+svg('plus')+'Трата</button>'+spendPresets().map(p=>'<button class="chip" data-a="spend1" data-c="'+esc(p.cat)+'" data-v="'+p.amt+'" data-n="'+esc(p.note)+'">'+esc(p.note||p.cat)+' '+fmt(p.amt)+'</button>').join('')+[['Еда','Еда',''],['Джет','Транспорт','Джет']].map(x=>'<button class="chip" data-a="spend" data-c="'+x[1]+'" data-n="'+x[2]+'">'+x[0]+'</button>').join('')+'</div></div>';
  const rg=(p,t)=>'<i class="rg'+(p>0?'':' z')+'" style="--p:'+Math.min(1,p).toFixed(3)+'"><svg class="r" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915" pathLength="100"/><circle cx="18" cy="18" r="15.915" pathLength="100"/></svg>'+t+'</i>';
  h+='<div class="quick"><button class="q" data-a="water" aria-label="Вода: '+(dd.water||0)+' из 8, добавить стакан">'+rg((dd.water||0)/8,'<b class="num">'+(dd.water||0)+'</b>')+'<span>Вода из 8</span></button><button class="q" data-a="sleep" aria-label="Записать сон">'+rg((dd.sleep||0)/8,dd.sleep!=null?'<b class="num">'+dec(dd.sleep)+'</b>':svg('sleep'))+'<span>'+(dd.sleep!=null?'Сон, часов':'Записать сон')+'</span></button><button class="q" data-a="add" data-k="'+k+'" aria-label="Добавить дело или смену">'+rg(1,svg('plus'))+'<span>Дело, смену</span></button></div>';
@@ -1180,8 +1239,8 @@ function addSheet(k){sheet('Новое дело','<input class="f" id="f-q" plac
 function setST(k,s,e){if(S()[k]==null)S()[k]=0;if(s===st.work.start&&e===st.work.end)delete STM()[k];else STM()[k]={s,e};save()}
 
 /* ===== настройки ===== */
-function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):syCfg()?syncText():'Данные хранятся только на этом телефоне.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
- sheet('Настройки','<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:rgb('+b[2]+')"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="calm" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div><p class="mu">'+cl+'</p>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
+function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):syCfg()?syncText():'Данные хранятся только на этом устройстве.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
+ sheet('Настройки','<p class="mu">'+(rm()?rmText():cl)+'</p><div class="acts" style="margin-bottom:16px">'+(rm()?(rmOff?btn('Войти по новому коду','data-a="rmjoin"','w'):btn('Показать код для входа','data-a="rmcode"','w'))+(rm().j?btn('Выйти на этом устройстве','data-a="rmout"','w g'):btn('Сменить код','data-a="rmnew"','w g')):(syCfg()?btn('Код для ноутбука','data-a="rmnew"','w'):'')+btn('Открыть мои записи по коду','data-a="rmjoin"','w g'))+'</div>'+'<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:rgb('+b[2]+')"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="calm" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div>+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()&&!(rm()&&rm().j)?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
  +(CLOUD_OK&&!syCfg()?'<label for="f-key">Ключ облака с другого устройства</label><div class="row"><input class="f gr" id="f-key" autocomplete="off" autocapitalize="none">'+btn('Подключить','data-a="ckjoin"','s g')+'</div>':'')
  +'<details><summary>Вернуть прошлые данные'+svg('r')+'</summary>'+(b4?btn('До нового сайта, '+shortDate(iso(new Date(b4.t))),'data-a="bk" data-t="v4"','w g'):'')+bkList().map((b,i)=>btn('Утро '+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5),'data-a="bk" data-t="day" data-id="'+i+'"','w g')).join('')+rsList().map((b,i)=>btn('До очистки '+shortDate(iso(new Date(b.t))),'data-a="bk" data-t="rs" data-id="'+i+'"','w g')).join('')+'<p class="note">Нынешние данные можно будет сразу вернуть обратно.</p></details>')}
 
@@ -1276,7 +1335,14 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  /* данные */
  case 'settings':settings();return;
  case 'export':saveCopy();return;
- case 'syoff':try{localStorage.removeItem(SYK);localStorage.removeItem(SYS)}catch(_){}syErr='';settings();toast('Синхронизация выключена');return;
+ case 'rmjoin':rmAsk();$('#f-rm').focus();return;
+ case 'rmcode':rmCard(rm().c);return;
+ case 'rmcopy':copy(D.v,'Скопировано');return;
+ case 'rmnew':if(rm()&&!D.ok){sheet('Сменить код?','<p class="mu">Старый код перестанет работать, на других устройствах надо будет войти заново.</p><div class="acts">'+btn('Сменить код','data-a="rmnew" data-ok="1"','w')+'</div>');return}a.disabled=true;a.textContent='Готовлю код';try{if(rm())await rmSync();rmCard(await rmNew())}catch(e){settings();toast(e.no?'Хранилище не приняло ключ, напиши Claude':'Нет связи, попробуй ещё раз')}return;
+ case 'rmgo':{a.disabled=true;a.textContent='Открываю';$('#f-re').textContent='';const er=await rmJoin(val('f-rm'));if(er){a.disabled=false;a.textContent='Войти';$('#f-re').textContent=er;return}closeSheet();go('home');toast('Записи открыты');syncSoon(1500);return}
+ case 'rmout':if(!D.ok){sheet('Выйти?','<p class="mu">Записи сотрутся только с этого устройства. На телефоне и в хранилище они останутся.</p><div class="acts">'+btn('Выйти и стереть здесь','data-a="rmout" data-ok="1"','w')+'</div>');return}
+  a.disabled=true;closeSheet();await rmSync();if(!rmOff&&(rmErr||!rmSame(st,rmGetB().d))){toast('Нет связи: последние записи ещё не ушли');return}rmGone=true;['routine1','routine-before-v4','routine-broken',RSK,'routine-bk',SYK,SYS,RMK,RMB,'rutina-fired'].forEach(k=>localStorage.removeItem(k));location.reload();return;
+ case 'syoff':try{[SYK,SYS,RMK,RMB].forEach(k=>localStorage.removeItem(k))}catch(_){}rmBase=null;syErr='';settings();toast('Синхронизация выключена');return;
  case 'priv':sheet('Личные данные','<p class="mu">Имя для отчёта, ставки и платежи хранятся только в телефоне. Скопируй код из чата с Claude и вставь его сюда.</p><label for="f-p">Код</label><textarea class="f" id="f-p" rows="4" style="height:auto;padding:12px 14px;resize:none" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><p class="note" id="f-pe" role="alert"></p>','Сохранить',()=>{let o=null;try{const t=val('f-p');o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(_){}const s=snap();if(o&&o.rutina===2&&syncApply(o)){toast('Синхронизация включена');return}if(!privApply(o)){$('#f-pe').textContent='Код не читается. Скопируй его из чата целиком и вставь ещё раз.';return 'f-p'}toast('Личные данные сохранены',s)});return;
  case 'notif':Notification.requestPermission().then(p=>{closeSheet();toast(p==='granted'?'Уведомления включены':'Уведомления выключены в настройках телефона')});return;
  case 'ckcreate':cloudKey=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{localStorage.setItem('rutina-key',cloudKey)}catch(_){}st._upd=Date.now();await cloudStart();settings();return;
@@ -1291,7 +1357,7 @@ function monSheet(inc,id){const x=(inc?st.cash.inc:st.cash.fix).find(y=>String(y
 document.addEventListener('input',e=>{if(e.target.id==='f-q')addHint(e.target.dataset.k);e.target.classList&&e.target.classList.remove('bad')});
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ord)e.target.select()});
 document.addEventListener('change',e=>{const D=e.target.dataset;if(D&&D.ord){ordSet(D.k,D.ord,num(e.target.value),+D.v);sheetFn&&sheetFn();render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(e.target.closest('.scr')||e.target.dataset.ord){e.target.blur();return}const b=$('#sheet [data-a="sok"]');if(b)b.click()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='f-rm'){$('[data-a=rmgo]').click();return}if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(e.target.closest('.scr')||e.target.dataset.ord){e.target.blur();return}const b=$('#sheet [data-a="sok"]');if(b)b.click()}
  if(e.key==='Tab'&&$('#sheet').classList.contains('on')){const F=[...$('#sheet').querySelectorAll('button,input,a,summary')].filter(x=>x.offsetParent);if(!F.length)return;if(e.shiftKey&&(document.activeElement===F[0]||document.activeElement===$('#sheet'))){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&document.activeElement===F[F.length-1]){e.preventDefault();F[0].focus()}}});
 /* шторку можно смахнуть вниз */
 (()=>{let y0=null,t0=0;const s=$('#sheet');s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0&&!e.target.closest('.scr,input')?e.touches[0].clientY:null;t0=Date.now()},{passive:true});
@@ -1305,9 +1371,10 @@ route();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* порядок важен: сначала облако, потом разовые переносы, потом план и смены */
 render();
-cloudStart().then(()=>{try{shMig()}catch(e){}}).then(wipeOnce).then(fillPlan).then(()=>{if(st.mig.includes('blank-2312'))moneySync();render()}).then(planPull).then(repPull).then(()=>syncSoon(1500));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;newDay();if(!$('#sheet').classList.contains('on'))render();(cloudKey&&fbDb?cloudPull():Promise.resolve()).then(planPull).then(repPull).then(()=>syncSoon(800))});
-addEventListener('online',()=>syncSoon(800));
+{const x=/^#vhod=(.+)$/.exec(location.hash);if(x){history.replaceState(null,'',location.pathname);if(!rm()||rmOff)rmAsk(rmShow(rmNorm(x[1]).slice(0,16).padEnd(16)).trim())}}
+cloudStart().then(rmSync).then(()=>{try{shMig()}catch(e){}}).then(wipeOnce).then(fillPlan).then(()=>{if(st.mig.includes('blank-2312'))moneySync();render()}).then(planPull).then(repPull).then(()=>syncSoon(1500));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;newDay();if(!$('#sheet').classList.contains('on'))render();(cloudKey&&fbDb?cloudPull():rmSync()).then(planPull).then(repPull).then(()=>syncSoon(800))});
+addEventListener('online',()=>{syncSoon(800);rmSoon(300)});addEventListener('storage',e=>{if(e.key==='routine1')rmSoon(600)});setInterval(()=>{if(!document.hidden&&rm())rmSync()},20000);
 function localRem(){let F={};try{F=JSON.parse(localStorage.getItem('rutina-fired')||'{}')}catch(e){}const now=Date.now();let c=0;remindersAhead().forEach(r=>{if(r.at<=now&&r.at>now-180000&&!F[r.id]){F[r.id]=now;c=1;toast(r.t+': '+r.b);if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(r.t,{body:r.b,tag:r.id})).catch(()=>{})}});
  if(c){Object.keys(F).forEach(k=>{if(now-F[k]>2592e5)delete F[k]});try{localStorage.setItem('rutina-fired',JSON.stringify(F))}catch(e){}}}
 setInterval(()=>{try{newDay();localRem()}catch(e){}if(!document.hidden&&scr==='home'&&!$('#sheet').classList.contains('on'))render()},30000);
