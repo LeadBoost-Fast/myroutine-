@@ -18,8 +18,8 @@ const soft=(w,h,o,r=40)=>add(w,h,`<div style="position:absolute;inset:${r}px;bor
 // комната
 const sub=(p,css)=>{const d=document.createElement('div');d.style.cssText='position:absolute;transform-style:flat;'+css;p.style.transformStyle='flat';p.append(d);return d};
 const wall=add(760,380),desk=add(520,260),wallN=sub(wall,'inset:0'),deskN=sub(desk,'inset:0'),glowW=sub(wall,'left:220px;top:185px;width:320px;height:190px;background:radial-gradient(50% 50% at 50% 50%,rgba(255,250,242,.5),rgba(255,248,236,.18) 50%,transparent)'),glow=sub(desk,'left:110px;top:12px;width:300px;height:170px;background:radial-gradient(50% 50% at 50% 42%,rgba(255,238,214,.95),rgba(255,232,204,.45) 38%,transparent)');
-wall.style.background='radial-gradient(170px 170px at 46% 84%,#fff,#ececec 45%,#cfcfcf)';wallN.style.background='radial-gradient(150px 130px at 50% 80%,#77708a,#37333f 45%,#0d0b12)';
-desk.style.background='radial-gradient(190px 110px at 48% 12%,#fff,#e9e9e9 70%,#dcdcdc)';deskN.style.background='radial-gradient(150px 90px at 50% 14%,#8a849a,#2f2b38 60%,#100e15)';
+wall.style.background='radial-gradient(170px 170px at 46% 84%,#fff,#ececec 45%,#cfcfcf)';wallN.style.background='radial-gradient(150px 130px at 50% 80%,#7f7f82,#343436 45%,#0b0b0c)';
+desk.style.background='radial-gradient(190px 110px at 48% 12%,#fff,#e9e9e9 70%,#dcdcdc)';deskN.style.background='radial-gradient(150px 90px at 50% 14%,#929295,#2d2d2f 60%,#0e0e0f)';
 wall.style.transform='translate3d(-3800px,-3500px,-840px) scale(10)';
 desk.style.transform='translate3d(-2600px,1px,-840px) rotateX(90deg) scale(10)';
 // вещи
@@ -72,20 +72,21 @@ let last,SC;const set=(T,time=0)=>{last=[T,time];
   return{p:o.place.map((v,j)=>mix(h[j],v,kp)+(j==1?-Math.sin(kp*Math.PI)*(o.arc||70):0)),a:mix(-yaw+sway+(1-ki)*40,0,kp),b:mix(pit+(o.tb||0),o.b,kp),c:mix((o.tc||0)-(1-ki)*18,o.c||0,kp),s:mix(hs,1,kp),k:kp,v:1,g:cl((kp-.8)*5)}};
  const put=(e,r,dz)=>{pose(e,r.p,r.a,r.b,r.c,r.s,dz);show(e,r.v)};
  // ноутбук
- {const hm=item(1,{el:lb,hx:0,hy:-90,hs:.9,place:[0,0,170],b:pit,sw:6,ord:2});
-  const f=back?1:io(on(3,.02,.24)),out=io(on(11,.12,.5)),v=back?(gone<1?1:0):c(1)>0&&out<1?1:0,ls=mix(1,1.22,f),al=pit*R;
-  let cy=-yaw,B0=back?[0,0,-60]:hm.p.slice();if(!back)cy=mix(hm.a,-yaw,hm.k);
-  const s=back?1:hm.s*ls,hh=Bh*s,ay0=cy*R;
+ {// первый ноутбук не прилетает: он уже лежит закрытым на столе, подъезжает и открывается
+  const hw=H(0,-90,620),op=T<1.3,hm=T<1.3?{p:hw,a:-yaw+Math.sin(c(1)*5+1)*6,b:pit,s:.9/z,k:0,v:1,g:0}:item(1,{el:lb,hx:0,hy:-90,hs:.9,place:[0,0,170],b:pit,sw:6,i:.001,ord:2});
+  const f=op?1-io(pr(T,.36,1.22)):io(on(3,.02,.24)),out=io(on(11,.12,.5)),v=out<1?1:0,ls=mix(1,1.22,f),al=pit*R;
+  const B0=hm.p.slice(),cy=mix(hm.a,-yaw,hm.k);
+  const s=op?mix(hm.s,1.22,f):hm.s*ls,hh=Bh*s,ay0=cy*R;
   const up=[-Math.sin(ay0)*Math.sin(al)*hh*-1*-1,-Math.cos(al)*hh,-Math.sin(al)*Math.cos(ay0)*hh];
-  const h0=back?B0:[B0[0]+up[0],B0[1]+up[1],B0[2]+up[2]];
-  const h1=[-out*2300,-40+(back?lift(2):0)-Math.sin(out*Math.PI)*30,-470];
+  const h0=[B0[0]+up[0],B0[1]+up[1],B0[2]+up[2]];
+  const h1=[-out*2300,-40-Math.sin(out*Math.PI)*30,-470];
   const hp=h0.map((x,i)=>mix(x,h1[i],f)),an=mix(pit,-90,f),ay=mix(cy,0,f)+out*8;
   SC={p:[h0[0]+up[0]*Fh/2/Bh,h0[1]+up[1]*Fh/2/Bh,h0[2]+up[2]*Fh/2/Bh],a:cy,b:pit,s:1138*q*s/Mw};
-  lb.style.transform=`translate3d(${B0[0]}px,${B0[1]}px,${B0[2]}px) rotateY(${cy}deg) rotateX(${pit}deg) scale(${s}) translate(${-Lw/2}px,${-Bh}px)`;show(lb,v*(1-pr(f,.25,.5)));
+  const bp=op?hp.map((v,i)=>v-up[i]):B0;lb.style.transform=`translate3d(${bp[0]}px,${bp[1]}px,${bp[2]}px) rotateY(${cy}deg) rotateX(${pit}deg) scale(${s}) translate(${-Lw/2}px,${-Bh}px)`;show(lb,v*(op?1-pr(f,.62,.9):1-pr(f,.25,.5)));
   const Tm=`translate3d(${hp[0]}px,${hp[1]}px,${hp[2]}px) rotateY(${ay}deg) rotateX(${an}deg) scale(${s})`;
   lf.style.transform=Tm+` translate(${-Fw/2}px,${-Fh}px)`;lk.style.transform=Tm+` rotateY(180deg) translate(${-Fw/2}px,${-Fh}px)`;show(lf,v*(f<.75?1:0));show(lk,v*(f>.05?1:0));
   lid.forEach((e,i)=>{e.style.transform=`translate3d(${hp[0]}px,${hp[1]+37-i*7}px,${hp[2]}px) rotateY(${ay}deg) rotateX(-90deg) scale(${s}) translate(${-Fw/2}px,${-Fh}px)`;show(e,v*(f>.9?1:0))});
-  flat(sL,hp[0],mix(130,-470+Fh*s/2+10,f),5.4,0,1);show(sL,v*(back?1-cl(-lift(2)/300):hm.g)*(1-out*.3))}
+  flat(sL,hp[0],mix(130,-470+Fh*s/2+10,f),5.4,0,1);show(sL,v*(op?pr(f,.7,1):hm.g)*(1-out*.3))}
  // новый ноутбук
  {const e=eo(on(11,.42,.8)),v=T>=11&&e>0?1:0,x=mix(2300,0,e);flat(nT,x,-250,32);show(nT,v);pose(nF,[x,-17,-30],0,0,0,1);show(nF,v);flat(sN,x,-244,5.4);show(sN,v*.9)}
  // монитор и кронштейн
@@ -116,8 +117,12 @@ let last,SC;const set=(T,time=0)=>{last=[T,time];
  {const r=item(9,{el:lamp,hy:-300,hs:.72,place:[0,my-Mh/2-LH/2+LH*.72,-431],b:0,f:.34,t:.64,sw:10,ord:1});put(lamp,r);pose(bar,[0,my-Mh/2-6,-424],0,0,0,1);show(bar,lit*(back&&gone>.01?0:1))}
  // завеса: пока вещь у глаз, остальной стол бледнеет, а сама вещь лежит слоем выше
  {const n=Math.floor(T),f={2:.58,5:.66,6:.86,8:.52,9:.34}[n],u=T-n,o=f&&u<f?io(pr(u,.02,.2))*(1-io(pr(u,f-.16,f))):0,up=i=>n==i&&u<f,g=mix(244,8,night).toFixed(0);
- Q.style.background=`rgba(${(g*.95).toFixed(0)},${(g*.89).toFixed(0)},${(g*1.12).toFixed(0)},${(o*.86).toFixed(3)})`;
+ Q.style.background=`rgba(${g},${g},${g},${(o*.86).toFixed(3)})`;
  go(mon,up(2));go(kb,up(5)||up(6));for(const e of sw)go(e,true);go(ms,up(8));go(lamp,up(9))}
  return night};
 new ResizeObserver(()=>{fit()}).observe(root);fit();
-return{set,fit,ready:Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),el:root}}
+// прокрутка -> ход сцены: быстрые места растянуты, долгие паузы сжаты, картинка меняется с одной скоростью.
+// Таблица посчитана по разнице соседних кадров, 20 отрезков на шаг; поменял движение вещи, пересчитай.
+const WP=[[9,16,22,29,35,41,45,49,52,54,57,61,65,71,76,81,85,90,94],[5,11,18,25,31,37,42,48,53,59,66,71,74,76,79,81,83,86,92],[7,11,15,18,22,26,30,35,41,48,55,61,66,70,73,76,80,85,92],[8,14,20,25,31,36,41,45,49,54,58,62,66,72,77,81,85,89,93],[4,8,11,15,19,23,27,31,36,42,49,55,62,69,74,80,85,90,95],[6,9,12,15,20,25,29,33,37,43,50,57,63,68,72,76,80,85,92],[8,13,17,20,23,27,31,38,42,45,48,52,57,65,71,77,81,87,92],[6,12,18,23,28,33,38,44,51,59,63,65,67,70,72,76,82,88,94],[4,6,8,10,12,15,22,29,36,42,48,55,60,63,66,71,78,86,93],[4,7,9,11,14,20,25,30,36,40,44,46,49,53,57,64,74,82,91],[6,10,16,21,25,30,35,40,45,50,55,59,64,70,75,80,85,90,95],[6,11,16,21,25,29,33,38,44,47,50,52,55,58,62,67,74,81,89]];
+const warp=T=>{const n=Math.min(11,Math.floor(T)),u=(T-n)*20,i=Math.min(19,Math.floor(u)),P=j=>j<=0?0:j>=20?100:WP[n][j-1];return n+mix(P(i),P(i+1),cl(u-i))/100};
+return{set,warp,fit,ready:Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),el:root}}

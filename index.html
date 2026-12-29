@@ -338,7 +338,7 @@ details[open]>summary~*{animation:slide .28s var(--ez) backwards;--dx:0px}
 .sa .li{margin-top:0}.sa .its{margin-top:12px;border-top:1px solid var(--ln)}.sa .li a{color:var(--mu);text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px;font-size:14px;display:inline-block;padding:5px 0}.sa .big{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
 .smn{padding:10px 0;border-top:1px solid var(--ln)}.smn:first-child{border-top:0}.smn .prog i{transform-origin:left;transform:scaleX(var(--k,1))}
 ::view-transition-group(setup-desk){animation-duration:.62s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.42s}::view-transition-old(setup-desk),::view-transition-new(setup-desk){height:100%;width:100%;object-fit:cover;object-position:50% 28%}
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}#space-edit{display:none!important}}
+html[data-calm=yes] :is(*,*::before,*::after){transition:none!important;animation:none!important}html[data-calm=yes] #space-edit{display:none!important}
 </style>
 </head>
 <body>
@@ -893,9 +893,9 @@ function setMount(){const h=$('#stg');if(!h)return;
 function setAim(){const A=[...document.querySelectorAll('.sa')],r=A.map(a=>a.getBoundingClientRect()),h=innerHeight,f=h*.92,o={A,r,T:0};if(!A.length)return o;const y=Math.max(0,scrollY);
  o.T=y/Math.max(1,y+r[1].top-f);if(o.T>=1)for(let i=1;i<A.length;i++)if(r[i].top<=f)o.T=i+Math.min(.9999,(f-r[i].top)/((r[i+1]?r[i+1].top:r[i].bottom)-r[i].top));return o}
 function setStep(now){sF=0;if(scr!=='setup')return;const o=setAim(),calm=calmMQ.matches,h=innerHeight,g=$('#stg').getBoundingClientRect();
- if(calm)sT=o.T<1?0:Math.floor(o.T)+.97;else{const dt=Math.min(.05,sL?(now-sL)/1000:.016),w=9;sL=now;sV+=((o.T-sT)*w*w-2*w*sV)*dt;sT+=sV*dt;if(Math.abs(o.T-sT)<.0004&&Math.abs(sV)<.002){sT=o.T;sV=0}}
+ if(calm)sT=o.T<1?0:Math.floor(o.T)+.97;else{const dt=Math.min(.034,sL?(now-sL)/1000:.016),w=7,mx=Math.max(1.6,Math.abs(o.T-sT)*1.5);sL=now;sV+=((o.T-sT)*w*w-2*w*sV)*dt;sV=Math.max(-mx,Math.min(mx,sV));sT+=sV*dt;if(Math.abs(o.T-sT)<.0004&&Math.abs(sV)<.002){sT=o.T;sV=0}}
  const M=[...document.querySelectorAll('.smn')],mr=M.map(x=>x.getBoundingClientRect()),cl=x=>Math.max(0,Math.min(1,x)),C=o.A.map(a=>a.firstElementChild),c=C.map(x=>x.getBoundingClientRect());
- if(SC&&g.bottom>0)SC.sc.set(sT);
+ if(SC&&g.bottom>0)SC.sc.set(calm?sT:SC.sc.warp(sT));
  document.querySelectorAll('#stg .sp i').forEach((e,i)=>e.style.setProperty('--k',cl(sT-1-i).toFixed(3)));
  /* карточка тает, уходя под стол, и не выглядывает над ним */
  C.forEach((e,i)=>{const b=c[i];if(b.bottom<-200||b.top>h+200)return;const op=calm?1:cl((b.bottom-g.bottom)/110)*(i?cl((h-b.top)/150):1),k=Math.max(0,g.top+40-b.top);e.style.opacity=op.toFixed(3);e.style.clipPath=k?'inset('+k.toFixed(0)+'px 0 0 0 round 20px)':''});
@@ -1006,7 +1006,9 @@ function render(){try{shMig()}catch(e){}trMemo={};$('#app').classList.remove('in
 function navShow(){const n=$('#nav');if(!n.firstChild)n.innerHTML='<i class="pill"></i>'+NAV.map(x=>'<button data-a="go" data-go="'+x[0]+'">'+svg(x[0])+x[1]+'</button>').join('');
  const on=scr==='cal'?'home':scr==='setup'?'money':scr;n.querySelectorAll('button').forEach((b,i)=>{if(b.dataset.go===on){if(!b.hasAttribute('aria-current'))b.setAttribute('aria-current','page');n.firstChild.style.transform='translateX('+i*100+'%)'}else b.removeAttribute('aria-current')})}
 /* ===== движение ===== */
-const calmMQ=matchMedia('(prefers-reduced-motion: reduce)'),wait=ms=>new Promise(f=>setTimeout(f,ms));
+/* анимации включены всегда, даже если в Windows или на айфоне стоит «уменьшить движение»; выключить можно в настройках сайта */
+const calmMQ={matches:false,set(v){this.matches=v;document.documentElement.dataset.calm=v?'yes':'no';try{localStorage.setItem('rutina-calm',v?'1':'')}catch(e){}}};try{calmMQ.set(localStorage.getItem('rutina-calm')==='1')}catch(e){}
+const wait=ms=>new Promise(f=>setTimeout(f,ms));
 let inT=0,seen=null;
 function enter(d){const m=$('#app');m.style.setProperty('--dx',d*30+'px');m.classList.add('in');clearTimeout(inT);inT=setTimeout(()=>m.classList.remove('in'),1000);if(calmMQ.matches)return;
  /* то, что ниже экрана, появляется при прокрутке */
@@ -1035,7 +1037,7 @@ function VID(){const v=$('#space-edit'),R=document.documentElement;if(bgMode!=='
  if(!v.src){v.src='media/cosmos-spectrum-mobile.mp4';v.addEventListener('playing',()=>R.dataset.ready='yes');v.addEventListener('error',()=>R.dataset.ready='no')}
  v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 const still=()=>bgMode==='edit'||bgMode==='off';
-const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(prefers-reduced-motion: reduce)');let tw=[],W,H,dpr,stars,t0=performance.now(),last=0,sy=0;const tex={};
+const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=calmMQ;let tw=[],W,H,dpr,stars,t0=performance.now(),last=0,sy=0;const tex={};
  const R=(a,b)=>a+Math.random()*(b-a);
  const TS=2048,TK=TS/1400;const mk=(s,fn)=>{s=s===1400?TS:s;const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.translate(s/2,s/2);fn(g,s/2);return c};
  /* кольцо из штрихов: диск, звёздные следы */
@@ -1082,8 +1084,8 @@ const BG=(function(){const cv=$('#sky'),cx=cv.getContext('2d'),RMq=matchMedia('(
  const accent=()=>{document.documentElement.dataset.bg=bgMode};accent();size();let frame=0;
  const tick=now=>{frame=0;if(!document.hidden&&!RMq.matches&&!still()){if(now-last>=33){draw(now);last=now}frame=requestAnimationFrame(tick)}};
  const life=()=>{if(frame){cancelAnimationFrame(frame);frame=0}VID();if(document.hidden||still())return;draw(performance.now());if(!RMq.matches)frame=requestAnimationFrame(tick)};
- document.addEventListener('visibilitychange',life);if(RMq.addEventListener)RMq.addEventListener('change',life);else if(RMq.addListener)RMq.addListener(life);life();
- return {set(m){if(!Object.prototype.hasOwnProperty.call(D,m))return;bgMode=m;accent();try{localStorage.setItem('rutina-bg',m)}catch(e){}life()}}})();
+ document.addEventListener('visibilitychange',life);life();
+ return {life,set(m){if(!Object.prototype.hasOwnProperty.call(D,m))return;bgMode=m;accent();try{localStorage.setItem('rutina-bg',m)}catch(e){}life()}}})();
 /* ниже по странице фон темнее, чтобы списки легко читались */
 const dimBg=()=>$('#dim').style.opacity=Math.min(.45,scrollY/900);
 addEventListener('scroll',dimBg,{passive:true});
@@ -1123,7 +1125,7 @@ function setST(k,s,e){if(S()[k]==null)S()[k]=0;if(s===st.work.start&&e===st.work
 
 /* ===== настройки ===== */
 function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):syCfg()?syncText():'Данные хранятся только на этом телефоне.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
- sheet('Настройки','<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><p class="mu">'+cl+'</p>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
+ sheet('Настройки','<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="calm" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div><p class="mu">'+cl+'</p>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
  +(CLOUD_OK&&!syCfg()?'<label for="f-key">Ключ облака с другого устройства</label><div class="row"><input class="f gr" id="f-key" autocomplete="off" autocapitalize="none">'+btn('Подключить','data-a="ckjoin"','s g')+'</div>':'')
  +'<details><summary>Вернуть прошлые данные'+svg('r')+'</summary>'+(b4?btn('До нового сайта, '+shortDate(iso(new Date(b4.t))),'data-a="bk" data-t="v4"','w g'):'')+bkList().map((b,i)=>btn('Утро '+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5),'data-a="bk" data-t="day" data-id="'+i+'"','w g')).join('')+rsList().map((b,i)=>btn('До очистки '+shortDate(iso(new Date(b.t))),'data-a="bk" data-t="rs" data-id="'+i+'"','w g')).join('')+'<p class="note">Нынешние данные можно будет сразу вернуть обратно.</p></details>')}
 
@@ -1207,6 +1209,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'fixadd':sheet('Разовый платёж',fld('f-n','Название','')+'<div class="g2">'+fld('f-v','Сумма, ₸','','inputmode="numeric"')+fld('f-d','Когда',addD(TODAY,7),'type="date"')+'</div>','Добавить',()=>{const v=num(val('f-v'));if(!(v>0))return 'f-v';st.cash.fix.push({id:'x'+Date.now(),n:val('f-n').trim()||'Платёж',amt:Math.round(v),d:val('f-d')||TODAY,paid:false});save()});return;
  case 'goal':{const g=GOALS().find(x=>x.id===D.id);sheet(g?g.n:'Новая цель',fld('f-n','На что копишь',g?g.n:'')+'<div class="g2">'+fld('f-v','Нужно, ₸',g?g.amt:'','inputmode="numeric"')+fld('f-s','Уже есть, ₸',g?g.saved:0,'inputmode="numeric"')+'</div>'+fld('f-m','Откладываю в месяц, ₸',g&&g.mon?g.mon:'','inputmode="numeric"')+(g?'<div class="acts">'+btn('Удалить цель','data-a="goaldel" data-id="'+esc(g.id)+'"','w g')+'</div>':''),'Сохранить',()=>{const n=val('f-n').trim(),v=num(val('f-v'));if(!n)return 'f-n';if(!(v>0))return 'f-v';const o=g||{id:'g'+Date.now()};o.n=n;o.amt=Math.round(v);o.saved=Math.round(num(val('f-s'))||0);o.mon=Math.round(num(val('f-m'))||0);if(!g)GOALS().push(o);save()});return}
  case 'goaldel':{const s=snap();st.goals=GOALS().filter(x=>x.id!==D.id);save();closeSheet();toast('Цель удалена',s);break}
+ case 'calm':calmMQ.set(!!D.v);BG.life();settings();return;
  case 'setopen':setMove(1);return;
  case 'setback':setMove(0);return;
  case 'setgot':{st.setup=st.setup||{};const g=st.setup.got=st.setup.got||{};g[D.id]=!g[D.id];save();buzz(6);break}
