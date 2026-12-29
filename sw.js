@@ -1,8 +1,8 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v112-gorizont';
+const CACHE = 'rutina-v113-atlas-option';
 const ROOT = new URL('./', self.location.href);
 const SHELL = new URL('index.html', ROOT).href;
-const CORE = ['./', './index.html', './plan.json', './fonts/golos-cyrillic.woff2', './fonts/golos-latin.woff2', './fonts/unbounded-cyrillic.woff2', './fonts/unbounded-latin.woff2', './media/gorizont.webp', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CORE = ['./', './index.html', './atlas.css', './plan.json', './fonts/golos-cyrillic.woff2', './fonts/golos-latin.woff2', './fonts/unbounded-cyrillic.woff2', './fonts/unbounded-latin.woff2', './media/gorizont.webp', './media/atlas-still.webp', './media/atlas-abyss.webp', './media/atlas-orbit.webp', './media/atlas-nebula.webp', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

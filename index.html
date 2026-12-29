@@ -451,6 +451,10 @@ nav::before{font:300 17px/1.2 var(--fd)!important;letter-spacing:-.05em!importan
 }
 @media(min-width:1000px) and (max-width:1240px){nav::before{content:''!important;padding:0!important}#nav button,#nav button[aria-current=page]{padding:0;justify-content:center}#nav button span{display:none}#nav .pill{width:64px!important;right:auto}#nav .pill::before{border-radius:50%}}
 </style>
+<link rel="stylesheet" href="atlas.css" media="not all" id="atlas-style">
+<script>
+(function(){let a=false;try{a=localStorage.getItem('rutina-design')==='atlas';if(localStorage.getItem('rutina-design')==='polar')localStorage.setItem('rutina-design','horizon')}catch(e){}document.documentElement.dataset.design=a?'atlas':'horizon';if(a)document.getElementById('atlas-style').media='all'})()
+</script>
 </head>
 <body>
 <div id="edit-stage" aria-hidden="true"><video id="space-edit" playsinline muted loop preload="none" disablepictureinpicture></video></div><div id="veil"></div><div id="dim"></div>
@@ -466,6 +470,9 @@ nav::before{font:300 17px/1.2 var(--fd)!important;letter-spacing:-.05em!importan
 
 /* ===== утилиты ===== */
 const $=s=>document.querySelector(s);
+const isAtlas=()=>document.documentElement.dataset.design==='atlas';
+function setDesign(v){const d=v==='atlas'?'atlas':'horizon';if(document.documentElement.dataset.design===d)return;document.documentElement.dataset.design=d;document.getElementById('atlas-style').media=d==='atlas'?'all':'not all';try{localStorage.setItem('rutina-design',d)}catch(e){}calmMQ.refresh();render();VID();tintStep()}
+
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]||1)};
@@ -918,7 +925,7 @@ function hzDraw(){const e=$('#hzr');if(!e)return;const c=nowMin()+hzO,T=hzNow(c)
  addEventListener('keydown',e=>{if(e.target.id!=='hz')return;const d={ArrowLeft:-30,ArrowRight:30}[e.key];if(e.key==='Home'){fly(0,600);e.preventDefault()}if(!d)return;e.preventDefault();stop();hzO=lim(hzO+d);hzDraw();home()});
  hero.rise=()=>{if(calmMQ.matches)return;hzO=-200;hzDraw();fly(0,1500)};hero.busy=()=>!!on||!!hzO}
 /* малый горизонт раздела: доля p светится по краю планеты */
-function orb(p,big,label,rest,at){const G=wide.matches?{W:1240,H:330,R:1050,y:84}:{W:390,H:220,R:300,y:34},a=wide.matches?33:38,cx=G.W/2,cy=G.y+G.R,q=(d,r)=>{const t=(d-90)*Math.PI/180;return (cx+Math.cos(t)*r).toFixed(1)+' '+(cy+Math.sin(t)*r).toFixed(1)},R=G.R-9,k=p==null?0:Math.max(0,Math.min(1,p||0)),e=q(-a+2*a*k,R).split(' ');
+function orb(p,big,label,rest,at){if(isAtlas()){const progress=p==null?'':'<div class="atlas-meter" aria-label="Прогресс"><i style="--progress:'+Math.max(0,Math.min(100,(p||0)*100))+'%"></i></div>';return '<div class="atlas-metric"><span class="atlas-m-label">'+label+'</span><'+(at?'button '+at:'div')+' class="atlas-m-value num">'+big+(at?svg('r'):'')+'</'+(at?'button':'div')+'>'+progress+(rest&&rest.length?'<div class="atlas-m-rest">'+rest.map(a=>'<div><b class="num">'+a[0]+'</b><span>'+a[1]+'</span></div>').join('')+'</div>':'')+'</div>'}const G=wide.matches?{W:1240,H:330,R:1050,y:84}:{W:390,H:220,R:300,y:34},a=wide.matches?33:38,cx=G.W/2,cy=G.y+G.R,q=(d,r)=>{const t=(d-90)*Math.PI/180;return (cx+Math.cos(t)*r).toFixed(1)+' '+(cy+Math.sin(t)*r).toFixed(1)},R=G.R-9,k=p==null?0:Math.max(0,Math.min(1,p||0)),e=q(-a+2*a*k,R).split(' ');
  return '<div class="orb"><svg viewBox="0 0 '+G.W+' '+G.H+'" aria-hidden="true">'+planet(G)+(p==null?'':'<path class="tr" d="M'+q(-a,R)+'A'+R+' '+R+' 0 0 1 '+q(a,R)+'"/><path class="pg" pathLength="100" d="M'+q(-a,R)+'A'+R+' '+R+' 0 0 1 '+q(a,R)+'" style="--p:'+(k*100).toFixed(1)+'"/><circle class="pd" cx="'+e[0]+'" cy="'+e[1]+'" r="4.500"/>')+'</svg><'+(at?'button '+at:'div')+' class="ob"><b class="num">'+big+'</b><span>'+label+'</span></'+(at?'button':'div')+'>'+(rest&&rest.length?'<div class="os">'+rest.map(x=>'<div><b class="num">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>':'')+'</div>'}
 /* пустое место: маленькая орбита и что сделать дальше */
 const emp=(t,s)=>'<div class="emp"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="9"/><ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-24 32 32)"/><circle class="mo" r="3"><animateMotion dur="7s" repeatCount="indefinite" path="M7.300 43A27 10 -24 1 1 56.700 21A27 10 -24 1 1 7.300 43"/></circle></svg><p>'+t+(s?'<small>'+s+'</small>':'')+'</p></div>';
@@ -947,19 +954,22 @@ function spendPresets(){const M={},lim=addD(TODAY,-45);st.spend.forEach(s=>{if(s
 
 /* луна: насколько выспался, настолько освещена */
 const moon=p=>{const r=48,k=(1-2*p)*r;return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>'+(p>.02?'<path d="M50 2A48 48 0 0 1 50 98A'+Math.abs(k).toFixed(1)+' 48 0 0 '+(k>0?0:1)+' 50 2"/>':'')+'</svg>'};
+/* АТЛАС — редакционная главная: время, сейчас/дальше, раскрываемый оригинальный горизонт. */
+function atlasHero(){const t=hzNow(nowMin());return '<div class="atlas-hero"><div class="atlas-orbit-label"><i></i> ЛОКАЛЬНОЕ ВРЕМЯ </div><div class="atlas-time num">'+t[0]+'</div><div class="atlas-hero-line"><span>Сутки · личный ритм</span></div><div class="atlas-now"><div><span>СЕЙЧАС</span><strong>'+t[2]+'</strong></div><div><span>ДАЛЬШЕ</span><strong>'+(t[3]||'Свободное время')+'</strong></div></div><details class="atlas-ring" data-d="atlas-ring"'+(openD['atlas-ring']?' open':'')+'><summary><span>24-часовой круг</span><small>Открыть шкалу</small>'+svg('r')+'</summary>'+hero()+'</details></div>'}
 /* ===== СЕГОДНЯ ===== */
 function vHome(){const k=TODAY,d=parse(k),C=cash(),N=nowNext(),{A,T}=tasksOn(k),dd=day(k),n=nowMin(),ls=liveShift();
  let h=top_(DWF[d.getDay()],d.getDate()+' '+MN[d.getMonth()]+', '+DTN[dayType(k)],'<div class="row" style="gap:0"><button class="ib" data-a="go" data-go="cal" aria-label="Календарь">'+svg('cal')+'</button><button class="ib" data-a="settings" aria-label="Настройки" style="margin-right:-10px">'+svg('gear')+'</button></div>');
- h+=hero();
+ h+=isAtlas()?atlasHero():hero();
  if(ROOMS&&!st.priv&&!rm())h+='<button class="q" style="width:100%;margin-bottom:10px" data-a="rmjoin"><b>Открыть мои записи</b><span>Введи код с телефона, и здесь появятся смены, деньги и план</span></button>';
  h+='<div class="cash"><button class="hd" data-a="go" data-go="money/now"><div><span>На руках</span><b class="num" data-num="bal" data-v="'+C.bal+'">'+fmt(C.bal)+' ₸</b></div><div><span>Потратил сегодня</span><b class="num" data-num="day" data-v="'+C.today+'">'+fmt(C.today)+' ₸</b></div></button><div class="scr"><button class="chip au" data-a="spend">'+svg('plus')+'Трата</button>'+spendPresets().map(p=>'<button class="chip" data-a="spend1" data-c="'+esc(p.cat)+'" data-v="'+p.amt+'" data-n="'+esc(p.note)+'">'+esc(p.note||p.cat)+' '+fmt(p.amt)+'</button>').join('')+[['Еда','Еда',''],['Джет','Транспорт','Джет']].map(x=>'<button class="chip" data-a="spend" data-c="'+x[1]+'" data-n="'+x[2]+'">'+x[0]+'</button>').join('')+'</div></div>';
  const w=Math.min(1,(dd.water||0)/8),sl=Math.min(1,(dd.sleep||0)/8);
  h+='<div class="quick"><button class="q" data-a="water" aria-label="Вода: '+(dd.water||0)+' из 8, добавить стакан"><i class="pl wa" style="--p:'+w.toFixed(3)+'"><svg viewBox="0 0 160 100" aria-hidden="true" preserveAspectRatio="none"><path d="M0 8q20-9 40 0t40 0 40 0 40 0V100H0z"/><path d="M0 8q20 9 40 0t40 0 40 0 40 0V100H0z"/></svg><b class="num">'+(dd.water||0)+'</b></i><span>Вода из 8</span></button><button class="q" data-a="sleep" aria-label="'+(dd.sleep!=null?'Сон: '+dec(dd.sleep)+' ч, изменить':'Записать сон')+'"><i class="pl mn">'+moon(sl)+(dd.sleep!=null?'<b class="num">'+dec(dd.sleep)+'</b>':svg('sleep'))+'</i><span>'+(dd.sleep!=null?'Сон, часов':'Записать сон')+'</span></button><button class="q" data-a="add" data-k="'+k+'" aria-label="Добавить дело или смену"><i class="pl ad"><em></em>'+svg('plus')+'</i><span>Дело, смену</span></button></div>';
  if(ls)h+=sec('Смена '+shortDate(ls),shiftTiles(ls),lnk('Открыть','data-a="shift" data-k="'+ls+'"'));
- h+=calCard();
+ if(!isAtlas())h+=calCard();
  const F=T.filter(x=>x.ty!=='sh'||x.k!==ls),nx=F.find(x=>!x.done&&x.t>=n-60),todo=A.filter(x=>!x.done),L=todo.map(x=>item(x)).concat(F.filter(x=>!x.done).map(x=>item(x,x===nx))),dn=A.concat(F).filter(x=>x.done);
  const all=A.concat(F.filter(x=>x.ty!=='sh'));
  h+=sec('План на сегодня',(L.length?'<div>'+L.join('')+'</div>':''+emp('На сегодня всё сделано','Можно выдохнуть')+'')+(dn.length?'<details'+(openD.dn?' open':'')+' data-d="dn"><summary>Сделано: '+dn.length+svg('r')+'</summary>'+dn.map(x=>item(x)).join('')+'</details>':''),all.length?'<span class="mu num">'+all.filter(x=>x.done).length+' из '+all.length+'</span>':'');
+ if(isAtlas())h+=calCard();
  const so=soon();if(so.length)h+=sec('Скоро','<div>'+so.map(x=>'<div class="li"><span class="dotk" style="--c:var(--'+x.c+')"><i></i></span><span class="tx">'+esc(x.n)+'<small>'+whenTxt(x.d)+'</small></span></div>').join('')+'</div>');
  const R=timeline(k).filter(x=>!isNaN(x.t)&&(x.k!=='train'||x.plan));
  if(R.length)h+='<details'+(openD.day?' open':'')+' data-d="day"><summary>Режим на весь день'+svg('r')+'</summary>'+R.map(x=>'<div class="li" style="min-height:48px"><span class="t num">'+hm(x.t)+'</span><span class="tx">'+esc(x.x)+'</span></div>').join('')+'</details>';
@@ -1192,9 +1202,20 @@ const NAV=[['home','Сегодня'],['food','Еда'],['sport','Спорт'],['
 let scr='home',sel=TODAY,cym=TODAY.slice(0,7),wym=cym,sym=cym;
 function route(){const m=/^#(\w+)(?:\/(\w+))?/.exec(location.hash||'')||[];scr={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[m[1]]?m[1]:'home';if(m[2]&&tab[scr])tab[scr]=m[2]}
 function render(){try{shMig()}catch(e){}trMemo={};$('#app').classList.remove('in');if(!DTS.length&&!PLAN.meals.length){$('#app').innerHTML='<p class="mu" style="padding-top:40vh;text-align:center">Открываю твой день</p>';return}
- $('#app').innerHTML={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[scr]();
- desk();wgScroll();if(scr==='setup')setMount();
+ $('#app').dataset.screen=scr;$('#app').innerHTML={home:vHome,food:vFood,sport:vSport,money:vMoney,work:vWork,cal:vCal,setup:vSetup}[scr]();
+ if(isAtlas())atlasCompose();else desk();wgScroll();if(scr==='setup')setMount();
  countUp();freshRows();navShow()}
+/* АТЛАС: дома — кинематографичная верхняя зона + командная полоса; остальные виды используют собственную сетку. */
+function atlasCompose(){const m=$('#app');m.dataset.tab=tab[scr]||'';
+ if(scr==='home'){const cash=m.querySelector(':scope>.cash'),quick=m.querySelector(':scope>.quick');if(cash&&quick){const d=document.createElement('div');d.className='atlas-dock';cash.before(d);d.append(cash,quick)}
+  if(wide.matches){const L=[...m.children].filter(e=>!e.matches('.top,.atlas-hero')),g=document.createElement('div'),a=document.createElement('div'),b=document.createElement('div');g.className='atlas-layout atlas-home-layout';a.className='atlas-main';b.className='atlas-aside';g.append(a,b);L.forEach(e=>(e.matches('.oc')?b:a).append(e));m.append(g)}return}
+ if(!wide.matches||scr==='setup')return;const L=[...m.children].filter(e=>!e.matches('.top,.seg'));if(!L.length)return;
+ const g=document.createElement('div'),a=document.createElement('div'),b=document.createElement('div');g.className='atlas-layout atlas-'+scr+'-layout';a.className='atlas-main';b.className='atlas-aside';g.append(a,b);
+ if(scr==='food'&&tab.food==='menu'){g.classList.add('atlas-editorial');L.forEach((e,i)=>(i%2?b:a).append(e))}
+ else if(scr==='work'){L.forEach(e=>(e.matches('.atlas-metric,.cal,.row,.note')?a:b).append(e))}
+ else if(scr==='money'){L.forEach((e,i)=>(e.matches('.atlas-metric,.row,.setc')||i===0?a:b).append(e))}
+ else{L.forEach((e,i)=>(i===0||e.matches('.atlas-metric')?a:b).append(e))}
+ if(!b.children.length)g.classList.add('single');m.append(g)}
 /* большой экран: блоки раскладываются по колонкам, порядок сверху вниз тот же */
 const wide=matchMedia('(min-width:1000px)');wide.addEventListener('change',()=>{render();setKick()});
 function desk(){const m=$('#app');if(!wide.matches)return;const K=[...m.children],hd=e=>e.matches('.top,.seg,.sum,.orb,.hero,.row,.cal,.sx,p');let i=0;while(i<K.length&&hd(K[i]))i++;const L=K.slice(i);
@@ -1215,10 +1236,12 @@ function navShow(){const n=$('#nav');if(!n.firstChild)n.innerHTML='<i class="pil
 /* цвет акцента: выбирается в настройках, запоминается на устройстве */
 const AUS=[['auto','Меняется сам','156,205,226'],['sage','Холодный шалфей','157,181,164'],['petrol','Петроль','104,166,170'],['ice','Лёд','172,203,216'],['storm','Гроза','137,155,194'],['lav','Дымчатая лаванда','174,163,204'],['rose','Пыльная роза','204,162,166'],['wine','Бордо','190,92,112'],['plum','Слива','156,112,158']];
 let auNow='auto';const setAu=k=>{auNow=AUS.some(a=>a[0]===k)?k:'auto';try{localStorage.setItem('rutina-tint',auNow)}catch(e){}};try{auNow=localStorage.getItem('rutina-tint')||'auto';if(!AUS.some(a=>a[0]===auNow))auNow='auto'}catch(e){}
-const calmMQ={matches:false,set(v){this.matches=v;document.documentElement.dataset.calm=v?'yes':'no';try{localStorage.setItem('rutina-calm',v?'1':'')}catch(e){}}};try{calmMQ.set(localStorage.getItem('rutina-calm')==='1')}catch(e){}
+const osCalm=matchMedia('(prefers-reduced-motion: reduce)');
+const calmMQ={manual:false,get matches(){return this.manual||(isAtlas()&&osCalm.matches)},refresh(){document.documentElement.dataset.calm=this.matches?'yes':'no'},set(v){this.manual=!!v;this.refresh();try{localStorage.setItem('rutina-calm',v?'1':'')}catch(e){}}};try{calmMQ.manual=localStorage.getItem('rutina-calm')==='1';calmMQ.refresh()}catch(e){}
+osCalm.addEventListener('change',()=>{if(isAtlas()){calmMQ.refresh();VID();tintStep()}})
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 let inT=0,seen=null;
-function enter(d){const m=$('#app');m.style.setProperty('--dx',d*30+'px');m.classList.add('in');if(scr==='home')hero.rise();clearTimeout(inT);inT=setTimeout(()=>m.classList.remove('in'),1000);if(calmMQ.matches)return;
+function enter(d){const m=$('#app');m.style.setProperty('--dx',d*30+'px');m.classList.add('in');if(scr==='home'&&!isAtlas())hero.rise();clearTimeout(inT);inT=setTimeout(()=>m.classList.remove('in'),1000);if(calmMQ.matches||isAtlas())return;
  /* то, что ниже экрана, появляется при прокрутке */
  if(seen)seen.disconnect();seen=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.remove('wt');x.target.classList.add('rv')}}),{rootMargin:'0px 0px -40px 0px'});
  [...m.querySelectorAll(':scope>:not(.cols):not(.sx),.cl>*')].forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('wt');seen.observe(e)}});
@@ -1241,34 +1264,42 @@ document.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.datase
 /* ===== живой фон: настоящие съёмки NASA. Цвет сайта идёт за кадром ===== */
 const BGS=[['edit','Космос'],['off','Без фона']];
 let bgMode='edit';try{if(localStorage.getItem('rutina-bg')==='off')bgMode='off'}catch(e){}
-const VSRC=()=>'media/gorizont'+(wide.matches?'-wide':'')+'.mp4';
-function VID(){const v=$('#space-edit'),R=document.documentElement;R.dataset.bg=bgMode;if(bgMode!=='edit'||document.hidden||calmMQ.matches){v.pause();return}
- if(v.dataset.src!==VSRC()){R.dataset.ready='no';v.dataset.src=v.src=VSRC()}
+const ABGS=[['still','Чёрная дыра · Фото'],['abyss','Бездна · Видео'],['orbit','Орбита · Видео'],['nebula','Туманность · Видео'],['off','Без фона']];
+let atlasBg='still';try{const a=localStorage.getItem('rutina-atlas-bg');if(ABGS.some(x=>x[0]===a))atlasBg=a}catch(e){}
+const activeBg=()=>isAtlas()?atlasBg:bgMode;
+const atlasVideo=()=>isAtlas()&&['abyss','orbit','nebula'].includes(atlasBg);
+const posterFor=()=>isAtlas()?'media/atlas-'+(atlasBg==='off'?'still':atlasBg)+'.webp':'media/gorizont.webp';
+const VSRC=()=>isAtlas()?'media/atlas-'+(atlasVideo()?atlasBg:'abyss')+'.mp4':'media/gorizont'+(wide.matches?'-wide':'')+'.mp4';
+function VID(){const v=$('#space-edit'),R=document.documentElement;R.dataset.bg=activeBg()==='off'?'off':'edit';if(isAtlas()){const url='url('+posterFor()+')';$('#edit-stage').style.backgroundImage=url;v.poster=posterFor();R.dataset.atlasScene=atlasBg}else{$('#edit-stage').style.backgroundImage='';v.removeAttribute('poster')}
+ if((isAtlas()?!atlasVideo():bgMode!=='edit')||document.hidden||calmMQ.matches||(isAtlas()&&$('#sheet').classList.contains('on'))){v.pause();if(isAtlas())R.dataset.ready='no';return}
+ if(v.dataset.src!==VSRC()){R.dataset.ready='no';v.pause();v.dataset.src=v.src=VSRC()}
  v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}
-{const v=$('#space-edit');v.addEventListener('playing',()=>document.documentElement.dataset.ready='yes');v.addEventListener('error',()=>document.documentElement.dataset.ready='no');
+{const v=$('#space-edit');v.addEventListener('playing',()=>document.documentElement.dataset.ready=(!isAtlas()||(atlasVideo()&&!document.hidden&&!calmMQ.matches&&!$('#sheet').classList.contains('on')))?'yes':'no');v.addEventListener('error',()=>document.documentElement.dataset.ready='no');
  /* айфон в режиме экономии не запускает видео сам: пробуем ещё раз с первым касанием */
  addEventListener('pointerdown',()=>{if(v.paused)VID()},{passive:true})}
-const BG={life:VID,set(m){bgMode=m==='off'?'off':'edit';try{localStorage.setItem('rutina-bg',bgMode)}catch(e){}VID()}};
+const BG={life:VID,set(m){if(isAtlas()){atlasBg=ABGS.some(x=>x[0]===m)?m:'still';try{localStorage.setItem('rutina-atlas-bg',atlasBg)}catch(e){}}else{bgMode=m==='off'?'off':'edit';try{localStorage.setItem('rutina-bg',bgMode)}catch(e){}}VID();tintStep()}};
 document.addEventListener('visibilitychange',VID);wide.addEventListener('change',VID);VID();
 /* ключи цвета: секунда видео, цвет, глубокий тон стекла. Между ключами цвет перетекает */
 const TINT=[[0,[156,205,226],[9,24,34]],[8.5,[156,205,226],[9,24,34]],[12,[232,126,150],[34,10,19]],[17.6,[232,126,150],[34,10,19]],[20.6,[162,164,236],[15,17,40]],[30.6,[162,164,236],[15,17,40]],[33.6,[156,205,226],[9,24,34]]],LOOP=33.6;
+const ATINT={still:['178,191,219','11,15,28'],abyss:['191,161,201','21,15,27'],orbit:['161,205,220','13,24,30'],nebula:['195,168,184','25,16,24'],off:['184,193,207','13,17,24']};
+let tintStep=()=>{};
 {let was='';const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',');
- const step=()=>{if(document.hidden)return;let t=0,a=null;if(auNow==='auto'){const v=$('#space-edit');t=bgMode==='edit'&&!v.paused&&v.readyState>1?v.currentTime%LOOP:calmMQ.matches?0:(performance.now()/3000)%LOOP;
+ const step=tintStep=()=>{if(document.hidden)return;let t=0,a=null;if(auNow==='auto'&&isAtlas()){a=ATINT[atlasBg]||ATINT.still}else if(auNow==='auto'){const v=$('#space-edit');t=bgMode==='edit'&&!v.paused&&v.readyState>1?v.currentTime%LOOP:calmMQ.matches?0:(performance.now()/3000)%LOOP;
    let i=0;while(i<TINT.length-2&&t>=TINT[i+1][0])i++;const A=TINT[i],B=TINT[i+1],k=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0]))),e=k*k*(3-2*k);a=[mix(A[1],B[1],e),mix(A[2],B[2],e)]}
   else{const x=AUS.find(y=>y[0]===auNow)||AUS[1],c=x[2].split(',').map(Number);a=[x[2],c.map(y=>Math.round(y*.15)).join(',')]}
   if(a.join()===was)return;was=a.join();const R=document.documentElement.style;R.setProperty('--aur',a[0]);R.setProperty('--dp',a[1])};
  step();setInterval(step,180)}
 /* ниже по странице фон темнее, чтобы списки легко читались */
-const dimBg=()=>$('#dim').style.opacity=Math.min(.45,scrollY/900);
+const dimBg=()=>$('#dim').style.opacity=Math.min(isAtlas()?.15:.45,scrollY/900);
 addEventListener('scroll',dimBg,{passive:true});
 
 /* ===== шторка и сообщения ===== */
 let onSave=null,sheetFn=null,back=null;
 function sheet(t,html,save,fn){const s=$('#sheet');s.classList.toggle('new',!s.classList.contains('on'));if(!s.classList.contains('on'))back=document.activeElement;onSave=fn||null;sheetFn=null;
  s.innerHTML='<div class="sh"><h2 id="sht">'+esc(t)+'</h2><button class="ib" data-a="close" aria-label="Закрыть" style="margin-right:-10px">'+svg('x')+'</button></div>'+html+(save?'<div class="acts">'+btn(save,'data-a="sok"','w')+'</div>':'');
- s.scrollTop=0;s.classList.add('on');$('#shade').classList.add('on');$('#app').inert=true;document.body.style.overflow='hidden';s.focus({preventScroll:true})}
+ s.scrollTop=0;s.classList.add('on');$('#shade').classList.add('on');$('#app').inert=true;document.body.style.overflow='hidden';s.focus({preventScroll:true});if(isAtlas())VID()}
 function live(t,f){sheet(t,f());sheetFn=()=>{const s=$('#sheet'),y=s.scrollTop,o=[...s.querySelectorAll('details')].map(d=>d.open);sheet(t,f());sheetFn=live.f;s.scrollTop=y;s.querySelectorAll('details').forEach((d,i)=>d.open=o[i])};live.f=sheetFn}
-function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');s.style.transform='';$('#shade').classList.remove('on');$('#app').inert=false;document.body.style.overflow='';onSave=sheetFn=null;if(document.activeElement&&s.contains(document.activeElement))document.activeElement.blur();if(back&&back.isConnected)back.focus({preventScroll:true})}
+function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');s.style.transform='';$('#shade').classList.remove('on');if(isAtlas())VID();$('#app').inert=false;document.body.style.overflow='';onSave=sheetFn=null;if(document.activeElement&&s.contains(document.activeElement))document.activeElement.blur();if(back&&back.isConnected)back.focus({preventScroll:true})}
 let toT=0,undoSnap=null;
 function toast(t,snap){const e=$('#toast');undoSnap=snap||null;e.innerHTML='<span style="padding:8px 0">'+esc(t)+'</span>'+(snap?'<button data-a="undo">Вернуть</button>':'<span></span>');e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),snap?6000:2600)}
 const undoToast=(t,s)=>toast(t,s);
@@ -1297,7 +1328,7 @@ function setST(k,s,e){if(S()[k]==null)S()[k]=0;if(s===st.work.start&&e===st.work
 
 /* ===== настройки ===== */
 function settings(){const cl=cloudKey?(cloudState==='on'?'Облако включено, данные сохраняются и там.':cloudState==='err'?'Облако не отвечает, данные пока только в телефоне.':'Подключаюсь к облаку.'):syCfg()?syncText():'Данные хранятся только на этом устройстве.';let b4=null;try{b4=JSON.parse(localStorage.getItem('routine-before-v4')||'null')}catch(e){}
- sheet('Настройки','<p class="mu">'+(rm()?rmText():cl)+'</p><div class="acts" style="margin-bottom:16px">'+(!ROOMS?'':rm()?(rmOff?btn('Войти по новому коду','data-a="rmjoin"','w'):btn('Показать код для входа','data-a="rmcode"','w'))+(rm().j?btn('Выйти на этом устройстве','data-a="rmout"','w g'):btn('Сменить код','data-a="rmnew"','w g')):(syCfg()?btn('Код для ноутбука','data-a="rmnew"','w'):'')+btn('Открыть мои записи по коду','data-a="rmjoin"','w g'))+'</div>'+'<label style="margin-top:0">Фон</label><div class="chips" style="margin-bottom:16px">'+BGS.map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===bgMode)+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:'+(b[0]==='auto'?'conic-gradient(rgb(156,205,226),rgb(162,164,236),rgb(232,126,150),rgb(156,205,226))':'rgb('+b[2]+')')+'"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="calm" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()&&!(rm()&&rm().j)?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
+ sheet('Настройки','<p class="mu">'+(rm()?rmText():cl)+'</p><div class="acts" style="margin-bottom:16px">'+(!ROOMS?'':rm()?(rmOff?btn('Войти по новому коду','data-a="rmjoin"','w'):btn('Показать код для входа','data-a="rmcode"','w'))+(rm().j?btn('Выйти на этом устройстве','data-a="rmout"','w g'):btn('Сменить код','data-a="rmnew"','w g')):(syCfg()?btn('Код для ноутбука','data-a="rmnew"','w'):'')+btn('Открыть мои записи по коду','data-a="rmjoin"','w g'))+'</div>'+'<label style="margin-top:0">Дизайн</label><div class="chips" style="margin-bottom:16px">'+[['horizon','Горизонт'],['atlas','АТЛАС / ATLAS']].map(b=>'<button class="chip" data-a="design" data-v="'+b[0]+'" aria-pressed="'+((document.documentElement.dataset.design||'horizon')===b[0])+'">'+b[1]+'</button>').join('')+'</div><label>Фон</label><div class="chips" style="margin-bottom:16px">'+(isAtlas()?ABGS:BGS).map(b=>'<button class="chip" data-a="bg" data-v="'+b[0]+'" aria-pressed="'+(b[0]===activeBg())+'">'+b[1]+'</button>').join('')+'</div><label>Цвет</label><div class="chips" style="margin-bottom:16px">'+AUS.map(b=>'<button class="chip" data-a="au" data-v="'+b[0]+'" aria-pressed="'+(b[0]===auNow)+'"><i class="dt" style="background:'+(b[0]==='auto'?'conic-gradient(rgb(156,205,226),rgb(162,164,236),rgb(232,126,150),rgb(156,205,226))':'rgb('+b[2]+')')+'"></i>'+b[1]+'</button>').join('')+'</div><label>Анимации</label><div class="chips" style="margin-bottom:16px">'+[['','Включены'],['1','Выключены']].map(b=>'<button class="chip" data-a="'+(isAtlas()?'motion':'calm')+'" data-v="'+b[0]+'" aria-pressed="'+(!!b[0]===calmMQ.matches)+'">'+b[1]+'</button>').join('')+'</div>'+(cloudKey?'<pre style="word-break:break-all">'+esc(cloudKey)+'</pre>':'')+'<div class="acts">'+btn('Скачать копию данных','data-a="export"','w')+btn(st.priv?'Обновить личные данные':'Вставить личные данные','data-a="priv"','w g')+(syCfg()&&!(rm()&&rm().j)?btn('Выключить синхронизацию','data-a="syoff"','w g'):'')+(CLOUD_OK&&!cloudKey&&!syCfg()?btn('Включить облако','data-a="ckcreate"','w g'):'')+('Notification' in window&&Notification.permission==='default'?btn('Разрешить уведомления','data-a="notif"','w g'):'')+'</div>'
  +(CLOUD_OK&&!syCfg()?'<label for="f-key">Ключ облака с другого устройства</label><div class="row"><input class="f gr" id="f-key" autocomplete="off" autocapitalize="none">'+btn('Подключить','data-a="ckjoin"','s g')+'</div>':'')
  +'<details><summary>Вернуть прошлые данные'+svg('r')+'</summary>'+(b4?btn('До нового сайта, '+shortDate(iso(new Date(b4.t))),'data-a="bk" data-t="v4"','w g'):'')+bkList().map((b,i)=>btn('Утро '+shortDate(b.d)+', '+new Date(b.t).toTimeString().slice(0,5),'data-a="bk" data-t="day" data-id="'+i+'"','w g')).join('')+rsList().map((b,i)=>btn('До очистки '+shortDate(iso(new Date(b.t))),'data-a="bk" data-t="rs" data-id="'+i+'"','w g')).join('')+'<p class="note">Нынешние данные можно будет сразу вернуть обратно.</p></details>')}
 
@@ -1405,6 +1436,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case 'ckcreate':cloudKey=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{localStorage.setItem('rutina-key',cloudKey)}catch(_){}st._upd=Date.now();await cloudStart();settings();return;
  case 'ckjoin':{const y=val('f-key').replace(/\s/g,'').toLowerCase();if(y.length<18){$('#f-key').classList.add('bad');return}cloudKey=y;try{localStorage.setItem('rutina-key',y)}catch(_){}st._upd=0;await cloudStart();closeSheet();toast(cloudState==='on'?'Облако подключено':'Облако не отвечает, попробуй позже');break}
  case 'bk':{let d=null;try{d=D.t==='v4'?JSON.parse(localStorage.getItem('routine-before-v4')).data:(D.t==='day'?bkList():rsList())[+D.id].data;d=JSON.parse(d)}catch(_){toast('Копия не читается');return}const s=snap(),pv=st.priv;apply(d);if(pv&&!st.priv)st.priv=pv;wipeMarks();moneySync();save();closeSheet();toast('Данные вернулись',s);break}
+ case 'design':setDesign(D.v);buzz(5);settings();return;
+ case 'motion':calmMQ.set(!!D.v);BG.life();settings();return;
  case 'au':setAu(D.v);buzz(5);settings();return;
  case 'bg':BG.set(D.v);buzz(5);settings();return;
  default:return}
