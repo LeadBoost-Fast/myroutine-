@@ -27,17 +27,17 @@ test('default Horizon stays default; one-click Atlas choice and back are present
  assert.equal(x.doc.documentElement.dataset.design,'atlas');
  assert.equal(x.doc.getElementById('atlas-style').media,'all');
  assert.equal(x.kv.get('rutina-design'),'atlas');
- assert.equal(x.run('VSRC()'),'media/atlas-abyss.mp4');
- assert.equal(x.run('activeBg()'),'still');
+ assert.equal(x.run('VSRC()'),'media/atlas-cosmos.mp4');
+ assert.equal(x.run('activeBg()'),'film');
  const P=x.run('vHome()');assert.ok(P.indexOf('План на сегодня')<P.indexOf('class="oc'));
- await x.click('bg','orbit');assert.equal(x.run('activeBg()'),'orbit');assert.equal(x.run('VSRC()'),'media/atlas-orbit.mp4');await x.click('bg','still');assert.equal(x.run('activeBg()'),'still');assert.equal(x.kv.get('rutina-bg'),'off');assert.equal(x.kv.get('rutina-atlas-bg'),'still');
+ await x.click('bg','off');assert.equal(x.run('activeBg()'),'off');assert.equal(x.doc.querySelector('#space-edit').paused,true);await x.click('bg','film');assert.equal(x.run('activeBg()'),'film');assert.equal(x.run('VSRC()'),'media/atlas-cosmos.mp4');await x.click('bg','still');assert.equal(x.run('activeBg()'),'still');assert.equal(x.kv.get('rutina-bg'),'off');assert.equal(x.kv.get('rutina-atlas-bg'),'still');
  assert.equal(x.doc.querySelector('#space-edit').paused,true);
  await x.click('design','horizon');
  assert.equal(x.doc.getElementById('atlas-style').media,'not all');assert.equal(x.run('activeBg()'),'off');assert.equal(x.run('VSRC()'),'media/kosmos.mp4');
  assert.equal(x.kv.get('routine1'),before);
 });
 test('reload honors selected design and operating-system reduced-motion only for optional Atlas',()=>{
- const p=make('atlas',true,true);assert.equal(p.doc.getElementById('atlas-style').media,'all');assert.equal(p.run('VSRC()'),'media/atlas-abyss.mp4');assert.ok(p.run('calmMQ.matches'));assert.equal(p.doc.querySelector('#space-edit').paused,true);
+ const p=make('atlas',true,true);assert.equal(p.doc.getElementById('atlas-style').media,'all');assert.equal(p.run('VSRC()'),'media/atlas-cosmos.mp4');assert.ok(p.run('calmMQ.matches'));assert.equal(p.doc.querySelector('#space-edit').paused,true);
  const h=make('horizon',true,true);assert.equal(h.doc.getElementById('atlas-style').media,'not all');assert.equal(h.run('VSRC()'),'media/kosmos-wide.mp4');assert.equal(h.run('calmMQ.matches'),false);
 });
 test('both designs still generate every section and calendar view',()=>{
@@ -48,3 +48,13 @@ test('both designs still generate every section and calendar view',()=>{
 });
 
 test('legacy rejected design preference migrates to Horizon',()=>{const x=make('polar');assert.equal(x.doc.documentElement.dataset.design,'horizon');assert.equal(x.kv.get('rutina-design'),'horizon')});
+
+test('film palette follows each scene and dissolves back into the first',()=>{
+ const x=make('atlas');
+ assert.equal(x.run('sceneAt(0).rgb.join()'),'221,215,238');
+ assert.equal(x.run('sceneAt(40).rgb.join()'),'197,224,210');
+ assert.equal(x.run('sceneAt(49.5).first'),.5);
+ assert.equal(x.run('sceneAt(50).rgb.join()'),x.run('sceneAt(0).rgb.join()'));
+ assert.equal(x.run('sceneAt(5.25).first'),1);
+ assert.equal(x.run('sceneAt(6.25).first'),0);
+});
