@@ -1,5 +1,5 @@
 // Моя рутина: работает без интернета. Страница — сначала из сети, при отсутствии сети — из кэша.
-const CACHE = 'rutina-v117-linza';
+const CACHE = 'rutina-v118-kadry';
 const ROOT = new URL('./', self.location.href);
 const SHELL = new URL('index.html', ROOT).href;
 const CORE = ['./', './index.html', './atlas.css?v=116', './plan.json', './fonts/golos-cyrillic.woff2', './fonts/golos-latin.woff2', './fonts/unbounded-cyrillic.woff2', './fonts/unbounded-latin.woff2', './media/kosmos.webp', './media/atlas-still.webp', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

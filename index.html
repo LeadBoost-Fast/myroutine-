@@ -545,6 +545,8 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent);-webkit
 @media(min-width:1000px){#nav .pill::before{border-radius:28px}#nav .pill::after{left:0;right:auto;top:28%;bottom:28%;width:2px;height:auto;background:linear-gradient(transparent,rgb(var(--aur)) 30% 70%,transparent)}}
 @media(min-width:1000px) and (max-width:1240px){#nav .pill::before{border-radius:50%}}
 @media(min-width:1000px) and (hover:hover){:is(.chip,.btn,.top .ib,.kp button,.step button):hover::after{opacity:.4}}
+/* на телефоне карточки сетапа без размытия: меньше нагрузка */
+@media(max-width:999px){.sa>div{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 42%),rgba(9,12,18,.74)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style>
 <link rel="stylesheet" href="atlas.css?v=116" media="not all" id="atlas-style">
 <script>
@@ -1334,14 +1336,16 @@ function vSetup(){const P=PLAN.purchases,g=(st.setup||{}).got||{},S=P.steps||[],
  +z.L.map(x=>'<div class="li'+(g[x.id]?' dn':'')+'"><button class="tx" data-a="setpr" data-id="'+x.id+'">'+esc(x.name)+(x.where?'<small>'+esc(x.where)+'</small>':'')+'</button><span class="r num">'+fmt(setPr(x))+' ₸</span>'+ck(g[x.id],'data-a="setgot" data-id="'+x.id+'"','Куплено: '+x.name,'work')+'</div>').join('')+'</div>').join('')+'</div>'+(got?'<p class="note">Уже куплено на '+fmt(got)+' ₸, осталось '+fmt(sum-got)+' ₸.</p>':'')+(P.note?'<p class="note">'+esc(P.note)+'</p>':'')+(P.rule?'<p class="note">'+esc(P.rule)+'</p>':''),'<b class="num" id="ssum" data-v="'+sum+'">'+fmt(sum)+' ₸</b>')
  +(P.order?sec('Что за чем','<div>'+P.order.map(x=>'<div class="li"><div class="tx"><span class="b">'+esc(x[0])+'</span><small>'+esc(x[1])+'</small></div></div>').join('')+'</div>'):'')+(P.check_used.length?setCheck():'');return h}
 /* сцена живёт одна на всё время, перерисовка экрана её не трогает */
-let SC=null,scLoad=null,sT=0,sV=0,sL=0,sF=0;
+let scOff=0,SC=null,scLoad=null,sT=0,sV=0,sL=0,sF=0;
 function setMount(){const h=$('#stg');if(!h)return;
  if(SC){h.prepend(SC.box);sT=setAim().T;sV=0;setKick();return}
- if(scLoad)return;scLoad=new Promise((ok,no)=>{const j=document.createElement('script');j.src='setup/scene.js';j.onload=ok;j.onerror=()=>{j.remove();no()};document.head.append(j)}).then(()=>{const box=document.createElement('div');box.className='sc3';const at=$('#stg');if(at)at.prepend(box);
-  const sc=Scene(box,'setup/',.85);SC={box,sc};return sc.ready}).then(()=>{sT=setAim().T;setKick();requestAnimationFrame(()=>SC.box.classList.add('on'))}).catch(()=>{scLoad=null})}
+ if(scLoad||scOff)return;/* если в прошлый раз страница закрылась на этом экране, вместо движения стоит готовый стол */
+ const LS=(v)=>{try{return v===undefined?localStorage.getItem('rutina-scene'):v?localStorage.setItem('rutina-scene',v):localStorage.removeItem('rutina-scene')}catch(e){}};if(LS()){LS('');scOff=1;return}LS('1');setTimeout(()=>LS(''),12000);addEventListener('pagehide',()=>LS(''));
+ const big=wide.matches;scLoad=new Promise((ok,no)=>{const j=document.createElement('script');j.src=big?'setup/scene.js':'setup/frames.js';j.onload=ok;j.onerror=()=>{j.remove();no()};document.head.append(j)}).then(()=>{const box=document.createElement('div');box.className='sc3';const at=$('#stg');if(at)at.prepend(box);
+  const sc=big?Scene(box,'setup/',.85):Frames(box,'setup/');SC={box,sc};return sc.ready}).then(()=>{sT=setAim().T;setKick();requestAnimationFrame(()=>SC.box.classList.add('on'))}).catch(()=>{scLoad=null})}
 function setAim(){const A=[...document.querySelectorAll('.sa')],r=A.map(a=>a.getBoundingClientRect()),h=innerHeight,f=h*(wide.matches?.5:.92),o={A,r,T:0};if(!A.length)return o;const y=Math.max(0,scrollY);
  o.T=y/Math.max(1,y+r[1].top-f);if(o.T>=1)for(let i=1;i<A.length;i++)if(r[i].top<=f)o.T=i+Math.min(.9999,(f-r[i].top)/((r[i+1]?r[i+1].top:r[i].bottom)-r[i].top));return o}
-function setStep(now){sF=0;if(scr!=='setup')return;const o=setAim(),calm=calmMQ.matches,h=innerHeight,g=$('#stg').getBoundingClientRect();
+function setStep(now){sF=0;if(scr!=='setup'||!$('#stg'))return;const o=setAim(),calm=calmMQ.matches,h=innerHeight,g=$('#stg').getBoundingClientRect();
  if(calm)sT=o.T<1?0:Math.floor(o.T)+.97;else{const dt=Math.min(.034,sL?(now-sL)/1000:.016),w=7,mx=Math.max(1.6,Math.abs(o.T-sT)*1.5);sL=now;sV+=((o.T-sT)*w*w-2*w*sV)*dt;sV=Math.max(-mx,Math.min(mx,sV));sT+=sV*dt;if(Math.abs(o.T-sT)<.0004&&Math.abs(sV)<.002){sT=o.T;sV=0}}
  const M=[...document.querySelectorAll('.smn')],mr=M.map(x=>x.getBoundingClientRect()),cl=x=>Math.max(0,Math.min(1,x)),C=o.A.map(a=>a.firstElementChild),c=C.map(x=>x.getBoundingClientRect());
  if(SC&&g.bottom>0)SC.sc.set(calm?sT:SC.sc.warp(sT));

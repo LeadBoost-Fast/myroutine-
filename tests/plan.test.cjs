@@ -75,3 +75,15 @@ test('сцена сетапа: все картинки на месте', () => {
   assert.ok(names.length > 5);
   for (const n of new Set(names)) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '../setup', n + '.webp')), n);
 });
+test('сетап на телефоне: кадры всех шагов на месте', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  let n = 0;
+  for (let i = 0; i < 12; i++) {
+    const b = fs.readFileSync(path.join(__dirname, '../setup/kadry', String(i).padStart(2, '0') + '.bin')), c = b.readUInt32LE(0);
+    let o = 4 + c * 4;
+    for (let j = 0; j < c; j++) { assert.equal(b.toString('latin1', o + 8, o + 12), 'WEBP'); o += b.readUInt32LE(4 + j * 4); }
+    assert.equal(o, b.length); n += c;
+  }
+  assert.equal(n, 361);
+  assert.match(read('index.html'), /big\?'setup\/scene\.js':'setup\/frames\.js'/);
+});
