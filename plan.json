@@ -316,7 +316,7 @@
 "purchases": {
   "items": [
    {"id":"omen","name":"Ноутбук с RTX 3060","price":320000,"stage":"15 января","when":"2027-01-15","after":"первым","where":"Б/у с OLX, это потолок цены","url":"https://www.olx.kz/elektronika/noutbuki-i-aksesuary/noutbuki/alma-ata/q-rtx-3060/","link":"Открыть варианты","step":1,"spec":"RTX 3060, 16 ГБ"},
-   {"id":"keyboard","name":"Клавиатура MCHOSE Mix 87","price":39490,"stage":"15 января","when":"2027-01-15","after":"вместе с ноутбуком","where":"Technodom, забрать в магазине","url":"https://www.technodom.kz/p/igrovaya-klaviatura-provodnaya-mchose-mix-87-hall-effect-black-mch-hw-mix87-9-us-307460","link":"Открыть в Technodom","step":5},
+   {"id":"keyboard","name":"Клавиатура MCHOSE Mix 87","price":35818,"stage":"15 января","when":"2027-01-15","after":"вместе с ноутбуком","where":"Kaspi","url":"https://kaspi.kz/shop/p/mchose-mix-87-chernyi-153495381/","link":"Открыть на Kaspi","step":5},
    {"id":"monitor","name":"Монитор MSI MAG 275QPF X30, 27 дюймов","price":110103,"stage":"После 20 февраля","when":"2027-02-20","after":"после ноутбука","where":"Kaspi","url":"https://kaspi.kz/shop/p/27-msi-mag-275qpf-x30-chernyi-141246647/","link":"Открыть на Kaspi","step":2,"spec":"2K, 300 Гц"},
    {"id":"arm","name":"Кронштейн North Bayou H100","price":9319,"stage":"После 20 февраля","when":"2027-02-20","after":"после ноутбука","where":"Kaspi","url":"https://kaspi.kz/shop/p/nb-nb-h100-chernyi-111928961/","link":"Открыть на Kaspi","step":3},
    {"id":"hdmi","name":"Кабель HDMI 2.1 Ugreen","price":4590,"stage":"После 20 февраля","when":"2027-02-20","after":"после ноутбука","where":"Kaspi, вместе с доставкой","url":"https://kaspi.kz/shop/p/kabel-ugreen-hdmi---hdmi-2-m-hd140-80403--101981543/","link":"Открыть на Kaspi","step":4},
