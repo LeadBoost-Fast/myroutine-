@@ -49,6 +49,7 @@ test('в плане нет калорий и личных данных', () => {
 test('смены: только количества', () => {
   for (const [k, x] of Object.entries(JSON.parse(read('shifts.json')))) {
     assert.match(k, /^\d{4}-\d\d-\d\d$/);
+    if (x.del) { assert.ok(x.del === true && x.rev > 0 && !x.items); continue; }
     assert.ok(x.rev > 0 && x.items.every(i => ['vit', 'in', 'b', 'bx', 'zb', 'el'].includes(i.t) && i.q >= 0));
   }
 });

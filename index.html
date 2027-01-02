@@ -693,12 +693,13 @@ function ordSet(k,t,v,cur){v=Math.max(0,Math.min(300,Math.round(+v||0)));let d=v
  else{const same=x=>(t==='b'?(x.t==='b'||x.t==='s'):x.t===t);while(d<0){let g=L.filter(x=>!x.n&&same(x)&&x.q>0).pop()||L.filter(x=>same(x)&&x.q>0).pop();if(!g)break;const m=Math.min(g.q,-d);g.q-=m;d+=m;if(g.q<=0)L.splice(L.indexOf(g),1)}}
  if(S()[k]==null)S()[k]=0;ordSync(k);save()}
 /* Отчёты из чата: shifts.json лежит рядом с сайтом, в нём только количества. Каждая версия (rev) применяется один раз,
-   soft — только если смена ещё пустая; дальше цифры можно править руками. */
+   soft — только если смена ещё пустая; del — убрать ошибочную смену (без items); дальше цифры можно править руками. */
 let repBusy=false;
 async function repPull(){if(repBusy||!location.protocol.startsWith('http')||(cloudKey&&cloudState!=='on'))return;repBusy=true;
  try{const r=await fetch('shifts.json',{cache:'no-store'});if(r.ok&&repApply(await r.json())){trMemo={};render()}}catch(e){}repBusy=false}
 function repApply(o){if(!st.rep||typeof st.rep!=='object')st.rep={};let ch=false;
- Object.keys(o||{}).forEach(k=>{const x=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!x||!Array.isArray(x.items)||!(x.rev>(st.rep[k]||0)))return;st.rep[k]=x.rev;ch=true;
+ Object.keys(o||{}).forEach(k=>{const x=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!x||!(x.del===true||Array.isArray(x.items))||!(x.rev>(st.rep[k]||0)))return;st.rep[k]=x.rev;ch=true;
+  if(x.del===true){delete S()[k];delete OR()[k];delete STM()[k];if(st.work.bases)delete st.work.bases[k];return}
   if(x.soft&&ordAny(ordTot(k)))return;
   const O=OR(),old=O[k]||{};O[k]=Object.assign({},old,{items:x.items.map((i,n)=>({id:+k.replace(/-/g,'')*1e5+(x.rev%100)*100+n,n:null,t:i.t==='bx'?'zb':i.t,q:i.q|0,big:i.big|0}))});
   if(S()[k]==null)S()[k]=0;ordSync(k);
